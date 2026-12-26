@@ -9,7 +9,7 @@ Site Netlify'da yayımlanır. Netlify `main` dalını izler ve `netlify.toml` do
 3. Netlify'ın o dal için verdiği deneme adresinde şunlara bakılır:
    - `/datasets/demo/overview` ve `/privacy` doğrudan açılıyor, sayfa yenilenince 404 gelmiyor.
    - Yanıtta `Content-Security-Policy` başlığı var, tarayıcı konsolunda güvenlik hatası yok.
-   - Dosya açma, not kaydetme ve PDF kaydetme çalışıyor.
+   - Dosya açma, not kaydetme ve raporu indirme çalışıyor.
 4. Sürüm numarası `frontend/package.json` içindedir, ayarlar sayfasında görünür.
 
 Sorun çıkarsa Netlify'da **Deploys** bölümünden önceki sürüm yeniden yayımlanır.

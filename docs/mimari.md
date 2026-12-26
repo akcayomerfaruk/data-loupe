@@ -82,11 +82,15 @@ Veritabanının adı veya sürümü değişirse eski kayıtlar görünmez. Yeni 
 Benzer yerler aynı yapıdadır, yeni ekran da bunlara uyar:
 
 - Sütunlar, bulgular, notlar ve rapor: solda liste, sağda ayrıntı (`.detail-layout`). Listenin satırları, üstündeki arama ve seçim kutularıyla aynı genişliktedir.
+- Seçili satırın veya sekmenin zemini yeni yerine kayar (`useSlidingIndicator`). Okla açılan bölümler `details` ile yazılır, ortak geçiş `base.css` içindedir.
+- Altı bulgu kontrolü aynı yapıdadır: üstte bulgu seçicisi, altında tek kart. Tek bulguda seçici çıkmaz.
+- Dosya her yerde aynı pencereden eklenir (`AddFileDialog`).
+- Rapor önizlemesi (`ReportPreview`) ile PDF (`reportPdf.ts`) aynı görünür, biri değişince öbürü de değiştirilir.
 - Grafikler: başlık, tek satır özet, grafik, not. Araç sağ üsttedir (`components/charts/ChartFrame.tsx`).
 - Bulgu kartları: ad ve durum, etkisi, kanıt, öneri, düğmeler (`features/findings/FindingCard.tsx`).
 - Sütunun bütün grafikleri doğrudan görünür, kapalı bölüme konmaz.
 - Onay soruları sayfanın içinde değil, önde açılan pencerede sorulur (`components/Dialog.tsx`).
-- Pencerelerde asıl düğme en sağdadır. Geçici bildirimler tek yerde çıkar (`components/Toast.tsx`).
+- Pencerelerde asıl düğme en sağdadır. Geçici bildirimler hep üst menünün altına, ortaya iner (`components/Toast.tsx`).
 - Yeşil normal, turuncu dikkat, kırmızı yalnızca silme ve hatadır.
 - Turuncu küçük kalır: nokta (`.attention-dot`), simge veya etiket. Geniş turuncu zemin kullanılmaz.
 - Üst ve alt menü sayfanın rengindedir, içerik altlarında çizgiyle kesilmez, yumuşakça kaybolur.

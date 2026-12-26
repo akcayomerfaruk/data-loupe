@@ -1,6 +1,6 @@
-# Data Atlas
+# Data Loupe
 
-**Data Atlas**, CSV dosyalarını tarayıcının içinde inceleyen bir uygulamadır. Dosyanın neye benzediğini gösterir, sorunlu kayıtları satır numarasıyla bulur ve sonucu PDF rapora dönüştürür. Dosyalar ve notlar cihazda kalır, hiçbir sunucuya gönderilmez.
+**Data Loupe**, CSV dosyalarını tarayıcının içinde inceleyen bir uygulamadır. Dosyanın neye benzediğini gösterir, sorunlu kayıtları satır numarasıyla bulur ve sonucu PDF rapora dönüştürür. Dosyalar ve notlar cihazda kalır, hiçbir sunucuya gönderilmez.
 
 **Canlı site:** https://veri-atlasi.netlify.app
 
@@ -39,7 +39,7 @@ npm ci
 npm run dev
 ```
 
-Windows'ta `start-data-atlas.bat` dosyasına çift tıklamak da yeter: gerekirse paketleri kurar, uygulamayı başlatır ve tarayıcıda açar.
+Windows'ta `start-data-loupe.bat` dosyasına çift tıklamak da yeter: gerekirse paketleri kurar, uygulamayı başlatır ve tarayıcıda açar.
 
 | Komut | Ne yapar? |
 | --- | --- |
