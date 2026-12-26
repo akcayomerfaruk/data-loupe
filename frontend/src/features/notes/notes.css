@@ -1,0 +1,316 @@
+/* Solda liste, sağda okunan not. İskelet sütunlar ve bulgularla aynıdır. */
+.notes-side {
+  position: sticky;
+  top: var(--browser-top);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-height: calc(100dvh - var(--browser-top) - 20px);
+  overflow: auto;
+  padding: 22px var(--card-inset) var(--card-inset);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+.notes-side header p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+.notes-main {
+  min-width: 0;
+}
+.notes-tools {
+  display: grid;
+  gap: 8px;
+}
+.note-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.note-list:not(:has([data-id])) {
+  display: none;
+}
+.note-exit {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.note-card {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.note-card:hover {
+  background: var(--hover);
+}
+.note-card[data-active='true'] {
+  background: var(--green-light);
+}
+.note-card[data-active='true'] strong {
+  color: var(--green);
+}
+.note-open {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  text-align: left;
+}
+.note-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.note-open:focus-visible {
+  outline: none;
+}
+.note-open:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.note-open strong,
+.note-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.note-open strong {
+  font-size: var(--text-control);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.note-excerpt {
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  -webkit-line-clamp: 1;
+}
+.note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.note-meta time {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.note-tag {
+  min-width: 0;
+  color: var(--green);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+/* Okunan not */
+.note-reader {
+  padding: 24px var(--card-inset);
+}
+.note-reader .note-meta {
+  justify-content: flex-start;
+}
+.note-reader .note-meta time {
+  margin: 0;
+}
+.note-reader h2 {
+  margin-top: 8px;
+  font-size: 1.375rem;
+  font-weight: 800;
+  outline: none;
+}
+.note-body {
+  max-width: 70ch;
+  margin-top: 12px;
+  font-size: var(--text-control);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.note-back {
+  display: none;
+}
+
+/* Not paneli, "Not al" düğmesinin durduğu köşeden açılır. */
+.note-dialog {
+  inset: auto auto max(20px, var(--safe-bottom)) max(20px, var(--safe-left));
+  margin: 0;
+  transform-origin: left bottom;
+}
+.note-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.note-form :is(label, .note-label) {
+  margin-bottom: 6px;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.note-form > :is(input, .select-box) {
+  margin-bottom: 14px;
+}
+.note-form > :is(input, textarea) {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius);
+  color: var(--ink);
+  background: var(--panel);
+  font-size: var(--text-control);
+}
+.note-form > :is(input, textarea):focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+.note-form .picker-button {
+  border-color: var(--line-strong);
+  background: var(--panel);
+}
+.note-form textarea {
+  display: block;
+  line-height: 1.55;
+  resize: none;
+}
+.note-warning {
+  margin-top: 8px;
+  color: var(--amber);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+.note-actions .secondary-button {
+  background: var(--panel);
+}
+.note-delete {
+  margin-right: auto;
+  padding-inline: 10px;
+}
+.plain-button.note-delete {
+  color: var(--danger-ink);
+}
+.plain-button.note-delete:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+/* Aynı notun iki hâli yan yana */
+.conflict-dialog {
+  width: min(680px, calc(100vw - 28px - var(--safe-left) - var(--safe-right)));
+}
+.note-versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 14px;
+}
+.note-versions h3 {
+  margin-bottom: 6px;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.note-versions section > div {
+  height: calc(100% - 1.75rem);
+  max-height: 32vh;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.note-versions :is(strong, small) {
+  display: block;
+}
+.note-versions small {
+  color: var(--muted);
+}
+.note-versions p {
+  margin-top: 6px;
+  white-space: pre-wrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .note-dialog[open] {
+    animation: note-dialog-enter 240ms var(--ease-out);
+  }
+  .note-dialog[open]::backdrop {
+    animation: note-backdrop-enter 200ms ease-out;
+  }
+  /* Kapanış, açılışın tersidir ama bekletmez: yarısı kadar sürer. Ters oynatılan ease-in hızlı başlar. */
+  .dialog-exit .note-dialog {
+    animation: note-dialog-enter 110ms ease-in reverse forwards;
+  }
+  .dialog-exit:has(.note-dialog) {
+    background: var(--backdrop);
+    animation: note-backdrop-exit 110ms ease-out forwards;
+  }
+  @keyframes note-backdrop-exit {
+    to {
+      background: transparent;
+    }
+  }
+  @keyframes note-dialog-enter {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.86);
+    }
+  }
+  @keyframes note-backdrop-enter {
+    from {
+      opacity: 0;
+    }
+  }
+  .note-exit {
+    animation: note-exit 180ms var(--ease-out) both;
+  }
+  @keyframes note-exit {
+    to {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+  .note-card {
+    transition: background-color 160ms ease;
+  }
+}
+/* Telefon ve dar pencere: liste veya okunan not. */
+@media (max-width: 860px), (max-height: 480px) {
+  .notes-side {
+    position: static;
+    max-height: none;
+  }
+  .notes[data-open='true'] .notes-side,
+  .notes[data-open='false'] .notes-main {
+    display: none;
+  }
+  .note-back {
+    display: inline-flex;
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 480px) {
+  .note-dialog {
+    inset-inline: max(14px, var(--safe-left)) max(14px, var(--safe-right));
+    bottom: max(14px, var(--safe-bottom));
+    width: auto;
+  }
+  .note-actions > :is(.primary-button, .secondary-button) {
+    flex: 1 1 auto;
+  }
+}

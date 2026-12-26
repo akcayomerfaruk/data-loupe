@@ -1,0 +1,495 @@
+/* Üst çubuk, dört sekmeli menü, dosya düğmesi ve sayfa düzeni */
+.app {
+  min-height: 100dvh;
+}
+.workspace-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  padding: calc(12px + var(--safe-top)) 0 14px;
+  /* İçerik menünün altında çizgiyle kesilmez, son 14 pikselde kaybolur. */
+  background: linear-gradient(to top, transparent, var(--canvas) 14px);
+}
+.workspace-bar,
+.content {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding-inline: max(var(--page-inset), var(--safe-left)) max(var(--page-inset), var(--safe-right));
+}
+.workspace-bar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  min-height: var(--tap);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-symbol {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--green);
+  background: var(--green-light-hover);
+}
+.brand strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.active-file {
+  display: flex;
+  grid-column: -2;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  min-width: 0;
+  max-width: min(100%, 290px);
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-decoration: none;
+}
+.active-file:hover,
+.active-file:has(+ :popover-open) {
+  background: var(--hover);
+}
+.active-file:is([data-current='true'], [aria-current]) {
+  border-color: transparent;
+  color: var(--green);
+  background: var(--green-light-hover);
+}
+.active-file span:not(.sr-only) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.active-file svg {
+  color: var(--green);
+}
+.active-file:has(+ :popover-open) svg:last-child {
+  transform: rotate(180deg);
+}
+.file-menu {
+  position: fixed;
+  inset: auto;
+  width: min(340px, 100vw - 16px);
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 10px 28px var(--shadow);
+}
+.file-menu ul {
+  max-height: min(50dvh, 340px);
+  overflow: auto;
+}
+.file-menu ul + a {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+}
+.file-menu a {
+  gap: 10px;
+  padding: 6px 12px;
+  font-weight: 600;
+  outline-offset: -2px;
+  text-decoration: none;
+}
+.file-menu a span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.file-menu a:is([aria-current], :last-child) svg {
+  color: var(--green);
+}
+.file-menu a[aria-current] {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.navigation {
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  gap: 4px;
+}
+.navigation-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--green-light-hover);
+  pointer-events: none;
+  transition:
+    transform 250ms var(--ease-out),
+    width 250ms var(--ease-out);
+}
+.navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: var(--text-body);
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    color 170ms ease,
+    background-color 170ms ease;
+}
+.navigation a:hover:not([aria-current], :disabled) {
+  color: var(--ink);
+  background: var(--green-light);
+}
+.navigation a[aria-current] {
+  color: var(--green);
+}
+.navigation-badge {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 11px;
+  color: var(--amber);
+  background: var(--amber-soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.navigation a:focus-visible {
+  outline-offset: 1px;
+}
+.navigation-icon {
+  display: grid;
+  place-items: center;
+}
+
+.main-content:focus,
+.page-heading:focus {
+  outline: none;
+}
+.content {
+  min-width: 0;
+  padding-block: 12px calc(max(32px, var(--quick-note) + 12px) + var(--menu-height));
+}
+.screen {
+  min-width: 0;
+}
+/* "Not al" kaydırınca da sol altta kalır. */
+:root:has(.quick-note) {
+  --quick-note: 68px;
+}
+.quick-note {
+  position: fixed;
+  z-index: 5;
+  bottom: calc(20px + max(var(--menu-height), var(--safe-bottom)));
+  left: max(20px, var(--safe-left));
+  border-radius: 999px;
+  box-shadow: 0 6px 20px var(--shadow);
+}
+/* Açılış, yükleme ve dosya hatası: menü yoktur, içerik ekranı doldurur. */
+.app[data-menu='false'] {
+  --menu-height: 0px;
+  display: flex;
+  flex-direction: column;
+}
+.app[data-menu='false'] :is(.main-content, .content) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+@supports not (height: 100dvh) {
+  .app {
+    min-height: 100vh;
+  }
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--tap);
+  margin-bottom: 18px;
+}
+.page-title .secondary-button {
+  flex: none;
+  background: var(--panel);
+}
+.page-title h1 {
+  flex: 1;
+}
+.back-button {
+  flex: none;
+  color: var(--ink);
+}
+.report-link {
+  flex: none;
+}
+.narrow-label {
+  display: none;
+}
+.page-message {
+  max-width: 640px;
+  margin: 8vh auto 0;
+  padding: 34px var(--card-inset);
+}
+.page-message p {
+  margin-top: 18px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.page-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+.page-message-actions > .primary-button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.page-message .page-message-note {
+  display: flex;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.page-message-note:empty {
+  display: none;
+}
+.page-message-note svg {
+  margin-top: 2px;
+  color: var(--green);
+}
+
+/* Gizlilik politikası */
+.policy {
+  padding: 26px var(--card-inset);
+  line-height: 1.65;
+}
+.policy > section > p {
+  max-width: 72ch;
+}
+.policy h2 {
+  margin: 26px 0 6px;
+  font-size: var(--text-title);
+  scroll-margin-top: calc(var(--header-height) + 16px);
+  outline: none;
+}
+.policy section p + p {
+  margin-top: 6px;
+}
+.policy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--green);
+  font-weight: 700;
+}
+.policy > section:first-child h2 {
+  margin-top: 0;
+}
+.policy-date {
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+.policy-nav {
+  position: sticky;
+  top: var(--browser-top);
+  padding: 22px 10px 10px;
+}
+.policy-nav h2 {
+  padding-inline: 14px;
+  margin-bottom: 8px;
+}
+.policy-nav .list-row {
+  padding: 10px 14px;
+  text-decoration: none;
+}
+@media (max-width: 860px), (max-height: 480px) {
+  .policy-nav {
+    display: none;
+  }
+}
+.section-enter {
+  animation: section-enter 250ms var(--ease-out);
+}
+@keyframes section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Dar masaüstü ve tablet: simgeler kalkar, menü üstte kalır. */
+@media (max-width: 1080px) {
+  .navigation {
+    gap: 0;
+  }
+  .navigation-icon {
+    display: none;
+  }
+  .navigation a {
+    padding-inline: 13px;
+  }
+}
+/* Telefon: menü ekranın altında. */
+@media (max-width: 760px) {
+  .workspace-header {
+    padding-block: calc(6px + var(--safe-top)) 12px;
+    background: linear-gradient(to top, transparent, var(--canvas) 12px);
+  }
+  .workspace-bar {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  .active-file {
+    max-width: min(100%, 220px);
+    padding-inline: 12px;
+  }
+  .content {
+    padding-top: 8px;
+  }
+  .navigation {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 13px max(4px, var(--safe-right)) calc(8px + var(--safe-bottom))
+      max(4px, var(--safe-left));
+    background: linear-gradient(to bottom, transparent, var(--canvas) 12px);
+  }
+  .navigation-indicator {
+    display: none;
+  }
+  .navigation a {
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 60px;
+    padding: 0;
+    border-radius: var(--control-radius);
+    position: relative;
+    /* Dört ad yan yana sığmalı: yazı bir yere kadar büyür, sonra iki satıra bölünür. */
+    font-size: min(0.75rem, 16px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+  .navigation a:hover:not([aria-current], :disabled) {
+    background: transparent;
+  }
+  .navigation a[aria-current] {
+    color: var(--green);
+    font-weight: 800;
+  }
+  .navigation-icon {
+    display: grid;
+    width: 56px;
+    height: 30px;
+    border-radius: 15px;
+  }
+  .navigation a[aria-current] .navigation-icon {
+    background: var(--green-light-hover);
+  }
+  .navigation-badge {
+    position: absolute;
+    top: 0;
+    /* Büyük yazıda sekmenin dışına taşmaz. */
+    left: min(50% + 8px, 100% - 2.2rem);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .app[data-menu='false'] {
+    --page-inset: 20px;
+  }
+  .page-title {
+    margin-bottom: 14px;
+  }
+  /* Yalnızca büyük yazıda, başlığa yer kalmayınca düğmeler alt satıra iner. */
+  .page-title {
+    flex-wrap: wrap;
+  }
+  .page-title h1 {
+    flex-basis: min-content;
+  }
+  .page-title:has(.report-link) {
+    gap: 8px;
+  }
+  .wide-label {
+    display: none;
+  }
+  .narrow-label {
+    display: inline;
+  }
+  .app[data-focused='true'] {
+    --menu-height: 0px;
+  }
+  .app[data-focused='true'] .workspace-header {
+    display: none;
+  }
+  .app[data-focused='true'] .content {
+    padding-block: calc(12px + var(--safe-top)) calc(var(--quick-note) + 12px);
+  }
+  .app[data-focused='true'] h1 {
+    font-size: 1.5rem;
+  }
+  .quick-note {
+    bottom: calc(12px + max(var(--menu-height), var(--safe-bottom)));
+    left: max(16px, var(--safe-left));
+    width: 52px;
+    height: 52px;
+    padding: 0;
+  }
+  .quick-note span {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 379px) {
+  .navigation a {
+    letter-spacing: -0.035em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-enter {
+    animation: none;
+  }
+  .navigation-indicator,
+  .navigation a {
+    transition: none;
+  }
+}

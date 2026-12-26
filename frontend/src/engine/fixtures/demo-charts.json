@@ -1,0 +1,109 @@
+{
+  "logarithmic": [13, 20, 77, 114, 175, 190, 245, 211, 168, 86, 98, 53, 43, 2, 1, 4],
+  "trimmed": [127, 238, 178, 193, 162, 109, 76, 74, 54, 29, 31, 17, 27, 18, 21, 14],
+  "hidden": 132,
+  "groups": [
+    {
+      "label": "Elektronik",
+      "count": 167,
+      "q1": 1643.2350000000001,
+      "median": 2326.26,
+      "q3": 3149.795,
+      "lowerWhisker": 851.74,
+      "upperWhisker": 4086.45,
+      "outlierRows": [592, 1102, 1467]
+    },
+    {
+      "label": "Ayakkabı",
+      "count": 176,
+      "q1": 882.1175000000001,
+      "median": 1401.45,
+      "q3": 1901.725,
+      "lowerWhisker": 505.23,
+      "upperWhisker": 2386.16,
+      "outlierRows": [529]
+    },
+    {
+      "label": "Spor",
+      "count": 137,
+      "q1": 496.13,
+      "median": 796.96,
+      "q3": 1153.43,
+      "lowerWhisker": 311.29,
+      "upperWhisker": 1453.47,
+      "outlierRows": [851, 1401]
+    },
+    {
+      "label": "Ev & Yaşam",
+      "count": 173,
+      "q1": 551.98,
+      "median": 740.46,
+      "q3": 1005.27,
+      "lowerWhisker": 255.81,
+      "upperWhisker": 1228.17,
+      "outlierRows": [314]
+    },
+    {
+      "label": "Giyim",
+      "count": 174,
+      "q1": 463.08,
+      "median": 656.5799999999999,
+      "q3": 854.285,
+      "lowerWhisker": 225.59,
+      "upperWhisker": 1072.05,
+      "outlierRows": [72, 158]
+    },
+    {
+      "label": "Oyuncak",
+      "count": 165,
+      "q1": 299.93,
+      "median": 487.11,
+      "q3": 637.57,
+      "lowerWhisker": 169.73,
+      "upperWhisker": 818.23,
+      "outlierRows": [462, 713, 948]
+    },
+    {
+      "label": "Kozmetik",
+      "count": 170,
+      "q1": 280.8075,
+      "median": 446.515,
+      "q3": 573.865,
+      "lowerWhisker": 150.5,
+      "upperWhisker": 691.48,
+      "outlierRows": [54]
+    },
+    {
+      "label": "Aksesuar",
+      "count": 177,
+      "q1": 234.19,
+      "median": 351.89,
+      "q3": 465.0,
+      "lowerWhisker": 119.09,
+      "upperWhisker": 563.0,
+      "outlierRows": [1047, 1083, 1175]
+    },
+    {
+      "label": "Kitap",
+      "count": 160,
+      "q1": 155.53500000000003,
+      "median": 227.785,
+      "q3": 278.9125,
+      "lowerWhisker": 72.81,
+      "upperWhisker": 347.02,
+      "outlierRows": [1016]
+    }
+  ],
+  "missing": {
+    "Müşteri Yorumu": [
+      11, 12, 5, 10, 9, 10, 13, 8, 7, 7, 6, 18, 8, 7, 6, 12, 10, 2, 6, 10, 8, 11, 4, 12, 8, 7, 4, 8,
+      8, 3
+    ],
+    "Müşteri Yaşı": [
+      2, 1, 4, 0, 3, 0, 2, 1, 4, 1, 1, 2, 2, 2, 1, 3, 3, 2, 1, 0, 1, 2, 2, 0, 2, 1, 3, 3, 2, 1
+    ],
+    "Teslimat Süresi": [
+      2, 2, 2, 1, 2, 0, 1, 3, 3, 0, 2, 2, 3, 3, 0, 1, 1, 0, 1, 2, 2, 1, 1, 1, 0, 1, 1, 1, 0, 2
+    ]
+  }
+}

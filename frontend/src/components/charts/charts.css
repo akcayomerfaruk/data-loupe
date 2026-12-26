@@ -1,0 +1,743 @@
+/* Grafik kartı: başlık, tek satır özet, grafik, not. Araçlar sağ üsttedir. */
+.chart-card {
+  --chart-height: 14rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--card-inset);
+  container-type: inline-size;
+}
+.chart-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.chart-header > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.chart-header > :is(.select-box, .search-field) {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+.chart-summary,
+.chart-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.chart-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin-top: 18px;
+}
+.chart-note {
+  margin-top: 12px;
+  font-size: var(--text-small);
+}
+.chart-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.chart-detail {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: var(--control-radius);
+  color: var(--green);
+  background: var(--green-light);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.chart-detail span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Yan yana kartlar. İkisi sığmayınca alt alta gelir. */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20.5rem), 1fr));
+  gap: var(--card-gap);
+}
+.chart-grid > * {
+  min-width: 0;
+}
+.chart-grid > [data-wide='true'] {
+  grid-column: 1 / -1;
+}
+
+/* Dikey çubuklar ve çizgi */
+.bar-chart {
+  flex: 1;
+  display: grid;
+  grid-template: minmax(var(--chart-height), 1fr) auto / minmax(0, 1fr);
+  gap: 8px;
+}
+.bar-chart[data-line='true'] {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+.bar-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: -6px 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bar-plot {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  border-bottom: 1px solid var(--muted);
+}
+/* En yüksek çubuğun sayısına yer kalır. */
+.bar-chart[data-line='false'] .bar-plot {
+  margin-top: 1.25rem;
+}
+.bar-lines,
+.bar-line,
+.bar-cells {
+  position: absolute;
+  inset: 0;
+}
+.bar-lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.bar-lines i {
+  height: 1px;
+  background: var(--line);
+}
+.bar-lines i:last-child {
+  background: none;
+}
+.bar-line {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bar-line polyline {
+  fill: none;
+  stroke: var(--chart-fill);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.bar-line polygon {
+  fill: var(--chart-area);
+}
+.bar-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--chart-mark);
+  box-sizing: content-box;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+.bar-cells {
+  display: grid;
+}
+.bar-cells li {
+  min-width: 0;
+}
+.bar-cell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 min(12%, 5px);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+.bar-cell span {
+  width: 100%;
+  max-width: 44px;
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-fill);
+}
+.bar-cell[data-active='true'] span {
+  background: var(--chart-mark);
+}
+.bar-chart[data-line='true'] .bar-cell[data-active='true'] {
+  background: linear-gradient(var(--line-active), var(--line-active)) center / 1px 100% no-repeat;
+}
+.bar-cell:focus-visible {
+  outline-offset: 0;
+}
+.bar-average {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px dashed var(--outlier);
+  pointer-events: none;
+}
+.bar-value {
+  position: absolute;
+  margin-bottom: 2px;
+  padding-inline: 3px;
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.bar-ticks {
+  display: grid;
+  grid-column: -2;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.bar-ticks[data-edges='true'] {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bar-ticks[data-edges='false'] span {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.bar-ticks [data-marked='true'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.bar-ticks [data-hidden='true'] {
+  visibility: hidden;
+}
+
+/* Yatay çubuklar. Bütün satırların adı ve sayısı aynı hizadadır. */
+.bar-rows {
+  display: grid;
+  grid-template-columns: fit-content(38%) minmax(0, 1fr) max-content;
+  gap: 8px 12px;
+}
+.bar-rows li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 1.5rem;
+  font-size: var(--text-body);
+}
+.bar-rows li > span {
+  overflow-wrap: anywhere;
+}
+.bar-rows li > div {
+  height: 18px;
+}
+.bar-rows i {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--chart-fill);
+}
+.bar-rows [data-marked='true'] i {
+  background: var(--chart-mark);
+}
+.bar-rows [data-marked='true'] > span {
+  font-weight: 700;
+}
+.bar-rows strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bar-rows small {
+  display: inline-block;
+  min-width: 3rem;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.category-list[data-open='true'] {
+  max-height: 22rem;
+  overflow: auto;
+}
+.category-list > p {
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+
+/* Dağılım ve altındaki kaydırma çubuğu */
+.histogram {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.histogram-bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: calc(var(--chart-height) - 2rem);
+  border-bottom: 1px solid var(--muted);
+  cursor: pointer;
+}
+.histogram-bars span {
+  flex: 1;
+  min-width: 0;
+  border-radius: 4px 4px 0 0;
+}
+.histogram input {
+  /* Tutamağın ortası, uçlarda çubukların kenarına denk gelir. */
+  width: calc(100% + 16px);
+  min-height: 36px;
+  margin: 0 -8px;
+  accent-color: var(--chart-fill);
+  cursor: pointer;
+}
+
+/* Kutu grafiği: adlar üstte, adaylar altta */
+.box-plot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: 6px;
+}
+.mark-labels {
+  position: relative;
+  min-height: 2.6rem;
+  font-size: var(--text-small);
+  line-height: 1.3;
+  text-align: center;
+}
+.mark-labels div {
+  position: absolute;
+  white-space: nowrap;
+}
+.mark-labels dt {
+  color: var(--muted);
+}
+.mark-labels dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mark-labels[data-stacked='true'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.mark-labels[data-stacked='true'] div {
+  position: static;
+}
+.box-marks {
+  position: relative;
+  height: 20px;
+}
+.box-plot .box-marks {
+  height: 54px;
+  margin-bottom: 10px;
+}
+.box-marks i {
+  position: absolute;
+}
+.box-marks .mark-whisker {
+  top: calc(50% - 1px);
+  border-top: 2px solid var(--muted);
+}
+.mark-middle {
+  border-radius: 4px;
+  background: var(--chart-fill);
+}
+.box-marks .mark-middle {
+  top: 15%;
+  height: 70%;
+  min-width: 2px;
+}
+.mark-median {
+  width: 3px;
+  background: var(--box-median);
+}
+.box-marks .mark-median {
+  top: 5%;
+  height: 90%;
+  margin-left: -1px;
+}
+.mark-outlier {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--outlier);
+}
+.box-marks .mark-outlier {
+  top: 50%;
+  opacity: 0.8;
+  transform: translate(-50%, -50%);
+}
+.scale-ticks {
+  position: relative;
+  height: 1.125rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.scale-ticks span {
+  position: absolute;
+  /* Uçtaki sayı grafiğin dışına taşmaz. */
+  left: clamp(1.4rem, var(--at), 100% - 1.4rem);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.box-candidates {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+.box-candidates[data-found='true'] {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* Halka: adlar dilimlerin yanında */
+.ring {
+  /* Büyük yazıda karttan geniş olamaz. */
+  --ring: min(12rem, 100cqi);
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  align-content: center;
+}
+.ring svg {
+  display: block;
+  width: var(--ring);
+  height: var(--ring);
+}
+.ring circle {
+  transition:
+    opacity 160ms,
+    stroke-width 180ms var(--ease-out);
+}
+.ring-leader {
+  fill: none;
+  stroke: var(--line-strong);
+}
+.ring-center {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  max-width: 5.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+.ring-center strong {
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.ring-center span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.ring-center[data-tone='attention'] strong {
+  color: var(--amber);
+}
+.ring-center[data-tone='good'] strong {
+  color: var(--green);
+}
+.ring-labels {
+  position: absolute;
+  inset: 0;
+  height: var(--ring);
+  margin-block: auto;
+  font-size: var(--text-small);
+}
+.ring-labels li {
+  position: absolute;
+  top: var(--place);
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  /* Halkanın yanında kalan yer. */
+  max-width: calc(50% - var(--ring) / 2 - 0.2rem);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.ring-labels li[data-side='right'] {
+  left: calc(50% + var(--ring) / 2 + 0.1rem);
+}
+.ring-labels li[data-side='left'] {
+  right: calc(50% + var(--ring) / 2 + 0.1rem);
+}
+.ring-labels li > span:not(.sr-only) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ring-labels i {
+  display: none;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+/* İki sütunlu düzende adlara yer açılır. */
+@container (max-width: 27rem) {
+  .ring {
+    --ring: 10rem;
+  }
+  .ring-center {
+    max-width: 4.75rem;
+  }
+}
+@container (max-width: 22rem) {
+  .ring {
+    --ring: min(12rem, 100cqi);
+    grid-template-rows: auto auto;
+    gap: 14px;
+  }
+  .ring svg,
+  .ring-center {
+    grid-area: 1 / 1;
+  }
+  .ring-center {
+    position: static;
+  }
+  .ring-leader {
+    display: none;
+  }
+  .ring-labels {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    height: auto;
+  }
+  .ring-labels li,
+  .ring-labels li[data-side] {
+    position: static;
+    align-items: center;
+    max-width: 100%;
+    transform: none;
+    white-space: normal;
+  }
+  .ring-labels i {
+    display: block;
+  }
+}
+
+/* Tek şeritte paylar */
+.stacked ul {
+  display: flex;
+  gap: 2px;
+  height: 5rem;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.stacked li {
+  flex: 1 1 0;
+  min-width: 3px;
+  overflow: hidden;
+  padding: 8px;
+}
+/* Yazı her dilim renginde okunsun diye kart renginde bir zemindedir. */
+.stacked li p {
+  width: max-content;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--panel);
+  font-size: var(--text-small);
+  line-height: 1.35;
+}
+.stacked li p > span:not(.sr-only) {
+  display: block;
+}
+.stacked [data-cramped='true'] p {
+  opacity: 0;
+}
+.stacked-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  font-size: var(--text-body);
+}
+.stacked-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.stacked-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Kümülatif dağılım */
+.ecdf {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(var(--chart-height), 1fr) auto / max-content minmax(0, 1fr);
+  gap: 8px;
+}
+.ecdf-axis {
+  position: relative;
+  min-width: 2.4rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.ecdf-axis span {
+  position: absolute;
+  right: 0;
+  line-height: 1;
+  transform: translateY(50%);
+}
+.ecdf-plot {
+  position: relative;
+  border-bottom: 1px solid var(--muted);
+  background:
+    linear-gradient(var(--line), var(--line)) 0 10% / 100% 1px,
+    linear-gradient(var(--line), var(--line)) 0 25% / 100% 1px,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px,
+    linear-gradient(var(--line), var(--line)) 0 75% / 100% 1px;
+  background-repeat: no-repeat;
+}
+.ecdf svg,
+.ecdf input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.ecdf input {
+  opacity: 0;
+  cursor: crosshair;
+}
+.ecdf-plot:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+}
+.ecdf-mark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: 0 0 -4px -4px;
+  border-radius: 50%;
+  background: var(--chart-mark);
+}
+.ecdf-mark b {
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  font-size: var(--text-small);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.ecdf-mark[data-flip='true'] b {
+  right: 12px;
+  left: auto;
+}
+.ecdf .chart-ends {
+  grid-column: 2;
+}
+
+/* Çeyrek veya yıl toplamları */
+.period-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.period-totals dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.period-totals dd {
+  font-size: 1.3125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 26rem) {
+  .bar-ticks [data-narrow-hidden='true'] {
+    visibility: hidden;
+  }
+}
+@media (max-width: 480px) {
+  .chart-header {
+    flex-wrap: wrap;
+  }
+  .chart-header > div:first-child {
+    flex-basis: 12rem;
+  }
+  .chart-header > :is(.select-box, .search-field) {
+    flex: 1 1 12rem;
+  }
+  .chart-card {
+    --chart-height: 12rem;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .histogram input {
+    min-height: var(--tap);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar-cell span,
+  .histogram-bars span {
+    transform-origin: bottom;
+    animation: grow-bar 350ms var(--ease-out);
+  }
+  .bar-rows i {
+    transform-origin: left;
+    animation: grow-row 350ms var(--ease-out);
+  }
+  @keyframes grow-bar {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes grow-row {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring circle {
+    transition: none;
+  }
+}

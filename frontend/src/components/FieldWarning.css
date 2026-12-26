@@ -1,0 +1,67 @@
+.field-warning {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  align-items: flex-start;
+  gap: 8px;
+  width: max-content;
+  max-width: min(320px, 100vw - 20px);
+  padding: 9px 13px 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 6px 20px var(--shadow);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  /* Altındaki düğmeye basılabilsin. */
+  pointer-events: none;
+}
+.field-warning:popover-open {
+  display: flex;
+}
+.field-warning svg {
+  flex: none;
+  margin-top: 0.1em;
+  color: var(--outlier);
+}
+/* Alanın çerçevesi ve odak çizgisi uyarı rengini alır. */
+[data-invalid],
+.date-field:has([data-invalid]) {
+  --line: var(--outlier);
+  --line-strong: var(--outlier);
+  --line-active: var(--outlier);
+  --focus: var(--outlier);
+}
+[data-invalid]:focus-visible {
+  outline-offset: -1px;
+}
+/* Zorunlu alan. Yıldızı ekran okuyucu söylemez, alanın kendisi zorunlu olduğunu bildirir. */
+.required::after {
+  color: var(--outlier);
+  content: ' *';
+  content: ' *' / '';
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-warning {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 170ms ease,
+      transform 170ms var(--ease-out),
+      display 170ms allow-discrete,
+      overlay 170ms allow-discrete;
+  }
+  .field-warning:popover-open {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .field-warning:popover-open {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

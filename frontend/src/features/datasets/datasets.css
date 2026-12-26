@@ -1,0 +1,96 @@
+.dataset-list {
+  display: grid;
+}
+.dataset-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 4px;
+  border-top: 1px solid var(--line);
+}
+.dataset-row a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: var(--text-control);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.dataset-row a:hover {
+  background: var(--hover);
+}
+.dataset-row a > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.dataset-row a strong {
+  display: block;
+  font-weight: 700;
+}
+.dataset-row a small {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.dataset-open-badge,
+.dataset-go {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 9px;
+  color: var(--green);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.dataset-open-badge {
+  background: var(--green-light);
+}
+.dataset-go {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.dataset-row .icon-button {
+  border-color: transparent;
+  border-radius: 12px;
+  color: var(--muted);
+  background: transparent;
+}
+.dataset-row .icon-button:hover {
+  color: var(--danger-ink);
+  background: var(--danger-soft);
+}
+.dataset-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+.dataset-open[data-dragging='true'] .primary-button {
+  outline: 2px dashed var(--chart-fill);
+  outline-offset: 3px;
+}
+.dataset-retry {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .dataset-open {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  /* Telefonda dosya sürüklenmez. */
+  .dataset-open > span {
+    display: none;
+  }
+}

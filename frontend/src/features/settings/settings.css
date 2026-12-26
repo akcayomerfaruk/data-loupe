@@ -1,0 +1,96 @@
+/* Solda en çok kullanılan: dosyalar. Sağda ayarlar. */
+.settings-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: var(--card-gap);
+}
+.settings-page > div {
+  display: grid;
+  gap: var(--card-gap);
+}
+.settings-panel {
+  padding: 22px var(--card-inset);
+}
+.settings-panel h2:focus {
+  outline: none;
+}
+.settings-caption {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+/* Görünüm */
+.appearance-options {
+  display: grid;
+  gap: 18px;
+  margin-top: 14px;
+}
+/* Gizlilik ve bilgi */
+.settings-panel > h2 + .settings-row {
+  margin-top: 12px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--text-control);
+  font-weight: 600;
+  text-align: left;
+}
+.settings-row :is(svg, span) {
+  color: var(--muted);
+}
+a.settings-row {
+  text-decoration: none;
+}
+:is(a, button).settings-row:hover {
+  color: var(--green);
+}
+.licenses-dialog {
+  width: min(640px, calc(100vw - 28px - var(--safe-left) - var(--safe-right)));
+}
+.licenses-dialog summary {
+  min-height: var(--tap);
+  padding: 13px 0;
+  font-size: var(--text-control);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.licenses-dialog summary small {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.licenses-dialog details + details {
+  border-top: 1px solid var(--line);
+}
+.licenses-dialog pre {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  .settings-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .settings-panel {
+    padding-block: 18px;
+  }
+}

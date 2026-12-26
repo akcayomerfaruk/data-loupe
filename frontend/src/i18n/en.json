@@ -1,0 +1,1140 @@
+{
+  "app": {
+    "name": "Data Atlas",
+    "skipLink": "Skip to content",
+    "navigation": "Workspace",
+    "activeFile": "Open file:",
+    "opening": "Opening dataset…",
+    "takeNote": "Add note",
+    "files": "Files"
+  },
+  "menu": {
+    "overview": "Overview",
+    "columns": "Columns",
+    "findings": "Findings",
+    "notes": "Notes"
+  },
+  "sections": {
+    "overview": "Overview",
+    "columns": "Columns",
+    "findings": "Findings",
+    "notes": "Notes",
+    "report": "Report"
+  },
+  "common": {
+    "required": "Fill in this field.",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "retry": "Try again",
+    "closePanel": "Close panel",
+    "deleting": "Deleting…",
+    "clearFilters": "Clear filters",
+    "clearSearch": "Clear search",
+    "searchColumns": "Search columns…",
+    "searchColumnNames": "Search by column name",
+    "noMatchingColumns": "No matching columns.",
+    "columnKind": "Column type",
+    "records": {
+      "one": "{count} record",
+      "other": "{count} records"
+    },
+    "rows": {
+      "one": "{count} row",
+      "other": "{count} rows"
+    },
+    "columns": {
+      "one": "{count} column",
+      "other": "{count} columns"
+    },
+    "blank": "empty",
+    "undo": "Undo",
+    "closeNotice": "Close notification",
+    "copyList": "Copy list",
+    "copied": "Copied",
+    "copyFailed": "The browser did not allow copying. Try again.",
+    "excelNote": "Excel counts the header too, so its row numbers are one higher."
+  },
+  "kinds": {
+    "number": "Numeric",
+    "category": "Categorical",
+    "id": "Identifier",
+    "date": "Date",
+    "text": "Text",
+    "empty": "Empty",
+    "all": "All types",
+    "automatic": "Automatic"
+  },
+  "columnNames": {
+    "unnamed": "Column {position}"
+  },
+  "errors": {
+    "unreadable": "The CSV could not be read.",
+    "analysisNotStarted": "The CSV analysis could not start. Try opening the file again.",
+    "datasetUnavailable": "This file could not be opened from the browser. Upload the same CSV file again.",
+    "datasetFailed": "The dataset could not be opened.",
+    "lastDatasetFailed": "Your last file could not be opened, so the sample data was opened instead. Try again from the files page.",
+    "listFailed": "The saved files could not be read. Try again from the files page.",
+    "listRefreshFailed": "The file list could not be refreshed, so an older one is shown. Try again.",
+    "saveFailed": "The change could not be saved in the browser. If you close the tab, your latest changes are lost.",
+    "datasetNotDeleted": "The file could not be deleted and is still here. Try again.",
+    "noteNotSaved": "The note could not be saved. Try again.",
+    "noteNotDeleted": "The note could not be deleted. Try again.",
+    "noteNotRestored": "The note could not be restored. Try again."
+  },
+  "notFound": {
+    "page": "Page not found",
+    "pageText": "There is no page at this address. The link may be incomplete or incorrect.",
+    "home": "Go to home page",
+    "overviewLink": "Back to overview",
+    "dataset": "This dataset is not on this device",
+    "datasetText": "Files are stored only in the browser where they were uploaded. This one may have been deleted or uploaded on another device. To open it, upload the CSV file again here.",
+    "datasetFailed": "The dataset could not be opened",
+    "recordsUnreadable": "The records in the browser cannot be read right now.",
+    "note": "Note not found",
+    "noteText": "This note may have been deleted or written on another device.",
+    "noteLink": "Back to notes",
+    "column": "Column not found",
+    "columnText": {
+      "one": "This dataset has {count} column. The column number in the address is out of range.",
+      "other": "This dataset has {count} columns. The column number in the address is out of range."
+    },
+    "columnLink": "Back to columns",
+    "check": "Check not found",
+    "checkText": "There is no data check with this name.",
+    "checkLink": "Back to findings",
+    "continue": "Continue: {name}",
+    "files": "All files"
+  },
+  "titles": {
+    "column": "Column {position}"
+  },
+  "datasets": {
+    "title": "Files and settings",
+    "list": "Files",
+    "caption": "Your notes and column choices are kept with the file.",
+    "loading": "Reading files…",
+    "sample": "Sample data",
+    "open": "Open",
+    "deleteNamed": "Delete file {name}",
+    "deleteTitle": "Delete this file?",
+    "deleteText": "This cannot be undone.",
+    "delete": "Delete",
+    "deleted": "File deleted",
+    "deleteNotes": {
+      "one": "The {count} note linked to this file and your column choices are deleted too.",
+      "other": "The {count} notes linked to this file and your column choices are deleted too."
+    },
+    "deleteChoices": "Your column choices for this file are deleted too.",
+    "go": "Open"
+  },
+  "upload": {
+    "open": "Open a CSV file",
+    "input": "CSV file",
+    "another": "Open another file",
+    "sample": "Try with sample data",
+    "drag": "Drop your CSV file here",
+    "drop": "Drop the file",
+    "limit": ".csv file, up to {size} MB",
+    "privacy": "Your file is opened on this device and stays here. It is not sent anywhere.",
+    "dragHere": "or drop the file on this page"
+  },
+  "welcome": {
+    "title": "Open your data and see what it looks like",
+    "text": "See your columns, distributions and overlooked problem records in one place.",
+    "sample": "What the sample file shows",
+    "missing": {
+      "one": "{count} cell is empty",
+      "other": "{count} cells are empty"
+    },
+    "repeated": {
+      "one": "{count} row is repeated",
+      "other": "{count} rows are repeated"
+    }
+  },
+  "progress": {
+    "title": "Preparing your data",
+    "label": "Preparing the file",
+    "current": "In progress",
+    "saving": "Saving",
+    "running": {
+      "read": "Reading the file",
+      "types": "Detecting column types",
+      "statistics": "Calculating statistics",
+      "findings": "Looking for findings"
+    },
+    "done": {
+      "read": "File read",
+      "types": "Column types detected",
+      "statistics": "Statistics calculated",
+      "findings": "Findings checked"
+    },
+    "waiting": "Waiting",
+    "size": "{rows} · {columns}",
+    "measured": {
+      "one": "{done} of {count} column done",
+      "other": "{done} of {count} columns done"
+    }
+  },
+  "importFailure": {
+    "title": "This file could not be opened",
+    "help": "What can you do?",
+    "extraFields": "Data row {row} has extra fields.",
+    "extraFieldsText": "Columns in the header: {expected}. Fields in this row: {found}.",
+    "quotes": "The quotes in data row {row} are incorrect.",
+    "headerQuotes": "The quotes in the header row are incorrect.",
+    "quotesText": "A double quote is opened but not closed in the right place.",
+    "noData": "The file has no data rows.",
+    "noDataText": "It must have a header row and at least one data row below it.",
+    "unreadable": "The file could not be read.",
+    "unreadableText": "It may have been moved, deleted or locked by another program.",
+    "notStarted": "The file could not be analyzed.",
+    "notStartedText": "The app could not start or finish the calculation.",
+    "several": "More than one file was selected.",
+    "severalText": "Files are opened one at a time.",
+    "notCsv": "This is not a CSV file.",
+    "notCsvText": "Only files with a name ending in .csv can be opened.",
+    "tooLarge": "The file is over the {limit} MB limit.",
+    "tooLargeText": "This file is {size} MB.",
+    "tips": {
+      "sheetRow": "Check row {row} in Excel, the first row is the header.",
+      "sheetRowBlank": "Check row {row} in Excel, the header and blank rows are counted too.",
+      "comma": "Put text that contains a comma in double quotes.",
+      "semicolon": "Put text that contains a semicolon in double quotes.",
+      "tab": "Put text that contains a tab character in double quotes.",
+      "doubleQuotes": "Write a double quote inside text twice.",
+      "header": "Check that the first row has column names and the records are below it.",
+      "chooseAgain": "Check that the file is still there and choose it again.",
+      "reload": "Reload the page and open the file again.",
+      "chooseOne": "Choose one of the files.",
+      "saveAsCsv": "Save an Excel file as “CSV UTF-8” with Save As.",
+      "split": "Split the records into several files or remove columns you do not need."
+    },
+    "rowLabel": "The incorrect row in the file",
+    "field": "Field {number}",
+    "extraField": "Extra field"
+  },
+  "settings": {
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themes": {
+      "auto": "Automatic",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": "Language",
+    "languages": {
+      "tr": "Türkçe",
+      "en": "English"
+    },
+    "about": "Privacy and information",
+    "licenses": "Open source licenses",
+    "licensesText": "Open source software and the font used by the app.",
+    "licensesLoading": "Opening licenses…",
+    "licensesFailed": "The licenses could not be opened. Reload the page and try again.",
+    "version": "Version",
+    "purposes": {
+      "interface": "Interface",
+      "pages": "Moving between pages",
+      "icons": "Icons",
+      "csv": "Reading CSV files",
+      "pdf": "Preparing PDFs",
+      "font": "Font"
+    }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "back": "Back to files and settings",
+    "files": {
+      "title": "Your files and notes",
+      "text": "Your CSV file is opened on your device, and all calculations are done there. The app has no server that receives files or notes."
+    },
+    "storage": {
+      "title": "What is stored on your device",
+      "text": "The contents of the files you open, the analysis results, the column types you choose, the marks on findings and your notes are kept in the space your browser reserves for this site. The last dataset you opened, the theme, the language and the scroll position of pages are remembered there too. Anyone using the same device and browser profile can see these records. No cookies are used."
+    },
+    "deletion": {
+      "title": "Deletion and loss",
+      "text": "When you delete a dataset, its contents and notes are deleted too. To delete everything, clear the site data in your browser. There is no backup: if the browser data is deleted or the device is lost, the records cannot be recovered. The browser may also delete these records when the device runs low on space."
+    },
+    "hosting": {
+      "title": "Website hosting",
+      "text": "The site is published on Netlify. When pages load, Netlify may keep connection records such as the IP address, browser information and the requested address. The address contains no file name, cell value or note. The address of a file you upload contains a 12-character code derived from the contents of the file.",
+      "link": "Netlify privacy policy"
+    },
+    "sharing": {
+      "title": "Sharing and reports",
+      "text": "Reports are prepared on your device. If you press “Share”, the content is passed to the app you choose in the share menu of your device. From then on, the rules of that app apply."
+    },
+    "tracking": {
+      "title": "Ads and tracking",
+      "text": "There are no ads, usage statistics or crash reporting tools. All files, including fonts, are loaded from this site."
+    },
+    "changes": {
+      "title": "Changes",
+      "text": "If this text changes, the new version is published on this page with its new date."
+    },
+    "updated": "Last updated: {date}",
+    "contents": "Contents"
+  },
+  "select": {
+    "placeholder": "Select",
+    "search": "Search options…",
+    "searchLabel": "Search: {label}",
+    "noMatch": "No matching options.",
+    "narrow": "Narrow your search to see other options.",
+    "suggested": "Suggested",
+    "allColumns": "All columns",
+    "otherColumns": "Other columns"
+  },
+  "hint": {
+    "about": "About: {label}"
+  },
+  "statistics": {
+    "mean": {
+      "label": "Mean",
+      "hint": "The sum of the filled values divided by the number of filled records. Very large or small values affect it."
+    },
+    "median": {
+      "label": "Median",
+      "hint": "The middle value of the sorted data. With an even number of records, it is the average of the two middle values."
+    },
+    "standardDeviation": {
+      "label": "Standard deviation",
+      "hint": "Shows how far values spread around the mean. The sample standard deviation needs at least two filled values."
+    },
+    "skewness": {
+      "label": "Skewness",
+      "hint": "A positive value points to a tail on the right, a negative value to a tail on the left. The adjusted sample skewness needs at least three filled observations and a nonzero spread."
+    },
+    "range": {
+      "label": "Range",
+      "hint": "The highest value minus the lowest value."
+    },
+    "interquartileRange": {
+      "label": "Interquartile range",
+      "hint": "The difference between the upper and lower quartiles. It shows how widely the middle 50% is spread."
+    },
+    "lowerQuartile": {
+      "label": "Lower quartile (25%)",
+      "hint": "The value at the 25 percent point of the sorted values. If it falls between two records, the value in between is calculated."
+    },
+    "upperQuartile": {
+      "label": "Upper quartile (75%)",
+      "hint": "The value at the 75 percent point of the sorted values. If it falls between two records, the value in between is calculated."
+    },
+    "candidateLimits": {
+      "label": "Candidate limits",
+      "hint": "1.5 times the interquartile range is subtracted from the lower quartile and added to the upper quartile. Values outside these limits are candidates for review. A candidate is not necessarily an error."
+    },
+    "extraRepeats": {
+      "label": "Extra repeats",
+      "hint": "Counts every repeat after the first record of each identifier. An identifier seen three times adds two extra repeats."
+    },
+    "involvedRecords": {
+      "label": "Records involved",
+      "hint": "Counts all records of identifiers seen more than once, including the first record."
+    },
+    "repeatedIds": {
+      "label": "Distinct repeated identifiers",
+      "hint": "Each identifier seen two or more times is counted once."
+    },
+    "recordDays": {
+      "label": "Days with records",
+      "hint": "The number of distinct calendar days with at least one record."
+    }
+  },
+  "overview": {
+    "metrics": "Dataset metrics",
+    "rows": "Rows",
+    "rowsCaption": "Total records",
+    "columns": "Columns",
+    "columnsCaption": "Total fields",
+    "missingCells": "Missing cells",
+    "missingCaption": "{percent} of cells",
+    "duplicateRows": "Repeated rows",
+    "duplicateCaption": "{percent} of rows",
+    "distributionColumn": "Distribution column"
+  },
+  "preview": {
+    "title": "Data preview",
+    "summary": "{records} · {columns}",
+    "reset": "Reset",
+    "resetLabel": "Reset preview",
+    "columns": "Columns",
+    "columnsSelected": "Columns ({visible}/{total})",
+    "addFilter": "Add filter",
+    "editFilter": "Edit filter",
+    "all": "All",
+    "any": "Any",
+    "removeFilter": "Remove preview filter",
+    "removeCondition": "Remove condition {condition}",
+    "matched": {
+      "one": "{count} of {total} records matches.",
+      "other": "{count} of {total} records match."
+    },
+    "table": "CSV data table",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "sortOriginal": "Restore original order",
+    "noRows": "No records match this filter.",
+    "noRowsText": "Try a different filter condition.",
+    "clearFilter": "Clear filter",
+    "visibleColumns": "Visible columns",
+    "selectedColumns": "{selected} / {total} columns selected",
+    "selectMatching": "Select matching",
+    "clearMatching": "Clear matching",
+    "clearSelection": "Clear selection",
+    "chooseColumn": "Select at least one column.",
+    "search": "Search the table",
+    "searchPlaceholder": "Search the table…",
+    "nothingFound": "No records match your search.",
+    "nothingFoundText": "Only visible columns are searched.",
+    "presets": {
+      "all": "All",
+      "filled": "Hide empty ones",
+      "numeric": "Numbers only"
+    }
+  },
+  "pagination": {
+    "perPage": "Rows per page",
+    "pages": "Preview pages",
+    "previous": "Previous rows",
+    "next": "Next rows",
+    "page": "Page {page}",
+    "jump": "Go to page",
+    "jumpRange": "Go to page · 1–{pages}",
+    "outOfRange": "Enter a number from 1 to {pages}.",
+    "go": "Go"
+  },
+  "filter": {
+    "title": "Preview filter",
+    "description": "Conditions only affect the records in the table.",
+    "match": "How should conditions combine?",
+    "noMatches": "No records remain",
+    "matches": {
+      "one": "{count} record remains",
+      "other": "{count} records remain"
+    },
+    "condition": "Condition {position}",
+    "removeCondition": "Remove condition {position}",
+    "submit": "Apply filter",
+    "column": "Filter column",
+    "operator": "Condition",
+    "values": "Filter value",
+    "searchValues": "Search values…",
+    "addValue": "Add value",
+    "chooseValue": "Choose value",
+    "date": "Date",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "value": "Value",
+    "lowerLimit": "Lower limit",
+    "upperLimit": "Upper limit",
+    "enterNumber": "Enter a number",
+    "enterText": "Enter text",
+    "matchAll": "Match all",
+    "matchAny": "Match any",
+    "and": "and",
+    "or": "or",
+    "addCondition": "Add condition"
+  },
+  "operators": {
+    "equal": "Equals",
+    "different": "Does not equal",
+    "greater": "Greater than",
+    "less": "Less than",
+    "min": "Greater than or equal to",
+    "max": "Less than or equal to",
+    "between": "Between",
+    "contains": "Contains",
+    "excludes": "Does not contain",
+    "starts": "Starts with",
+    "ends": "Ends with",
+    "oneOf": "One of",
+    "noneOf": "None of",
+    "missing": "Is empty",
+    "present": "Is filled"
+  },
+  "dateOperators": {
+    "equal": "On this date",
+    "different": "Not on this date",
+    "greater": "After",
+    "less": "Before",
+    "min": "On or after",
+    "max": "On or before",
+    "between": "Between dates"
+  },
+  "ruleErrors": {
+    "chooseOne": "Choose at least one value.",
+    "chooseValue": "Choose a value from the list.",
+    "enterText": "Fill in this field.",
+    "enterDate": "Choose a date or enter it as yyyy-mm-dd.",
+    "enterNumber": "Enter a number.",
+    "startDate": "Choose a valid start date.",
+    "endDate": "Choose a valid end date.",
+    "lowerLimit": "Enter a number for the lower limit.",
+    "upperLimit": "Enter a number for the upper limit.",
+    "datesReversed": "The end date cannot be before the start date.",
+    "limitsReversed": "The upper limit cannot be less than the lower limit."
+  },
+  "calendar": {
+    "label": "{label} calendar",
+    "open": "Open calendar for {label}",
+    "placeholder": "yyyy-mm-dd",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "month": "Month",
+    "year": "Year",
+    "yearHelp": "Enter a four-digit year.",
+    "clear": "Clear",
+    "legend": "Small numbers are the records on that day."
+  },
+  "columns": {
+    "inspected": "Selected column",
+    "present": "Filled",
+    "missing": "Missing",
+    "unique": "Unique",
+    "notes": "Notes",
+    "notesLabel": "Notes ({count}): {name}",
+    "examples": "Example values",
+    "empty": "This column is completely empty.",
+    "emptyText": {
+      "one": "The only record has no value here.",
+      "other": "None of the {count} records has a value here."
+    },
+    "firstDate": "First date",
+    "lastDate": "Last date",
+    "mostFrequent": "Most frequent",
+    "tiedCategories": {
+      "one": "{count} tied category",
+      "other": "{count} tied categories"
+    },
+    "recordCount": "Records",
+    "eachCount": "Records in each",
+    "presentShare": "Share of filled records",
+    "meanCharacters": "Average characters",
+    "meanWords": "Average words",
+    "longestText": "Longest text",
+    "characters": {
+      "one": "{count} character",
+      "other": "{count} characters"
+    },
+    "repeatedIds": "Repeated identifiers",
+    "id": "Identifier",
+    "allUnique": "All identifiers in the filled records are unique.",
+    "previous": "Previous column",
+    "next": "Next column",
+    "moreFigures": "More figures",
+    "flagged": "Column with findings",
+    "kindChanged": "Type changed: {name} · {kind}",
+    "groups": {
+      "filled": "Filled values",
+      "spread": "Spread",
+      "shape": "Shape"
+    },
+    "meaning": {
+      "lowerQuartile": "A quarter of the records are {value} or below.",
+      "upperQuartile": "Three quarters of the records are {value} or below.",
+      "interquartileRange": "The middle half of the records is between {lower} and {upper}.",
+      "range": "All values are between {lower} and {upper}.",
+      "standardDeviation": "Values are typically {value} away from the mean of {mean}.",
+      "skewedRight": "Most values are low, a few high ones stretch the distribution to the right.",
+      "skewedLeft": "Most values are high, a few low ones stretch the distribution to the left.",
+      "symmetric": "Values are spread about evenly to both sides.",
+      "candidateLimits": {
+        "one": "{count} record is outside these limits.",
+        "other": "{count} records are outside these limits."
+      }
+    },
+    "times": "Times",
+    "rows": "Rows",
+    "repeatedSummary": {
+      "one": "{count} identifier appears more than once",
+      "other": "{count} identifiers appear more than once"
+    },
+    "examplesText": "The most frequent texts",
+    "timesCount": {
+      "one": "{count} time",
+      "other": "{count} times"
+    },
+    "emptyAdvice": "If it should have values, check the source file.",
+    "showRestIds": {
+      "one": "Show {count} more ID",
+      "other": "Show {count} more IDs"
+    }
+  },
+  "charts": {
+    "empty": "This column has no filled values to chart.",
+    "valueFrequency": "Value frequency",
+    "histogram": "Distribution",
+    "boxPlot": "Box plot",
+    "cumulative": "Cumulative distribution",
+    "categoryShares": "Category shares",
+    "donut": "Donut chart",
+    "stacked": "100% stacked bar",
+    "byDay": "Records by day",
+    "byWeekday": "Days of the week",
+    "byMonth": "Records by month",
+    "identity": "Identifier summary",
+    "characterCount": "Character count",
+    "wordCount": "Word count",
+    "label": "Value distribution of {name}",
+    "dateBar": "{label}, {records}, {percent}",
+    "valueBar": "Value {label}, {records}, {percent}",
+    "rangeBar": "Range {label}, {records}, {percent}",
+    "threshold": "Cumulative threshold",
+    "thresholdValue": "{limit} or below: {records} · {percent}",
+    "searchValues": "Search values",
+    "searchValuesPlaceholder": "Search values…",
+    "frequencies": "Value frequencies",
+    "noResults": "No results",
+    "more": "Show more",
+    "others": {
+      "one": "{count} other",
+      "other": "{count} others"
+    },
+    "presentRecords": "Filled records",
+    "byYear": "Records by year",
+    "timeline": "Over time",
+    "peakMonth": "Busiest month is {name}: {records}",
+    "peakDay": "Busiest day is {name}: {records}",
+    "peakYear": "Busiest year is {name}: {records}",
+    "tied": {
+      "one": "{count} bar has the highest count: {records}",
+      "other": "{count} bars share the highest count: {records}"
+    },
+    "dayRange": "Between {min} and {max} records a day",
+    "weekRange": "Between {min} and {max} records a week",
+    "monthRange": "Between {min} and {max} records a month",
+    "leftover": {
+      "one": "The last {count} day is not drawn because it is not a full week.",
+      "other": "The last {count} days are not drawn because they are not a full week."
+    },
+    "undated": {
+      "one": "{count} record is left out because its date could not be read.",
+      "other": "{count} records are left out because their dates could not be read."
+    },
+    "scale": "Scale",
+    "scales": {
+      "logarithmic": "Logarithmic",
+      "linear": "Linear",
+      "trimmed": "Hide extremes"
+    },
+    "logarithmicScale": "Logarithmic scale",
+    "hidden": {
+      "one": "{count} extreme value hidden",
+      "other": "{count} extreme values hidden"
+    },
+    "cumulativeText": "The line shows what share of the records is reached by each value.",
+    "rangeThreshold": "{name}: up to this value",
+    "showRest": {
+      "one": "Show {count} more value",
+      "other": "Show {count} more values"
+    },
+    "showLess": "Show less",
+    "distinctValues": {
+      "one": "{count} distinct value",
+      "other": "{count} distinct values"
+    },
+    "largestShare": "Largest share is {name}: {percent}",
+    "peakValue": "Most common value is {value}: {records}",
+    "average": "Dashed line is the average: {number}.",
+    "quarter": "Q{number}",
+    "quarterOfYear": "Q{number} {year}",
+    "uniqueShare": "{percent} of the filled identifiers are unique",
+    "repeats": "extra repeats",
+    "characterMean": {
+      "one": "{count} character per text on average",
+      "other": "{count} characters per text on average"
+    },
+    "wordMean": {
+      "one": "{count} word per text on average",
+      "other": "{count} words per text on average"
+    },
+    "characterRange": "{range} characters, {records}",
+    "wordRange": "{range} words, {records}",
+    "quoted": "“{value}”",
+    "repeated": "Repeats"
+  },
+  "box": {
+    "candidate": "Outlier candidate",
+    "middle": "Middle 50%",
+    "minimum": "Lowest",
+    "maximum": "Highest",
+    "unavailable": "Marking candidates needs at least four values and quartiles that differ from each other.",
+    "limits": "{lower} to {upper}",
+    "label": "Box plot: median {median}",
+    "aboveLimit": {
+      "one": "{count} record above {upper} is an outlier candidate.",
+      "other": "{count} records above {upper} are outlier candidates."
+    },
+    "outsideLimits": {
+      "one": "{count} record below {lower} or above {upper} is an outlier candidate.",
+      "other": "{count} records below {lower} or above {upper} are outlier candidates."
+    },
+    "noCandidates": "There are no outlier candidates.",
+    "candidateShort": "Outlier candidate",
+    "upperOnlyShort": "Up to {upper}",
+    "quarter": "25%",
+    "threeQuarters": "75%",
+    "halfInside": "Half of the records are inside the box"
+  },
+  "checks": {
+    "inconsistent": {
+      "title": "Inconsistent values",
+      "tip": "Looks for invalid or differently written dates in date columns, and for short text that differs only in letter case, spaces or accents."
+    },
+    "missing": {
+      "title": "Missing values",
+      "tip": "Completely empty columns are left out of both the missing count and the total cell count."
+    },
+    "repeat": {
+      "title": "Repeated rows",
+      "tip": "Rows whose fields are all identical form a group. Records after the first one are extra repeats."
+    },
+    "constant": {
+      "title": "Empty and constant columns",
+      "tip": "A column with a single distinct filled value is constant. Completely empty columns are counted separately."
+    },
+    "outlier": {
+      "title": "Outlier candidates",
+      "tip": "Values more than 1.5 times the interquartile range beyond the lower or upper quartile are candidates for review."
+    },
+    "equal": {
+      "title": "Identical columns",
+      "tip": "All rows of columns with content are compared exactly as written."
+    }
+  },
+  "findings": {
+    "loading": "Checking for findings…",
+    "checks": "Checks",
+    "none": "No findings",
+    "insufficient": "Not enough data",
+    "inspectedCheck": "Selected check",
+    "nothingFound": "No findings in any check",
+    "empty": "Completely empty",
+    "noFindings": "No findings in this check",
+    "notEnough": "Not enough data for this check",
+    "outlierNeeds": "The IQR method needs at least four filled numeric values and a positive interquartile range.",
+    "more": "Show more",
+    "recordTitle": "Record {row}",
+    "row": "Row",
+    "value": "Value",
+    "reason": "Why?",
+    "nameList": "{list} and {last}",
+    "groupCount": {
+      "one": "{count} group",
+      "other": "{count} groups"
+    },
+    "matchCount": {
+      "one": "{count} match",
+      "other": "{count} matches"
+    },
+    "previousCheck": "Previous check",
+    "nextCheck": "Next check",
+    "failed": "The checks could not finish",
+    "failedText": "Your file is safe, you can try again.",
+    "usual": "Usual spelling",
+    "atRow": "{records} · row {rows}",
+    "atRows": "{records} · rows {rows}",
+    "moreSpellings": {
+      "one": "{count} more value has several spellings, see the copied list.",
+      "other": "{count} more values have several spellings, see the copied list."
+    },
+    "share": "Share",
+    "shareFailed": "Sharing could not open. You can copy the list instead.",
+    "showAllRows": {
+      "one": "Show {count} row",
+      "other": "Show all {count} rows"
+    },
+    "showLess": "Show less",
+    "restCopied": {
+      "one": "The remaining {count} row is in the copied list.",
+      "other": "The remaining {count} rows are in the copied list."
+    },
+    "rowNumber": "Row {row}",
+    "blankRows": "Rows without a value",
+    "markerRows": "Rows with a possible missing marker",
+    "mapTitle": "Where are the gaps?",
+    "mapText": {
+      "one": "Each bar is {count} row. Taller bars have more missing values.",
+      "other": "Each bar is {count} rows. Taller bars have more missing values."
+    },
+    "mapSpread": "The gaps are spread across the file.",
+    "mapPeak": {
+      "one": "The densest part is {name}, rows {from}–{to}: {count} of {rows} records is empty.",
+      "other": "The densest part is {name}, rows {from}–{to}: {count} of {rows} records are empty."
+    },
+    "repeatedTwice": {
+      "one": "{count} row is written twice",
+      "other": "{count} rows are written twice"
+    },
+    "repeatedOften": {
+      "one": "{count} row is written more than once",
+      "other": "{count} rows are written more than once"
+    },
+    "repeatedDetail": "All columns of each row are the same",
+    "firstRow": "First row",
+    "copies": "Repeat",
+    "withinLimits": "Within the limits",
+    "limits": {
+      "lower": "Lower limit {value}",
+      "upper": "Upper limit {value}"
+    },
+    "ranked": {
+      "upper": "Rows, highest first",
+      "lower": "Rows, lowest first",
+      "both": "Rows, farthest from the limits first"
+    },
+    "histogramLabel": {
+      "one": "Distribution: {inside} records within the limits, {count} candidate. {limits}",
+      "other": "Distribution: {inside} records within the limits, {count} candidates. {limits}"
+    },
+    "openCount": {
+      "one": "{count} finding not reviewed",
+      "other": "{count} findings not reviewed"
+    },
+    "progress": {
+      "one": "You have looked at {handled} of {count} finding",
+      "other": "You have looked at {handled} of {count} findings"
+    },
+    "checkProgress": "{found}, {handled} reviewed",
+    "nextUp": "Next:",
+    "looked": "Checked {rows} and {columns}.",
+    "moreAdvice": "Details and options",
+    "countOf": {
+      "one": "in {number} of {count} row",
+      "other": "in {number} of {count} rows"
+    },
+    "inflated": "The total of {name} is {amount} too high",
+    "outlierColumns": "Columns with outlier candidates",
+    "fullness": "How full the columns are",
+    "fullnessText": "The orange part is missing cells",
+    "missingShare": {
+      "one": "{count} missing · {percent}",
+      "other": "{count} missing · {percent}"
+    },
+    "moreIncomplete": {
+      "one": "{count} more column has gaps.",
+      "other": "{count} more columns have gaps."
+    },
+    "othersFull": {
+      "one": "The other {count} column is completely filled.",
+      "other": "The other {count} columns are completely filled."
+    }
+  },
+  "marks": {
+    "open": "Not reviewed",
+    "reviewed": "Reviewed",
+    "fine": "Not a problem"
+  },
+  "details": {
+    "missing": {
+      "one": "{count} record missing ({percent})",
+      "other": "{count} records missing ({percent})"
+    },
+    "missingWithMarkers": {
+      "one": "{count} record missing ({percent}), plus possible markers: {markers} ({list})",
+      "other": "{count} records missing ({percent}), plus possible markers: {markers} ({list})"
+    },
+    "markers": {
+      "one": "{count} possible missing marker ({list}) · {percent}",
+      "other": "{count} possible missing markers ({list}) · {percent}"
+    },
+    "repeat": {
+      "one": "{count} extra repeat",
+      "other": "{count} extra repeats"
+    },
+    "constant": "The same value in every record",
+    "outlier": {
+      "one": "{count} candidate, {share} of records",
+      "other": "{count} candidates, {share} of records"
+    },
+    "equal": {
+      "one": "Identical in {count} row",
+      "other": "Identical in all {count} rows"
+    },
+    "dates": {
+      "one": "{count} record does not fit the other dates",
+      "other": "{count} records do not fit the other dates"
+    },
+    "spelling": {
+      "one": "Values with several spellings: {groups} · {count} record",
+      "other": "Values with several spellings: {groups} · {count} records"
+    },
+    "constantFilled": "The same value in every filled record",
+    "outlierFilled": {
+      "one": "{count} candidate, {share} of filled records",
+      "other": "{count} candidates, {share} of filled records"
+    },
+    "spellingOne": {
+      "one": "The same value has {count} spelling",
+      "other": "The same value has {count} spellings"
+    }
+  },
+  "dateProblems": {
+    "day": "{month} does not have {day} days",
+    "month": "There is no month {month}",
+    "time": "The time is not valid",
+    "unreadable": "Could not be read as a date",
+    "format": "Written differently, the others look like {expected}"
+  },
+  "differences": {
+    "case": "letter case",
+    "space": "inner spaces",
+    "edges": "leading or trailing spaces",
+    "letters": "accents"
+  },
+  "advice": {
+    "variant": "'{value}' ({number})",
+    "moreVariants": {
+      "one": "{list} and {count} more value",
+      "other": "{list} and {count} more values"
+    },
+    "investigate": "Find out what the missing values mean.",
+    "highMissing": "{percent} of the records are empty. Check the data transfer first; if the field is not used, consider leaving the column out of the analysis.",
+    "median": "If you need to fill them in, consider the median ({median}).",
+    "meanSkewed": "The mean ({mean}) is affected by extreme values, so the median may be safer.",
+    "meanClose": "The mean ({mean}) is close to the median; either may be reasonable.",
+    "mode": "The most frequent value is '{value}' ({percent}). If you need to fill them in, consider this value or a separate 'Unknown' category.",
+    "text": "If this field is optional, you can leave it empty; made-up text can mislead the analysis.",
+    "date": "Verify the date in the source record. An estimated date can change the order of events.",
+    "id": "Verify the identifier in the original source. A single shared value can merge different records.",
+    "lowMissing": {
+      "one": "Because the rate is low, leaving this {count} record out of the analysis is also an option.",
+      "other": "Because the rate is low, leaving these {count} records out of the analysis is also an option."
+    },
+    "markerAlso": "If the '{value}' marker also counts as missing, the rate becomes {percent}.",
+    "markersAlso": "If the markers {list} also count as missing, the rate becomes {percent}.",
+    "markerOnly": "If the '{value}' marker means missing, the rate becomes {percent}.",
+    "markersOnly": "If the markers {list} mean missing, the rate becomes {percent}.",
+    "repeat": "If you confirm that they are the same record, you can keep just one of each in the source file.",
+    "repeatRemaining": {
+      "one": "Without the repeats, {count} row remains.",
+      "other": "Without the repeats, {count} rows remain."
+    },
+    "emptyColumn": "Compare the source file with the transferred data. If the field is not used, consider leaving it out of the analysis.",
+    "constantWithGaps": "All filled records have the same value. The difference between missing and filled records may be meaningful.",
+    "constant": "This value does not distinguish records. If the analysis does not need it, you can leave the column out.",
+    "skewed": "The distribution is skewed to the right, so most candidates may be genuine high values.",
+    "fewCandidates": "There are only a few candidates: {list} Check the source record and the unit of measurement; correct a confirmed entry error, and keep the value if it is valid.",
+    "candidates": "Check the source and the unit of measurement of the value. Keep valid extreme observations.",
+    "equalPair": "One column may be a copy of the other. If they carry the same information, using one of them is enough.",
+    "equalMany": "These columns may be copies of each other. If they carry the same information, using one of them is enough.",
+    "invalidDates": {
+      "one": "{count} record is not a valid date, so it is left out of the date charts.",
+      "other": "{count} records are not valid dates, so they are left out of the date charts."
+    },
+    "otherFormats": {
+      "one": "{count} date written differently could be read and is included in the charts.",
+      "other": "{count} dates written differently could be read and are included in the charts."
+    },
+    "spellingCounted": "Different spellings appear as separate values in charts and counts.",
+    "spellingEdges": "Leading and trailing spaces are ignored here, but other programs may treat them as separate values.",
+    "spellingLetters": "Accents can change the meaning, so confirm that these are the same value.",
+    "fixSource": "You can correct the source file and open it again.",
+    "missingBasis": {
+      "one": "The charts and results of this column use the remaining {count} record.",
+      "other": "The charts and results of this column use the remaining {count} records."
+    },
+    "repeatTail": "All repeats are at the end of the file, in rows {from}–{to}. They may have been added a second time later.",
+    "skewedNext": "Consider examining the values by group or on a logarithmic scale.",
+    "withinGroups": {
+      "one": "Compared with its own {name} group, {count} candidate remains.",
+      "other": "Compared with their own {name} group, {count} candidates remain."
+    },
+    "spellingCase": "Only the letter case differs.",
+    "spellingDifference": "Difference: {list}."
+  },
+  "notes": {
+    "new": "New note",
+    "edit": "Edit note",
+    "general": "Whole dataset",
+    "untitled": "Untitled note",
+    "legacyGeneral": "General note",
+    "search": "Search notes",
+    "noneInColumn": "No notes on this column yet",
+    "noneInColumnText": "You can add a new note directly to this column.",
+    "showAll": "Show all notes",
+    "noMatch": "No notes match your search.",
+    "none": "No notes yet. Write your first one with “New note”.",
+    "titleField": "Title",
+    "scopeField": "What is it about?",
+    "textField": "Note",
+    "delete": "Delete note",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Note saved",
+    "conflictTitle": "This note was changed in another tab",
+    "backToEditing": "Back to editing",
+    "deleteCurrent": "Delete latest version",
+    "conflictDelete": "The note you are about to delete has changed.",
+    "conflictSave": "Which one should be kept?",
+    "total": {
+      "one": "{count} note",
+      "other": "{count} notes"
+    },
+    "typeFilter": "Note type",
+    "types": {
+      "all": "All",
+      "general": "General",
+      "column": "Column",
+      "check": "Finding"
+    },
+    "list": "Note list",
+    "backToList": "Note list",
+    "openColumn": "Open column",
+    "openCheck": "Open finding",
+    "editShort": "Edit",
+    "deletedNamed": "“{title}” deleted",
+    "savedVersion": "Saved version",
+    "ownVersion": "Your version",
+    "keepSaved": "Keep saved version",
+    "saveOwn": "Save my version",
+    "leaveTitle": "Your note is not saved",
+    "leaveText": "If you leave without saving, your latest changes are lost.",
+    "leave": "Leave without saving",
+    "stay": "Go back",
+    "changedElsewhere": "This note changed in another tab, you are seeing the new version. Press again if you still want to delete it."
+  },
+  "report": {
+    "create": "Create report",
+    "createShort": "Report",
+    "back": "Back to Overview",
+    "contents": "What goes in the report",
+    "contentsText": "Findings you marked “Not a problem” are not selected at first.",
+    "summary": "Data summary",
+    "findings": "Findings",
+    "charts": "Charts",
+    "notes": "Notes",
+    "noFindings": "No findings",
+    "noCharts": "No charts to draw",
+    "noNotes": "No notes",
+    "excluded": "Without {count} “not a problem”",
+    "preview": "Preview",
+    "previewLabel": "Report preview",
+    "subtitle": "Data report · {date}",
+    "privacy": "The report is prepared on this device. Findings and notes may contain values from your file, so check the preview before sharing.",
+    "save": "Save PDF",
+    "share": "Share",
+    "preparing": "Preparing PDF…",
+    "saved": "{name} saved",
+    "failed": "The PDF could not be prepared. Try again.",
+    "shareFailed": "Sharing could not be opened. You can save the PDF instead.",
+    "empty": "You have not selected anything for the report.",
+    "emptyAction": "First select something for the report.",
+    "waiting": "Findings are still being checked. Try again in a moment.",
+    "fileName": "{name}_report.pdf",
+    "distribution": "{name} distribution",
+    "median": "Median {median}",
+    "logarithmic": "Logarithmic scale",
+    "chartValues": "{title}: {list}",
+    "item": "{name} {number}",
+    "quoted": "“{value}”",
+    "sentences": {
+      "dates": {
+        "one": "{name}: {count} record does not fit the other dates ({list}).",
+        "other": "{name}: {count} records do not fit the other dates ({list})."
+      },
+      "spelling": {
+        "one": "{name}: “{value}” is spelled differently in {count} record ({list}).",
+        "other": "{name}: “{value}” is spelled differently in {count} records ({list})."
+      },
+      "moreSpellings": {
+        "one": "{name}: {count} more value has several spellings.",
+        "other": "{name}: {count} more values have several spellings."
+      },
+      "missing": "Blank records: {list}.",
+      "markers": {
+        "one": "{name}: {count} record has a possible missing marker ({list}).",
+        "other": "{name}: {count} records have a possible missing marker ({list})."
+      },
+      "repeatTail": "All repeats are at the end of the file.",
+      "repeatInflated": "This makes the total of {name} {amount} too high.",
+      "empty": "Completely empty: {list}.",
+      "constant": "{name}: “{value}” in every record.",
+      "constantFilled": "{name}: “{value}” in every filled record.",
+      "outlier": "Candidates: {list}.",
+      "equal": {
+        "one": "{list} are identical in {count} row.",
+        "other": "{list} are identical in all {count} rows."
+      },
+      "more": {
+        "one": "{count} more finding.",
+        "other": "{count} more findings."
+      }
+    },
+    "urgent": "Look at these first",
+    "otherFindings": "Other findings",
+    "selectAll": "{name}: all"
+  },
+  "sampleNotes": {
+    "overview": {
+      "title": "First look at the 2025 e-commerce dataset",
+      "text": "The dataset has 1,500 rows and 19 columns. It contains 12 repeated order records, and the return rate rises noticeably as delivery takes longer."
+    },
+    "total": {
+      "title": "High-value order candidates",
+      "text": "The distribution is skewed to the right. Use the Birim Fiyat (unit price) and Ürün Adedi (quantity) columns to verify whether orders above the upper limit are corporate purchases or data entry errors."
+    },
+    "comment": {
+      "title": "Missing comments and the N/A marker",
+      "text": "Customer comments are optional, so empty cells are expected. However, one record contains \"N/A\" as text; it could be treated as a missing value during cleaning."
+    },
+    "billingCity": {
+      "title": "Identical to the Şehir (city) column",
+      "text": "It has the same values as the Şehir column in every row. It can be left out as a duplicate column before reporting or modeling."
+    }
+  },
+  "groups": {
+    "title": "{name} by group",
+    "column": "Group column",
+    "overall": {
+      "one": "Across all values there is {count} candidate.",
+      "other": "Across all values there are {count} candidates."
+    },
+    "remaining": {
+      "one": "Comparing each record with its own group leaves {count} candidate.",
+      "other": "Comparing each record with its own group leaves {count} candidates."
+    },
+    "compared": {
+      "one": "Comparing each record with its own group gives {count} candidate.",
+      "other": "Comparing each record with its own group gives {count} candidates."
+    },
+    "row": {
+      "one": "Middle 50%: {lower} to {upper}, {count} outlier candidate",
+      "other": "Middle 50%: {lower} to {upper}, {count} outlier candidates"
+    },
+    "small": {
+      "one": "{count} group with fewer than four records is not drawn (records: {rows}).",
+      "other": "{count} groups with fewer than four records are not drawn (records: {rows})."
+    },
+    "ungrouped": {
+      "one": "{count} record without a group is left out.",
+      "other": "{count} records without a group are left out."
+    },
+    "showAll": {
+      "one": "Show all groups ({count})",
+      "other": "Show all groups ({count})"
+    },
+    "showLess": "Show fewer"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "Reloading the page is usually enough.",
+    "safe": "Your files and notes were not deleted, they are still on this device.",
+    "unreadable": "The records on this device cannot be read right now.",
+    "files": "My files",
+    "sample": "Continue with sample data"
+  },
+  "attention": {
+    "title": "Worth a look",
+    "all": {
+      "one": "See {count} finding",
+      "other": "See all {count} findings"
+    },
+    "checks": "Open the checks",
+    "none": "The checks found nothing.",
+    "allHandled": "You have looked at every finding."
+  }
+}

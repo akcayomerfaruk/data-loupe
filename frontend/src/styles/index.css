@@ -1,0 +1,8 @@
+/* Sıra önemlidir: değişkenler, temel kurallar, ortak parçalar.
+   Özelliklerin kendi stilleri bunlardan sonra yüklenir. */
+@import './tokens.css';
+@import './base.css';
+@import './controls.css';
+@import './cards.css';
+@import './dialogs.css';
+@import './table.css';

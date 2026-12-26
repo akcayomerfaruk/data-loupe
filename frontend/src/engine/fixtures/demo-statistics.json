@@ -1,0 +1,91 @@
+{
+  "rows": 1500,
+  "duplicateRows": 12,
+  "missingCells": 1843,
+  "columns": {
+    "Müşteri Yaşı": {
+      "present": 1448,
+      "missing": 52,
+      "unique": 51,
+      "min": 19.0,
+      "max": 69.0,
+      "mean": 44.41091160220994,
+      "standardDeviation": 9.107076601585677,
+      "skewness": -0.0030006410384642484,
+      "q1": 38.0,
+      "median": 45.0,
+      "q3": 51.0,
+      "outliers": 0
+    },
+    "Ürün Adedi": {
+      "present": 1500,
+      "missing": 0,
+      "unique": 5,
+      "min": 1.0,
+      "max": 5.0,
+      "mean": 2.279333333333333,
+      "standardDeviation": 1.4278183821634498,
+      "skewness": 0.758091701738157,
+      "q1": 1.0,
+      "median": 2.0,
+      "q3": 3.0,
+      "outliers": 0
+    },
+    "Birim Fiyat": {
+      "present": 1500,
+      "missing": 0,
+      "unique": 1480,
+      "min": 72.81,
+      "max": 11015.58,
+      "mean": 873.9580599999999,
+      "standardDeviation": 903.6481092139574,
+      "skewness": 3.5831265283768046,
+      "q1": 333.55,
+      "median": 592.255,
+      "q3": 1045.765,
+      "outliers": 132
+    },
+    "İndirim Oranı (%)": {
+      "present": 1500,
+      "missing": 0,
+      "unique": 6,
+      "min": 0.0,
+      "max": 25.0,
+      "mean": 9.17,
+      "standardDeviation": 9.211460289612685,
+      "skewness": 0.4967185859059944,
+      "q1": 0.0,
+      "median": 5.0,
+      "q3": 15.0,
+      "outliers": 0
+    },
+    "Toplam Tutar": {
+      "present": 1500,
+      "missing": 0,
+      "unique": 1485,
+      "min": 60.2,
+      "max": 20085.1,
+      "mean": 1781.8332133333336,
+      "standardDeviation": 2252.599912916596,
+      "skewness": 3.188282785553906,
+      "q1": 490.46500000000003,
+      "median": 999.485,
+      "q3": 2137.7075,
+      "outliers": 115
+    },
+    "Teslimat Süresi": {
+      "present": 1459,
+      "missing": 41,
+      "unique": 12,
+      "min": 1.0,
+      "max": 16.0,
+      "mean": 3.823851953392735,
+      "standardDeviation": 2.5991623046447287,
+      "skewness": 2.2781081804865497,
+      "q1": 2.0,
+      "median": 3.0,
+      "q3": 5.0,
+      "outliers": 66
+    }
+  }
+}

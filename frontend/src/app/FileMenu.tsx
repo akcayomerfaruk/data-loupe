@@ -1,0 +1,73 @@
+import { useId, useRef } from 'react'
+import { Check, ChevronDown, File, Settings2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useWorkspaces } from '../features/datasets/workspaceContext'
+import { useI18n } from '../i18n'
+import { paths } from '../pages/paths'
+
+/** Üst çubuktaki açık dosya. Dokununca öbür dosyalar ve ayarlar açılır. */
+export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boolean }) {
+  const { t } = useI18n()
+  const { workspaces, activeId } = useWorkspaces()
+  const id = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const close = () => menu.current?.hidePopover()
+  return (
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        className="active-file"
+        popoverTarget={id}
+        title={name}
+        data-current={onDatasets}
+      >
+        <File size={18} aria-hidden="true" />
+        <span className="sr-only">{t('app.activeFile')}</span>
+        <span translate="no">{name}</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      <div
+        ref={menu}
+        id={id}
+        popover="auto"
+        className="file-menu"
+        onBeforeToggle={(event) => {
+          if (event.newState !== 'open' || !trigger.current) return
+          const rect = trigger.current.getBoundingClientRect()
+          const { style } = event.currentTarget
+          style.top = `${rect.bottom + 6}px`
+          style.right = `${Math.max(8, document.documentElement.clientWidth - rect.right)}px`
+        }}
+      >
+        <nav aria-label={t('app.files')}>
+          <ul className="soft-scroll">
+            {workspaces.map((workspace) => (
+              <li key={workspace.id}>
+                <Link
+                  className="list-row"
+                  to={paths.overview(workspace.id)}
+                  aria-current={workspace.id === activeId ? 'true' : undefined}
+                  onClick={close}
+                >
+                  <span translate="no">{workspace.name}</span>
+                  {workspace.id === activeId ? <Check size={17} aria-hidden="true" /> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            className="list-row"
+            to={paths.datasets}
+            aria-current={onDatasets ? 'page' : undefined}
+            onClick={close}
+          >
+            <Settings2 size={18} aria-hidden="true" />
+            <span>{t('datasets.title')}</span>
+          </Link>
+        </nav>
+      </div>
+    </>
+  )
+}

@@ -1,0 +1,97 @@
+.toast-region {
+  position: fixed;
+  z-index: 20;
+  inset: auto calc(20px + var(--safe-right))
+    calc(20px + max(var(--menu-height), var(--safe-bottom))) auto;
+  max-width: calc(100vw - 40px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Telefonda bildirim "Not al" düğmesinin üstünde çıkar. */
+@media (max-width: 760px) {
+  .toast-region {
+    bottom: calc(20px + max(var(--menu-height), var(--safe-bottom)) + var(--quick-note));
+  }
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 16px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 8px 24px var(--shadow);
+  font-size: var(--text-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.toast[data-lasting='true'] {
+  padding-right: 2px;
+  pointer-events: auto;
+}
+.toast .text-button {
+  align-self: center;
+  margin: 0;
+  white-space: nowrap;
+}
+.toast .icon-button {
+  border-color: transparent;
+  color: var(--muted);
+  background: transparent;
+}
+.toast-ring,
+.toast-check {
+  stroke: var(--green);
+  stroke-width: 1.85px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.toast-ring {
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 240ms var(--ease-out);
+  }
+  .toast[data-lasting='false'] {
+    animation: toast-in-out 3s ease-in-out both;
+  }
+  .toast-ring {
+    animation: toast-draw 420ms ease-out both;
+  }
+  .toast-check {
+    animation: toast-draw 200ms 420ms ease-out both;
+  }
+  @keyframes toast-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes toast-in-out {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    8%,
+    90% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

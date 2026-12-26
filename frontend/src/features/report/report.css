@@ -1,0 +1,334 @@
+/* Solda rapora girecekler, sağda kâğıt. Düğmeler sayfa başlığının yanındadır. */
+.report-choices {
+  position: sticky;
+  top: var(--browser-top);
+  padding: 22px var(--card-inset) 18px;
+}
+.report-choices > p {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+.report-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.report-summary {
+  font-size: var(--text-control);
+}
+.report-choices input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--chart-fill);
+  cursor: pointer;
+}
+.report-option span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.report-option small,
+.report-group-title span {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.report-option small {
+  max-width: 45%;
+}
+.report-group {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+/* Kutu öbür satırlarla hizalı durur, dokunma alanı ondan büyüktür. */
+.report-group > label {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: 0 -1px 0 -13px;
+  cursor: pointer;
+}
+.report-group details {
+  flex: 1;
+  min-width: 0;
+}
+.report-group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  font-size: var(--text-control);
+}
+summary.report-group-title {
+  cursor: pointer;
+  list-style: none;
+}
+summary.report-group-title::-webkit-details-marker {
+  display: none;
+}
+.report-group [open] > summary svg {
+  transform: rotate(180deg);
+}
+.report-group strong {
+  flex: 1;
+  min-width: 0;
+}
+.report-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  color: var(--danger-ink);
+  font-size: var(--text-body);
+}
+.report-problem span {
+  flex: 1;
+}
+.report-choices > .report-privacy {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-small);
+}
+.report-privacy svg {
+  color: var(--green);
+}
+.report-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report-buttons [aria-disabled='true'] {
+  opacity: 0.5;
+}
+.report-status {
+  color: var(--green);
+  font-size: var(--text-body);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.report-status:not(:empty) {
+  margin: -6px 0 14px;
+}
+.report-preview {
+  min-width: 0;
+}
+.report-paper {
+  display: grid;
+  gap: 24px;
+  padding: 44px 48px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.report-paper section {
+  min-width: 0;
+}
+.report-paper :is(h3, h4, h5) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-paper h3 {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.report-paper h4 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+.report-paper h5 {
+  font-size: var(--text-control);
+  font-weight: 700;
+}
+.report-paper p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.report-paper .report-scope {
+  margin-top: 0;
+  color: var(--green);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.report-paper .report-blank {
+  padding: 60px 0;
+  font-size: var(--text-control);
+  text-align: center;
+}
+.report-urgent {
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.report-paper .report-urgent h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+}
+.report-urgent p {
+  color: var(--ink);
+}
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.report-metrics dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.report-metrics dd {
+  font-size: 1.375rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.report-item {
+  margin-top: 14px;
+}
+.report-item + .report-item:has([role='img']) {
+  margin-top: 24px;
+}
+.report-bars {
+  display: flex;
+  height: 120px;
+  border-bottom: 1px solid var(--muted);
+}
+.report-bars > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.report-bars i {
+  flex: none;
+  width: 62%;
+  border-radius: 3px 3px 0 0;
+  background: var(--chart-fill);
+}
+.report-bars i[data-peak='true'] {
+  background: var(--chart-mark);
+}
+.report-bars[data-adjacent='true'] {
+  gap: 2px;
+}
+.report-bars[data-adjacent='true'] i {
+  width: 100%;
+}
+.report-bars strong,
+.report-rows strong {
+  font-size: 0.75rem;
+}
+.report-ticks {
+  display: flex;
+  min-height: 18px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.report-ticks span {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+.report-ticks[data-edges='true'] {
+  justify-content: space-between;
+}
+.report-ticks[data-edges='true'] span {
+  flex: none;
+}
+.report-rows {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: var(--text-small);
+}
+.report-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 10px;
+}
+.report-rows span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.report-rows li > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.report-rows [data-rest='true'] i {
+  background: var(--category-rest);
+}
+.report-rows strong {
+  white-space: nowrap;
+}
+.report-rows i {
+  flex: none;
+  height: 12px;
+  border-radius: 0 3px 3px 0;
+  background: var(--chart-fill);
+}
+
+@media (max-width: 860px), (max-height: 480px) {
+  .report-choices {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .report-paper {
+    padding: 22px 18px;
+  }
+  .report-paper h3 {
+    font-size: 1.375rem;
+  }
+  .report-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-buttons {
+    flex: 1 0 100%;
+  }
+  .report-buttons button {
+    flex: 1;
+  }
+  .report-bars strong {
+    font-size: 0.625rem;
+    letter-spacing: -0.04em;
+  }
+}

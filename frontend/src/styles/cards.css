@@ -1,0 +1,183 @@
+/* Bildirim satırı */
+.error-message {
+  margin-bottom: 17px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--danger-ink);
+  background: var(--danger-soft);
+  border-radius: var(--control-radius);
+  overflow-wrap: anywhere;
+}
+.error-message p {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.45;
+}
+.error-message .secondary-button {
+  flex: none;
+  background: var(--panel);
+}
+
+/* Kartlar */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: var(--card-gap);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  box-shadow: 0 2px 4px var(--shadow-faint);
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: 0 2px 4px var(--shadow-faint);
+  min-width: 0;
+}
+.metric {
+  min-width: 0;
+  padding: 18px var(--card-inset) 20px;
+}
+.metric dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-body);
+}
+.metric dd {
+  margin-top: 5px;
+  font-size: clamp(1.75rem, 2.9vw, 2.25rem);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.metric .metric-caption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.metric + .metric {
+  border-left: 1px solid var(--line);
+}
+/* Dikkat işareti. Geniş turuncu zemin yerine her yerde bu nokta kullanılır. */
+.attention-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--outlier);
+}
+/* Sorun gösteren ölçü bütünüyle dokunulabilir. */
+.metric[data-attention='true'] {
+  position: relative;
+}
+.metric[data-attention='true']:hover {
+  background: var(--hover);
+}
+.metric[data-attention='true']:last-child {
+  border-radius: 0 calc(var(--panel-radius) - 1px) calc(var(--panel-radius) - 1px) 0;
+}
+.metric-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: inherit;
+  text-decoration: none;
+}
+.metric-caption a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.metric-caption a:hover {
+  text-decoration: underline;
+}
+.metric-caption a:focus-visible {
+  outline: none;
+}
+.metric-caption a:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px var(--card-inset);
+}
+.panel h2 {
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.panel-header p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+/* Kart içindeki seçilebilir liste satırı: dosya, sütun, kontrol */
+.list-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-body);
+  text-align: left;
+}
+.list-row:hover:not(:disabled) {
+  background: var(--hover);
+}
+@media (max-width: 760px) {
+  .metrics {
+    /* İki sütun. Büyük yazıda sayılar bölünmesin diye tek sütun. */
+    grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 34%), 1fr));
+  }
+  .metric {
+    padding-block: 14px;
+  }
+  /* Köşeler sütun sayısına göre değiştiği için kartın kendisi keser. */
+  .metrics {
+    overflow: hidden;
+  }
+  .metric[data-attention='true']:last-child {
+    border-radius: 0;
+  }
+  .metric + .metric {
+    border-left: 0;
+  }
+  .panel-header {
+    padding-block: 16px;
+  }
+}
+
+/* Solda liste, sağda ayrıntı: sütunlar, bulgular, notlar, rapor ve gizlilik */
+.detail-layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: clamp(255px, 22vw, 306px) minmax(0, 1fr);
+  gap: var(--card-gap);
+  --browser-top: calc(var(--header-height) + 12px);
+}
+@media (max-width: 860px), (max-height: 480px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
