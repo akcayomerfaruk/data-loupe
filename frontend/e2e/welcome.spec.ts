@@ -1,0 +1,322 @@
+import { expect, test, type Page } from '@playwright/test'
+import {
+  button,
+  chooseFile,
+  createNote,
+  deletionQuestion,
+  datasetRow,
+  openDatasets,
+  expectDataset,
+  holdAnalysis,
+  section,
+  upload,
+} from './support'
+
+const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
+const sample = (page: Page) => page.getByRole('link', { name: 'Örnek veriyle dene' })
+const activeKey = 'veri-atlasi.active.v1'
+
+/** Sayfanın üstünde dosya sürükler veya bırakır. */
+async function drag(page: Page, type: 'dragover' | 'drop', names: string[]) {
+  const transfer = await page.evaluateHandle((files) => {
+    const data = new DataTransfer()
+    for (const name of files) data.items.add(new File(['a,b\n1,x\n2,y'], name))
+    return data
+  }, names)
+  await page.locator('h1').dispatchEvent(type, { dataTransfer: transfer })
+}
+
+test.describe('ilk açılış', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('açılış ekranı gelir, örnek veri açılınca bir daha gelmez', async ({ page }) => {
+    await page.goto('/')
+    await expect(page).toHaveURL('/welcome')
+    await expect(heading(page, 'Verini aç, neye benzediğini gör')).toBeVisible()
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+    await sample(page).click()
+    await expect(page).toHaveURL('/datasets/demo/overview')
+    await expect(heading(page, 'Genel bakış')).toBeFocused()
+    await page.goto('/')
+    await expect(page).toHaveURL('/datasets/demo/overview')
+  })
+
+  test('dosya açılınca Genel bakış gelir ve geri tuşu yükleme ekranına dönmez', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect(page).toHaveURL('/welcome')
+    await chooseFile(page, 'ilk.csv', 'kod,puan\nA,1\nB,2')
+    await expectDataset(page, 'ilk.csv')
+    await expect(page).toHaveURL(/\/overview$/)
+    await page.goto('/')
+    await expectDataset(page, 'ilk.csv')
+  })
+
+  test('kayıtlar okunamazsa açılış ekranı nedeni söyler ve örnek veri açılır', async ({ page }) => {
+    await page.addInitScript(() => {
+      indexedDB.open = () => {
+        throw new DOMException('Blocked', 'SecurityError')
+      }
+    })
+    await page.goto('/')
+    await expect(page).toHaveURL('/welcome')
+    await expect(page.getByRole('alert')).toContainText('Kayıtlı dosyalar okunamadı.')
+    await sample(page).click()
+    await expectDataset(page, 'e_ticaret_2025.csv')
+  })
+})
+
+test('kayıtlı dosyası olan kullanıcı, son açılan bilinmese de dosyasına döner', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await upload(page, 'kayitli.csv')
+  await page.evaluate((key) => localStorage.removeItem(key), activeKey)
+  await page.goto('/')
+  await expectDataset(page, 'kayitli.csv')
+})
+
+test('yükleme ekranı gerçek adımları gösterir, Vazgeç hiçbir şey kaydetmez', async ({ page }) => {
+  await holdAnalysis(page)
+  await page.goto('/datasets')
+  await chooseFile(page, 'uzun.csv', 'kod,puan\nA,1\nB,2')
+  await expect(page).toHaveURL('/welcome')
+  await expect(heading(page, 'Verin hazırlanıyor')).toBeFocused()
+  await expect(page).toHaveTitle('Verin hazırlanıyor · Data Atlas')
+  await expect(page.locator('.import-steps li')).toHaveText([
+    'Dosya okundu 2 satır · 2 sütun',
+    'Sütun türleri belirlendi',
+    /^İstatistikler hesaplanıyor \d \/ 2 sütun bitti$/,
+    'Bulgular aranıyor Sırada',
+  ])
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+
+  // Dosyanın seçildiği sayfaya dönülür.
+  await button(page, 'Vazgeç').click()
+  await expect(heading(page, 'Dosyalar ve ayarlar')).toBeVisible()
+  await expect(page).toHaveURL('/datasets')
+  await expect(page.locator('.dataset-row')).toHaveCount(1)
+
+  // Geri tuşu da vazgeçmektir.
+  await chooseFile(page, 'uzun.csv', 'kod,puan\nA,1\nB,2')
+  await expect(heading(page, 'Verin hazırlanıyor')).toBeVisible()
+  await page.goBack()
+  await expect(heading(page, 'Dosyalar ve ayarlar')).toBeVisible()
+  await page.goForward()
+  await expect(heading(page, 'Verini aç, neye benzediğini gör')).toBeVisible()
+
+  await chooseFile(page, 'uzun.csv', 'kod,puan\nA,1\nB,2')
+  await expect(heading(page, 'Verin hazırlanıyor')).toBeVisible()
+})
+
+test('kayıt sırasında vazgeçilirse dosya kaydedilmez', async ({ page }) => {
+  await page.goto('/welcome')
+  // Kaydın ortasında, tarayıcı yazmayı bitirmeden Vazgeç'e basar.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (value, key) {
+      const request = put.call(this, value, key)
+      if (this.name === 'datasets')
+        document.querySelector<HTMLButtonElement>('.import-actions button')!.click()
+      return request
+    }
+  })
+  await chooseFile(page, 'vazgecilen.csv', 'kod,puan\nA,1\nB,2')
+  await expect(heading(page, 'Verini aç, neye benzediğini gör')).toBeVisible()
+  await page.goto('/datasets')
+  await expect(page.locator('.dataset-row')).toHaveCount(1)
+})
+
+test('hata ekranı sorunlu satırı ve öneriyi yazar, düzeltilen dosya aynı yerden açılır', async ({
+  page,
+}) => {
+  await page.goto('/datasets')
+  await chooseFile(page, 'satislar.csv', 'a,b\n1,2\n1,2,3')
+  await expect(heading(page, 'Bu dosya açılamadı')).toBeVisible()
+  await expect(page.locator('.import-file')).toHaveText('satislar.csv')
+  await expect(page.getByRole('alert')).toHaveText(
+    '2. veri satırında fazladan alan var. Başlıkta 2 sütun, bu satırda 3 alan bulundu.',
+  )
+  // Hatalı satır ekrandadır, fazla alan işaretlidir.
+  await expect(page.locator('.failed-row td')).toHaveText(['1', '2', '3'])
+  await expect(page.locator('.failed-row td[data-extra="true"]')).toHaveText(['3'])
+  await expect(page.locator('.import-card li')).toHaveText([
+    'Excel’de 3. satıra bak, ilk satır başlıktır.',
+    'İçinde virgül geçen metni çift tırnak içine al.',
+  ])
+  await chooseFile(page, 'satislar.csv', 'a,b\n1,2\n1,3')
+  await expectDataset(page, 'satislar.csv')
+  await page.goBack()
+  await expect(page).toHaveURL('/datasets')
+})
+
+test('dosya sürüklenip bırakılır, yanlış dosya nedeniyle birlikte geri çevrilir', async ({
+  page,
+}) => {
+  await page.goto('/welcome')
+  await drag(page, 'dragover', ['a.csv'])
+  await expect(page.locator('.welcome-drop')).toContainText('Dosyayı bırak')
+  await drag(page, 'drop', ['a.csv', 'b.csv'])
+  await expect(page.getByRole('alert')).toContainText('Birden çok dosya seçildi.')
+  await drag(page, 'drop', ['tablo.xlsx'])
+  await expect(page.getByRole('alert')).toContainText('Bu bir CSV dosyası değil.')
+  await drag(page, 'drop', ['a.csv'])
+  await expectDataset(page, 'a.csv')
+
+  await openDatasets(page)
+  await expect(heading(page, 'Dosyalar ve ayarlar')).toBeVisible()
+  await drag(page, 'drop', ['b.csv'])
+  await expectDataset(page, 'b.csv')
+})
+
+test('veri setleri sayfası açık dosyayı gösterir, satır dosyayı açar', async ({ page }) => {
+  await page.goto('/')
+  await upload(page, 'a.csv')
+  await upload(page, 'b.csv', 'kod,tutar\nA,1\nB,2')
+  await section(page, 'Notlar').click()
+  await openDatasets(page)
+  await expect(heading(page, 'Dosyalar ve ayarlar')).toBeFocused()
+  await expect(page.locator('.active-file')).toHaveAttribute('data-current', 'true')
+  await expect(page.locator('.dataset-row a')).toHaveText([
+    'b.csv 2 satır · 2 sütunAçık',
+    'a.csv 4 satır · 3 sütunAç',
+    'e_ticaret_2025.csv 1.500 satır · 19 sütun · Örnek veriAç',
+  ])
+  // Örnek veri silinemez.
+  await expect(page.locator('.dataset-row button')).toHaveCount(2)
+  await page.reload()
+  await expectDataset(page, 'b.csv')
+  await datasetRow(page, 'a.csv').click()
+  await expectDataset(page, 'a.csv')
+  await expect(heading(page, 'Genel bakış')).toBeFocused()
+
+  // Geri tuşuyla dönülen dosya da "Açık" sayılır.
+  await page.goBack()
+  await page.goBack()
+  await expectDataset(page, 'b.csv')
+  await openDatasets(page)
+  await expect(datasetRow(page, 'b.csv', '2 satır · 2 sütun Açık')).toBeVisible()
+})
+
+test('silinemeyen dosya listede kalır ve soru nedenini söyler', async ({ page }) => {
+  await page.goto('/')
+  await upload(page, 'kalan.csv')
+  await openDatasets(page)
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.delete = () => {
+      throw new DOMException('Blocked', 'InvalidStateError')
+    }
+  })
+  await button(page, 'kalan.csv dosyasını sil').click()
+  const question = deletionQuestion(page)
+  await expect(question).toContainText('kalan.csv')
+  await question.getByRole('button', { name: 'Sil', exact: true }).click()
+  await expect(question).toContainText('Dosya silinemedi')
+  await question.getByRole('button', { name: 'Vazgeç' }).click()
+  await expect(datasetRow(page, 'kalan.csv')).toBeVisible()
+})
+
+test('liste yenilenemezse yeniden denenebilir', async ({ page }) => {
+  await page.goto('/')
+  await upload(page, 'liste.csv')
+  await page.evaluate(() => {
+    const getAll = IDBObjectStore.prototype.getAll
+    IDBObjectStore.prototype.getAll = function () {
+      IDBObjectStore.prototype.getAll = getAll
+      throw new DOMException('Temporary', 'UnknownError')
+    }
+  })
+  await openDatasets(page)
+  await expect(page.getByRole('alert')).toContainText('yenilenemedi')
+  await button(page, 'Yeniden dene').click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(button(page, 'Yeniden dene')).toHaveCount(0)
+  await expect(datasetRow(page, 'liste.csv')).toBeVisible()
+})
+
+test('tema ve dil ayarlardan değişir ve hatırlanır', async ({ page }) => {
+  await page.goto('/datasets')
+  await expect(page.getByLabel('Otomatik')).toBeChecked()
+  await page.getByLabel('Koyu').check()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByLabel('English').check()
+  await expect(heading(page, 'Files and settings')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.reload()
+  await expect(heading(page, 'Files and settings')).toBeVisible()
+  await expect(page.getByLabel('Dark')).toBeChecked()
+  await page.getByLabel('Automatic').check()
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme')
+})
+
+test('tema ve dil seçilince zemin yeni seçeneğe kayar', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('transitionrun', (event) => {
+      const element = event.target as HTMLElement
+      if (element.matches('.segmented-indicator') && event.propertyName === 'transform')
+        element.dataset.moved = 'true'
+    })
+  })
+  for (const motion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion: motion })
+    await page.goto('/datasets')
+    for (const [group, option] of [
+      ['Tema', motion === 'reduce' ? 'Açık' : 'Koyu'],
+      ['Dil', 'English'],
+    ] as const) {
+      const field = page.getByRole('group', { name: group })
+      const indicator = field.locator('.segmented-indicator')
+      const label = field.locator('label', { hasText: option })
+      // İlk açılışta zemin kaymaz, seçili seçeneğin arkasında başlar.
+      await expect(indicator).not.toHaveAttribute('data-moved')
+      const [moving, target] = [(await indicator.elementHandle())!, (await label.elementHandle())!]
+      await label.click()
+      await expect
+        .poll(async () => {
+          const [a, b] = [(await moving.boundingBox())!, (await target.boundingBox())!]
+          return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width))
+        })
+        .toBeLessThan(1)
+      expect(await moving.getAttribute('data-moved')).toBe(motion === 'reduce' ? null : 'true')
+    }
+    await page.evaluate(() => localStorage.removeItem('veri-atlasi.language.v1'))
+  }
+})
+
+test('dosya menüsü öbür dosyalara geçirir ve klavyeyle kullanılır', async ({ page }) => {
+  await page.goto('/')
+  await upload(page, 'a.csv')
+  await page.locator('.active-file').press('Enter')
+  const menu = page.locator('.file-menu')
+  await expect(menu.getByRole('link')).toHaveText([
+    'a.csv',
+    'e_ticaret_2025.csv',
+    'Dosyalar ve ayarlar',
+  ])
+  await expect(menu.getByRole('link', { name: 'a.csv' })).toHaveAttribute('aria-current', 'true')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(page.locator('.active-file')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await menu.getByRole('link', { name: 'e_ticaret_2025.csv' }).click()
+  await expect(page).toHaveURL('/datasets/demo/overview')
+  await expectDataset(page, 'e_ticaret_2025.csv')
+  await expect(menu).toBeHidden()
+})
+
+test('silme sorusu birlikte silinecek notları sayar', async ({ page }) => {
+  await page.goto('/')
+  await upload(page, 'notlu.csv')
+  await createNote(page, 'Bir', 'Metin')
+  await createNote(page, 'İki', 'Metin')
+  await openDatasets(page)
+  await button(page, 'notlu.csv dosyasını sil').click()
+  // Uzun listede de görülsün diye soru sayfanın altında değil, önde sorulur.
+  const question = deletionQuestion(page)
+  expect(await question.evaluate((element) => element.matches(':modal'))).toBe(true)
+  await expect(question).toContainText('notlu.csv')
+  await expect(question).toHaveText(
+    /Bu dosyaya bağlı 2 not ve sütun seçimlerin de silinir\. Bu işlem geri alınamaz\./,
+  )
+})
