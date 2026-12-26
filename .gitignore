@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env*
+*.local
+.playwright-cli/
+test-results/
+.test-dist/
+output/
+playwright-report/
