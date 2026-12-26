@@ -1,171 +1,73 @@
-# Veri Atlası
+# Data Atlas
 
-**Veri Atlası**, CSV veri setlerini doğrudan tarayıcı içinde incelemek, sütun dağılımlarını görselleştirmek, otomatik veri kalitesi bulgularını değerlendirmek ve veri setine ya da sütunlara özel notlar tutmak için geliştirilmiş yerel bir web uygulamasıdır.
+**Data Atlas**, CSV dosyalarını tarayıcının içinde inceleyen bir uygulamadır. Dosyanın neye benzediğini gösterir, sorunlu kayıtları satır numarasıyla bulur ve sonucu PDF rapora dönüştürür. Dosyalar ve notlar cihazda kalır, hiçbir sunucuya gönderilmez.
 
-## Canlı Uygulama
+**Canlı site:** https://veri-atlasi.netlify.app
 
-- **Canlı site:** https://veri-atlasi.netlify.app
+Denemek için dosya gerekmez: 1.500 satır ve 19 sütunluk kurgusal bir sipariş dosyası (`e_ticaret_2025.csv`) uygulamayla birlikte gelir.
 
-*(Uygulama ilk açıldığında 1.500 satır ve 19 sütundan oluşan kurgusal `e_ticaret_2025.csv` örnek veri seti ve 4 örnek inceleme notu ile gelir.)*
-
----
-
-## Amaç
-
-Küçük ve orta ölçekli CSV dosyalarını harici bir sunucuya yüklemeden hızlıca tanımak; eksik değerler, tekrarlanan kayıtlar, aykırı değer adayları ve sütun türü sorunları gibi veri kalitesi risklerini erken aşamada görünür kılmaktır. Tüm inceleme süreci tek bir çalışma alanında toplanır ve alınan notlar sonraki oturumlar için tarayıcıda saklanır.
-
----
-
-## Temel Özellikler
-
-- **Genel Bakış:** Satır/sütun sayısı, eksik hücre ve tekrarlanan satır metrikleri; sütun bazlı etkileşimli değer dağılımı grafikleri ve veri kalitesi doluluk özeti.
-- **Etkileşimli Veri Önizleme:** Sayfalama, sayfa atlama, çoklu koşul destekli filtreleme (`Tümü` / `Herhangi biri`), sütun görünürlüğü seçimi ve sütun bazlı artan/azalan/özgün sıralama.
-- **Sütun Analizi:** Her sütun için otomatik tür çıkarımı (`Sayısal`, `Kategorik`, `Tarih`, `Kimlik`, `Metin`, `Boş`), elle tür değiştirme, histogram, değer sıklığı, kümülatif dağılım, kutu grafiği (çeyrekler ve aykırı değer adayları), kimlik tekrar analizi ve örnek değerler.
-- **Otomatik Veri Bulguları:** 5 temel kontrol (**Eksik değerler**, **Tekrarlanan satırlar**, **Boş ve sabit sütunlar**, **Aykırı değer adayları**, **Aynı içerikli sütunlar**), etkilenen kayıtların kaynak satır numaralarıyla listelenmesi ve bağlama göre koşullu öneriler.
-- **İnceleme Notları:** Veri seti geneline veya tek bir sütuna bağlı not oluşturma, düzenleme, silme, kapsam/metin araması, sıralama ve birden fazla sekmede açıkken çakışma uyarısı.
-- **Veri Seti Kütüphanesi:** Birden fazla CSV dosyasını tarayıcıda saklama, arama, sıralama, aktif veri seti değiştirme ve silme.
-
----
-
-## Ekran Görüntüleri
-
-| Genel Bakış | Sütunlar |
+| Genel bakış | Sütunlar |
 | :---: | :---: |
-| ![Genel Bakış](docs/screenshots/01-genel-bakis.png) | ![Sütunlar](docs/screenshots/02-sutunlar.png) |
+| ![Genel bakış](docs/screenshots/01-genel-bakis.png) | ![Sütunlar](docs/screenshots/02-sutunlar.png) |
 
-| Veri Bulguları | Notlar |
+| Veri bulguları | Notlar |
 | :---: | :---: |
-| ![Veri Bulguları](docs/screenshots/03-veri-bulgulari.png) | ![Notlar](docs/screenshots/04-notlar.png) |
+| ![Veri bulguları](docs/screenshots/03-veri-bulgulari.png) | ![Notlar](docs/screenshots/04-notlar.png) |
 
----
+| Rapor |
+| :---: |
+| ![Rapor](docs/screenshots/05-rapor.png) |
 
-## Teknolojiler
+## Özellikler
 
-- **Arayüz:** React 19, TypeScript 6, Vite 8
-- **Stil:** Saf CSS (Vanilla CSS — harici CSS çatısı kullanılmadan özel değişkenler ve bileşen bazlı stil dosyaları)
-- **CSV Ayrıştırma:** PapaParse
-- **İkon ve Yazı Tipi:** Lucide React, `@fontsource-variable/manrope`
-- **Arka Plan İşleme:** Web Workers (`analysis.worker.ts`, `findings.worker.ts`)
-- **Yerel Depolama:** IndexedDB ve `localStorage`
-- **Test ve Otomasyon:** Playwright
+- **Genel bakış:** Satır, sütun, eksik hücre ve tekrarlanan satır sayıları; önerilen sütunun grafiği; önce bakılması gereken bulgular; aranabilen, filtrelenebilen ve sıralanabilen veri önizleme.
+- **Sütunlar:** Türü kendiliğinden bulunur (sayısal, kategorik, tarih, kimlik, metin, boş), elle değiştirilebilir. Histogram (logaritmik, doğrusal, kırpılmış), değer sıklığı, kümülatif dağılım, kutu grafiği ve gruplara göre karşılaştırma.
+- **Veri bulguları:** Altı kontrol: tutarsız değerler, eksik değerler, tekrarlanan satırlar, boş ve sabit sütunlar, aykırı değer adayları, aynı içerikli sütunlar. İlgili satırlar listelenir ve kopyalanır, bulgu "İncelendi" veya "Sorun değil" diye işaretlenir.
+- **Notlar:** Veri setinin geneline, bir sütuna veya bir kontrole bağlanır.
+- **Rapor:** Özet, bulgular, grafikler ve notlardan seçilenler PDF olarak kaydedilir veya paylaşılır.
+- Türkçe ve İngilizce, açık ve koyu tema, telefon ve masaüstü düzeni.
 
----
+Uygulama veriyi gösterir ve açıklar, değiştirmez.
 
-## Kurulum ve Çalıştırma
+## Çalıştırma
 
-Gereksinim: **Node.js 22.12** veya daha yeni bir sürüm.
+[Node.js 24](https://nodejs.org) veya daha yeni bir sürüm gerekir. Bütün komutlar `frontend/` klasöründe çalışır.
 
 ```bash
-# Bağımlılıkları kur
-npm install
-
-# Geliştirme sunucusunu başlat
+cd frontend
+npm ci
 npm run dev
-
-# Tip kontrolü ve üretim derlemesi oluştur (dist/)
-npm run build
-
-# Üretim derlemesini yerelde önizle
-npm run preview
-
-# Playwright testlerini çalıştır
-npm test
 ```
 
-İsteğe bağlı olarak dört sekmenin `1440×900` ekran görüntülerini `docs/screenshots/` altına yeniden üretmek için:
+Windows'ta `start-data-atlas.bat` dosyasına çift tıklamak da yeter: gerekirse paketleri kurar, uygulamayı başlatır ve tarayıcıda açar.
 
-```bash
-npm run screenshots
-```
+| Komut | Ne yapar? |
+| --- | --- |
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run build` | Tür denetimi ve derleme (`frontend/dist/`) |
+| `npm run preview` | Derlenen sürümü yerelde açar |
+| `npm run check` | Bütün denetimler: biçim, lint, birim testleri, derleme, uçtan uca testler |
+| `npm run measure` | 1, 5 ve 15 MB dosyada süre ve bellek ölçümü (önce `npm run build`) |
+| `npm run screenshots` | Bu sayfadaki görüntüleri yeniler |
 
----
+Uçtan uca testler için bir kez `npx playwright install chromium` gerekir.
 
-## Mimari (Klasör Yapısı)
+## Belgeler
 
-```text
-.
-├── docs/
-│   └── screenshots/          # 4 sekmenin README ekran görüntüleri
-├── public/
-│   └── favicon.png           # Uygulama simgesi
-├── scripts/
-│   └── screenshots.mjs       # Playwright ekran görüntüsü üretim betiği
-├── src/
-│   ├── components/
-│   │   ├── preview/          # Önizleme tablosu, filtre, tarih seçici, sayfalama
-│   │   ├── DatasetOverview.tsx
-│   │   ├── ColumnDetails.tsx
-│   │   ├── DatasetFindings.tsx
-│   │   ├── DatasetNotes.tsx
-│   │   └── ...               # Grafikler, diyaloglar, seçiciler ve saf CSS dosyaları
-│   ├── data/
-│   │   ├── analysis.ts       # Web Worker üzerinden CSV okuma ve profil oluşturma
-│   │   ├── analysis.worker.ts
-│   │   ├── columnTypes.ts    # Sütun türü çıkarımı ve geçerli tarih doğrulaması
-│   │   ├── columnStatistics.ts
-│   │   ├── csv.ts            # PapaParse ayrıştırma ve başlık/satır doğrulaması
-│   │   ├── demo.ts           # Örnek e-ticaret veri seti ve başlangıç notları
-│   │   ├── findings.ts       # 5 otomatik veri kalitesi kontrolü
-│   │   ├── findings.worker.ts
-│   │   ├── findingAdvice.ts  # Bulgulara özel koşullu öneri metinleri
-│   │   ├── profile.ts        # Sayısal özetler, dağılım aralıkları ve profilleme
-│   │   ├── storage.ts        # IndexedDB ve localStorage kalıcılık katmanı
-│   │   └── workspace.ts      # Çalışma alanı ve not güncelleme/çakışma mantığı
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── styles.css
-├── tests/                    # Playwright regresyon testleri (*.spec.ts)
-├── index.html
-├── package.json
-├── playwright.config.ts
-├── tsconfig.json
-└── vite.config.ts
-```
+- [Mimari](docs/mimari.md): klasörler, katman kuralları, adresler, depolama
+- [Test](docs/test.md): test türleri, erişilebilirlik denetimi, hız ve bellek ölçümü
+- [Yayın](docs/yayin.md): Netlify ayarları, güvenlik kuralları, yayın adımları
 
----
+## Analiz yöntemleri
 
-## Veri Gizliliği ve Yerel Depolama
+- **CSV okuma:** İlk satır başlıktır. Virgül, noktalı virgül ve sekme ayırıcıları ile UTF-8 ve Windows-1254 desteklenir.
+- **Tür bulma:** Değerlerin en az %90'ı aynı biçimde geçerli tarihse sütun tarih sayılır. Öbür türlerde sütun adı, kod desenleri, sayı yazımı (ondalık virgül ve Türkçe binlik ayırıcı dâhil), farklı değer oranı ve metin uzunluğu kullanılır.
+- **Aykırı değer adayı:** Alt ve üst çeyrekten `1,5 × IQR` uzakta kalan değer. Hata olduğu anlamına gelmez.
+- **Eksik değer:** Boş veya yalnızca boşluk içeren hücre. `N/A`, `null`, `-` gibi işaretler ayrıca bildirilir.
+- **Tekrarlanan satır:** Bütün hücreleri birebir aynı olan satırların ilkinden sonrakiler.
 
-- **Veriler tarayıcıdan çıkmaz:** Uygulamanın herhangi bir arka uç sunucusu veya dış API çağrısı yoktur. CSV ayrıştırma, istatistik hesaplama ve veri bulguları tamamen kullanıcının tarayıcısında (Web Worker'lar aracılığıyla) çalışır.
-- **Kalıcılık:** Yüklenen veri setleri, hesaplanan sütun profilleri, elle değiştirilen sütun türleri ve notlar tarayıcının **IndexedDB** (`veri-atlasi`) deposunda; son açılan aktif veri seti kimliği ise **`localStorage`** (`veri-atlasi.active.v1`) içinde saklanır.
-- **Tekrar yükleme ve çakışma koruması:** Aynı dosya içeriği yeniden yüklendiğinde önceki sütun seçimleri ve notlar korunur. Depolama kotası aşılırsa uygulama çökmeden bellek içinde çalışmaya devam eder. Kayıtlar yalnızca kullanılan tarayıcı profiline ve site adresine bağlıdır.
+## Sınırlar
 
----
-
-## Analiz Yöntemleri ve Sınırlamalar
-
-### Analiz Yöntemleri
-- **CSV Okuma:** İlk satır başlık kabul edilir; virgül (`,`), noktalı virgül (`;`) ve sekme (`\t`) ayırıcıları ile UTF-8 ve Windows-1254 karakter kodlamaları desteklenir.
-- **Sütun Türü Çıkarımı:** Tarih biçimi tutarlılığı, kimlik adı/kod desenleri, sayısal ayrıştırma (ondalık virgül ve Türkçe binlik ayırıcı desteği), kategori benzersizlik oranı ve metin uzunluğu dikkate alınarak 6 türden biri atanır.
-- **Sayısal Özetler ve Aykırı Değerler:** Ortalama, medyan, örneklem standart sapması, düzeltilmiş örneklem çarpıklığı, alt/üst çeyrekler (%25 / %75) ve çeyrekler arası açıklık (IQR) hesaplanır. Alt ve üst çeyreklerden `1,5 × IQR` dışında kalan değerler *aykırı değer adayı* olarak işaretlenir.
-- **Eksik Değerler ve Tekrarlar:** Boş veya yalnızca boşluk içeren hücreler eksik sayılır; `N/A`, `null`, `-` gibi olası eksik işaretleri ayrıca raporlanır. Tekrarlanan satır sayısı, tüm hücreleri bire bir aynı olan satırların ilkinden sonraki kopyalarını sayar.
-
-### Sınırlamalar
-- **Dosya boyutu sınırı:** En fazla **15 MB** boyutundaki tekil `.csv` dosyaları kabul edilir.
-- **Uzun tamsayılar:** JavaScript güvenli tamsayı aralığını aşan değerler, uzun kimlik/kod numaralarında yuvarlama hatasını önlemek için metin olarak korunur.
-- **İstatistiksel adaylar:** Aykırı değer adayları ve olası eksik işaretleri otomatik olarak silinmez veya değiştirilmez; kesin hata tespiti yerine inceleme önceliği sunar.
-- **Tarayıcıya bağlı depolama:** Veriler yalnızca yerel tarayıcıda tutulur; tarayıcı verileri temizlendiğinde veya farklı bir cihazdan girildiğinde yerel kayıtlar taşınmaz.
-
----
-
-## Testler
-
-Projede Playwright ile yazılmış 8 test dosyasında toplam **69 regresyon testi** bulunur (`charts`, `columns`, `dataset`, `dialog`, `findings`, `notes`, `preview`, `workspace`). Testler, üretim derlemesini ayrı bir yerel portta (`127.0.0.1:4237`) ve temiz tarayıcı bağlamlarında çalıştırır.
-
-```bash
-# İlk kurulumda Chromium tarayıcısını indir
-npx playwright install chromium
-
-# Tüm testleri çalıştır
-npm test
-```
-
----
-
-## Yapay Zekânın Geliştirme Sürecinde Kullanımı
-
-Bu projenin geliştirme sürecinde farklı aşamalarda aşağıdaki yapay zekâ araçlarından yararlanılmıştır:
-
-- **Planlama:** Claude Opus
-- **Kod üretimi:** Codex Astra ve Sol
-- **Hata ayıklama ve gözden geçirme:** Claude Sonnet ve Gemini Carbon
+- Dosya en fazla **15 MB** olabilir. Bir kerede bir `.csv` açılır.
+- Güvenli tamsayı aralığını aşan sayılar, yuvarlanmasın diye metin olarak kalır.
+- Kayıtlar kullanılan tarayıcı profiline ve site adresine bağlıdır. Yedek yoktur: tarayıcı verileri silinirse kayıtlar geri gelmez.
