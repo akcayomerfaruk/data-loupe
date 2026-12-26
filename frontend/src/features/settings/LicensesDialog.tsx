@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { useI18n } from '../../i18n'
@@ -38,8 +39,11 @@ export function LicensesDialog({ onDismiss }: { onDismiss: () => void }) {
           : items.map(({ name, purpose, text }) => (
               <details key={name}>
                 <summary>
-                  <strong translate="no">{name}</strong>{' '}
-                  <small>{t(`settings.purposes.${purpose}`)}</small>
+                  <span>
+                    <strong translate="no">{name}</strong>{' '}
+                    <small>{t(`settings.purposes.${purpose}`)}</small>
+                  </span>
+                  <ChevronDown size={18} aria-hidden="true" />
                 </summary>
                 <pre translate="no" lang="en">
                   {text}

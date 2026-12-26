@@ -317,7 +317,7 @@ function NoteVersion({
   return (
     <section aria-label={label}>
       <h3>{label}</h3>
-      <div className="soft-scroll" tabIndex={0} role="group" aria-label={title}>
+      <div tabIndex={0} role="group" aria-label={title}>
         <strong translate="no">{title}</strong>
         <small>{scope}</small>
         <p translate="no">{text}</p>

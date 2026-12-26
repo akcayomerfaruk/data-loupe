@@ -17,8 +17,6 @@
 .visible-column-list,
 .condition-list {
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
   overscroll-behavior: contain;
   max-height: min(48dvh, 460px);
   padding: 4px;

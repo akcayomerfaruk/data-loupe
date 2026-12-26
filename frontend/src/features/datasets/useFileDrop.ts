@@ -3,14 +3,16 @@ import { useEffect, useEffectEvent, useState } from 'react'
 /**
  * Sayfanın herhangi bir yerine bırakılan dosyayı alır. `null` verilirse dosya alınmaz,
  * ama tarayıcının bırakılan dosyayı sayfanın yerine açması yine engellenir.
+ * `active` kapalıysa dosyayı önde açılan pencere bekliyordur.
  * @returns Şu anda sayfanın üstünde dosya sürükleniyor mu?
  */
-export function useFileDrop(onFiles: ((files: File[]) => void) | null) {
+export function useFileDrop(onFiles: ((files: File[]) => void) | null, active = true) {
   const [dragging, setDragging] = useState(false)
   const accepts = onFiles !== null
   const receive = useEffectEvent((files: File[]) => onFiles?.(files))
 
   useEffect(() => {
+    if (!active) return
     const hasFiles = (event: DragEvent) => Boolean(event.dataTransfer?.types.includes('Files'))
     function over(event: DragEvent) {
       if (!hasFiles(event) || !event.dataTransfer) return
@@ -36,7 +38,7 @@ export function useFileDrop(onFiles: ((files: File[]) => void) | null) {
       window.removeEventListener('dragleave', leave)
       window.removeEventListener('drop', drop)
     }
-  }, [accepts])
+  }, [accepts, active])
 
-  return dragging && accepts
+  return dragging && accepts && active
 }

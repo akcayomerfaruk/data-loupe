@@ -1,3 +1,4 @@
+import { Logo } from '../../components/Logo'
 import { useI18n } from '../../i18n'
 import { isNumbered, labelStep, peakIndex, type ReportChart } from './reportCharts'
 import { isEmpty, splitFindings, type ReportContent, type ReportFinding } from './reportContent'
@@ -9,7 +10,11 @@ export function ReportPreview({ content }: { content: ReportContent }) {
   const { urgent, others } = splitFindings(findings)
   return (
     <article className="paper report-paper" aria-label={t('report.previewLabel')}>
-      <header>
+      <header className="report-cover">
+        <span className="report-brand" aria-hidden="true">
+          <Logo size={20} />
+          {t('app.name')}
+        </span>
         <h3 translate="no">{name}</h3>
         <p>{subtitle}</p>
       </header>
@@ -17,28 +22,32 @@ export function ReportPreview({ content }: { content: ReportContent }) {
         <section>
           <h4>{t('report.summary')}</h4>
           <dl className="report-metrics">
-            {metrics.map(({ label, value }) => (
+            {metrics.map(({ label, value, caption, attention }) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt>
+                  {label}
+                  {attention ? <i className="attention-dot" aria-hidden="true" /> : null}
+                </dt>
                 <dd>{value}</dd>
+                <dd>{caption}</dd>
               </div>
             ))}
           </dl>
         </section>
       ) : null}
       {urgent.length ? (
-        <section className="report-urgent">
+        <section>
           <h4>
-            <i className="attention-dot" aria-hidden="true" />
             {t('report.urgent')}
+            <i className="attention-dot" aria-hidden="true" />
           </h4>
-          <FindingItems items={urgent} />
+          <FindingItems items={urgent} first={1} />
         </section>
       ) : null}
       {others.length ? (
         <section>
           <h4>{t('report.otherFindings')}</h4>
-          <FindingItems items={others} />
+          <FindingItems items={others} first={urgent.length + 1} />
         </section>
       ) : null}
       {charts.length ? (
@@ -70,11 +79,17 @@ export function ReportPreview({ content }: { content: ReportContent }) {
   )
 }
 
-function FindingItems({ items }: { items: ReportFinding[] }) {
-  return items.map(({ key, title, text }) => (
-    <div className="report-item" key={key}>
-      <h5>{title}</h5>
-      <p>{text}</p>
+/** Sıra numarası bölümler arasında sürer, önemli olan baştadır. */
+function FindingItems({ items, first }: { items: ReportFinding[]; first: number }) {
+  return items.map(({ key, title, text }, index) => (
+    <div className="report-item report-finding" key={key}>
+      <span className="report-number" aria-hidden="true">
+        {first + index}
+      </span>
+      <div>
+        <h5>{title}</h5>
+        <p>{text}</p>
+      </div>
     </div>
   ))
 }
@@ -115,10 +130,10 @@ function RowChart({ chart }: { chart: ReportChart }) {
       {bars.map(({ label, count, written, rest }) => (
         <li key={label} data-rest={rest}>
           <span translate="no">{label}</span>
-          <div>
-            <i style={{ width: `${(70 * count) / peak}%` }} />
-            <strong>{written}</strong>
+          <div className="report-track">
+            <i style={{ width: `${(100 * count) / peak}%` }} />
           </div>
+          <strong>{written}</strong>
         </li>
       ))}
     </ul>

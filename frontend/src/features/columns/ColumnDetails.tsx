@@ -99,6 +99,7 @@ export function ColumnDetails({
               open={figuresOpen}
               onOpen={setFiguresOpen}
               noteCount={noteCount}
+              onNote={onNote}
               onNotes={onNotes}
             />
           )}

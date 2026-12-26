@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { ArrowRight, Pencil } from 'lucide-react'
+import { useSmoothHeight } from '../../components/useSmoothHeight'
 import { ChartFrame } from '../../components/charts/ChartFrame'
 import { CopyButton } from '../../components/CopyButton'
 import { PreviewPagination } from '../../components/table/PreviewPagination'
@@ -20,6 +21,7 @@ export function RepeatedIds({ stats }: { stats: Extract<ColumnStatistics, { type
   const [open, setOpen] = useState(false)
   const [page, setPage] = useState(0)
   const [size, setSize] = useState(firstSize)
+  const table = useSmoothHeight<HTMLDivElement>(open)
   const { repeated } = stats
   if (!repeated.length)
     return <ChartFrame title={t('columns.repeatedIds')} summary={t('columns.allUnique')} />
@@ -40,8 +42,9 @@ export function RepeatedIds({ stats }: { stats: Extract<ColumnStatistics, { type
       note={t('common.excelNote')}
     >
       <div
+        ref={table}
         id={listId}
-        className="repeated-ids soft-scroll"
+        className="repeated-ids"
         key={page + '-' + size}
         tabIndex={0}
         role="region"

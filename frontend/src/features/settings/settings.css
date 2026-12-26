@@ -60,12 +60,19 @@ a.settings-row {
   width: min(640px, calc(100vw - 28px - var(--safe-left) - var(--safe-right)));
 }
 .licenses-dialog summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-height: var(--tap);
   padding: 13px 0;
   font-size: var(--text-control);
   font-weight: 600;
   overflow-wrap: anywhere;
-  cursor: pointer;
+}
+.licenses-dialog summary svg {
+  flex: none;
+  color: var(--muted);
 }
 .licenses-dialog summary small {
   color: var(--muted);

@@ -95,10 +95,12 @@
   color: var(--on-action);
   background: var(--action);
 }
+.check-nav .sliding-list {
+  margin-top: 14px;
+}
 .check-nav ul {
   display: grid;
   gap: 2px;
-  margin-top: 14px;
 }
 .check-nav .list-row {
   gap: 10px;
@@ -113,27 +115,44 @@
 }
 .check-nav .list-row small {
   flex: none;
+  margin-left: 10px;
   color: var(--muted);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
 .check-nav .list-row[aria-pressed='true'] {
-  background: var(--green-light);
+  background: none;
 }
 .check-nav .list-row[aria-pressed='true'] strong {
   color: var(--green);
 }
 
 /* Bulgu kartı */
+.finding-frame {
+  min-width: 0;
+  /* Yükseklik değişirken kartın gölgesi kesilmesin. */
+  overflow-clip-margin: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finding-frame > [data-direction] {
+    --from: min(24px, var(--page-inset) - 4px);
+    animation: finding-enter 250ms var(--ease-out);
+  }
+  .finding-frame > [data-direction='previous'] {
+    --from: max(-24px, 4px - var(--page-inset));
+  }
+}
+@keyframes finding-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
 .finding-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--card-gap);
   min-width: 0;
-}
-.finding-cards > .secondary-button {
-  justify-self: center;
-  background: var(--panel);
 }
 .finding-card {
   padding: var(--card-inset);
@@ -245,11 +264,13 @@
   min-width: 0;
 }
 .finding-advice summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
   padding-block: 6px;
   color: var(--green);
   font-weight: 700;
-  cursor: pointer;
 }
 .finding-advice details[open] {
   padding-bottom: 4px;
@@ -274,23 +295,6 @@
   border-color: var(--line-active);
   color: var(--green);
   background: var(--green-light);
-}
-.next-check {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 56px;
-  padding: 10px var(--card-inset);
-  color: var(--muted);
-  font-size: var(--text-control);
-  text-align: left;
-}
-.next-check:hover {
-  background: var(--hover);
-}
-.next-check :is(strong, svg) {
-  color: var(--green);
 }
 
 /* Satır numaraları */

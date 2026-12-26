@@ -1,21 +1,16 @@
+/* Üst menünün altında, ortada: menüyü ve sol alttaki "Not al" düğmesini örtmez. */
 .toast-region {
   position: fixed;
   z-index: 20;
-  inset: auto calc(20px + var(--safe-right))
-    calc(20px + max(var(--menu-height), var(--safe-bottom))) auto;
+  inset: calc(var(--header-height) + 8px) 0 auto;
+  width: fit-content;
   max-width: calc(100vw - 40px);
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
   border: 0;
   background: transparent;
   overflow: visible;
   pointer-events: none;
-}
-/* Telefonda bildirim "Not al" düğmesinin üstünde çıkar. */
-@media (max-width: 760px) {
-  .toast-region {
-    bottom: calc(20px + max(var(--menu-height), var(--safe-bottom)) + var(--quick-note));
-  }
 }
 .toast {
   display: flex;
@@ -79,14 +74,14 @@
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(-16px);
     }
   }
   @keyframes toast-in-out {
     0%,
     100% {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(-16px);
     }
     8%,
     90% {

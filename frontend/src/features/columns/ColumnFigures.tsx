@@ -11,6 +11,7 @@ export function ColumnFigures({
   open,
   onOpen,
   noteCount,
+  onNote,
   onNotes,
 }: {
   name: string
@@ -19,6 +20,8 @@ export function ColumnFigures({
   open: boolean
   onOpen: (open: boolean) => void
   noteCount: number
+  /** Sütunun hiç notu yokken doğrudan not yazdırır. */
+  onNote: () => void
   onNotes: () => void
 }) {
   const { t, formatNumber } = useI18n()
@@ -62,11 +65,15 @@ export function ColumnFigures({
         <button
           type="button"
           className="secondary-button"
-          onClick={onNotes}
-          aria-label={t('columns.notesLabel', { name, count: noteCount })}
+          onClick={noteCount ? onNotes : onNote}
+          aria-label={
+            noteCount
+              ? t('columns.notesLabel', { name, count: noteCount })
+              : t('columns.addNoteLabel', { name })
+          }
         >
-          <NotebookPen size={16} aria-hidden="true" /> {t('columns.notes')} (
-          {formatNumber(noteCount)})
+          <NotebookPen size={16} aria-hidden="true" />{' '}
+          {noteCount ? `${t('columns.notes')} (${formatNumber(noteCount)})` : t('columns.addNote')}
         </button>
       </details>
     </>

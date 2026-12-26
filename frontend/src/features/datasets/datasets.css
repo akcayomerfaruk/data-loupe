@@ -65,32 +65,21 @@
   color: var(--danger-ink);
   background: var(--danger-soft);
 }
-.dataset-open {
+.dataset-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 8px 14px;
-  margin-top: 6px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: var(--text-body);
 }
-.dataset-open[data-dragging='true'] .primary-button {
+.dataset-add[data-dragging='true'] {
   outline: 2px dashed var(--chart-fill);
   outline-offset: 3px;
 }
+/* Örnek veri silinemez. Çöp kutusunun yeri boş kalır, "Aç" düğmeleri aynı hizada durur. */
+.dataset-row:not(:has(.icon-button)) {
+  padding-right: calc(10px + var(--tap));
+}
 .dataset-retry {
   margin-top: 12px;
-}
-@media (max-width: 760px) {
-  .dataset-open {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-  /* Telefonda dosya sürüklenmez. */
-  .dataset-open > span {
-    display: none;
-  }
 }

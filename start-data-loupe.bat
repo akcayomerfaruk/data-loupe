@@ -1,10 +1,10 @@
 @echo off
 rem Turkce harfler eski konsol kod sayfasinda bozuldugu icin metinler ASCII yazilir.
-title Data Atlas
+title Data Loupe
 cd /d "%~dp0frontend" || goto :error
 
 rem Uygulama zaten aciksa ikinci sunucu baslatilmaz, yalnizca sayfa acilir.
-curl.exe -s --max-time 3 http://localhost:5173 2>nul | findstr /c:"<title>Data Atlas" >nul
+curl.exe -s --max-time 3 http://localhost:5173 2>nul | findstr /c:"<title>Data Loupe" >nul
 if not errorlevel 1 (
   start "" http://localhost:5173
   exit /b 0
@@ -21,14 +21,14 @@ if not exist node_modules (
   call npm ci || goto :error
 )
 
-echo Data Atlas aciliyor. Kapatmak icin bu pencereyi kapatin.
+echo Data Loupe aciliyor. Kapatmak icin bu pencereyi kapatin.
 rem Kayitlar adrese bagli: baska porta gecilirse veri setleri kaybolmus gibi gorunur.
 call npm run dev -- --port 5173 --strictPort --open || goto :error
 exit /b 0
 
 :error
 echo.
-echo Data Atlas baslatilamadi. "Port 5173 is already in use" yaziyorsa
+echo Data Loupe baslatilamadi. "Port 5173 is already in use" yaziyorsa
 echo bu portu baska bir program kullaniyor, once onu kapatin.
 pause
 exit /b 1

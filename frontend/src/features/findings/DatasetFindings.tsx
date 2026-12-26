@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, ArrowRight, Check as CheckMark, CheckCircle2, CircleHelp } from 'lucide-react'
+import { AlertCircle, Check as CheckMark, CheckCircle2, CircleHelp } from 'lucide-react'
 import { StepSelect } from '../../components/StepSelect'
 import { isConsistencyColumn } from '../../engine/consistency'
 import {
@@ -7,22 +7,24 @@ import {
   findingKey,
   isOutlierColumn,
   type Check,
+  type Finding,
   type FindingsReport,
 } from '../../engine/findings'
 import { cardsOf, findingProgress, listFindings } from '../../engine/priority'
 import type { Dataset } from '../../engine/types'
+import { useSlidingIndicator } from '../../components/useSlidingIndicator'
+import { useSmoothHeight } from '../../components/useSmoothHeight'
 import { useI18n, type I18n } from '../../i18n'
 import { ConstantColumn } from './ConstantColumn'
 import { EqualColumns } from './EqualColumns'
 import type { Marking } from './FindingCard'
+import { findingTitle } from './findingText'
 import { InconsistentValues } from './InconsistentValues'
 import { MissingCharts, MissingValues } from './MissingValues'
-import { OutlierColumns } from './OutlierColumns'
+import { OutlierValues } from './OutlierValues'
 import { RepeatedRows } from './RepeatedRows'
 import type { Findings } from './useFindings'
 import './findings.css'
-
-const cardStep = 10
 
 /** Dosyada bu kontrolün bakabileceği bir şey var mı? */
 function canRun(data: Dataset, check: Check) {
@@ -54,6 +56,7 @@ export function DatasetFindings({
   findings: { report, failed, retry },
   check,
   onCheck,
+  start,
   ...marking
 }: Marking & {
   dataset: Dataset
@@ -61,11 +64,17 @@ export function DatasetFindings({
   /** Adresteki kontrol. Verilmezse bulgu olan ilk kontrole gidilir. */
   check?: Check
   onCheck: (check: Check, replace?: boolean) => void
+  /** İlk gösterilecek bulgu. Genel bakıştaki listeden gelindiyse vardır. */
+  start?: string
 }) {
   const i18n = useI18n()
   const { t, formatNumber } = i18n
   const suggested = report && (checks.find((key) => report[key].length) ?? 'missing')
   const current = check ?? suggested
+  const [list, indicator] = useSlidingIndicator<HTMLDivElement>(
+    '[aria-pressed="true"]',
+    report && current,
+  )
 
   useEffect(() => {
     if (!check && suggested) onCheck(suggested, true)
@@ -97,10 +106,6 @@ export function DatasetFindings({
     count: countLabel(i18n, dataset, report, key),
     ...findingProgress(cardsOf(report, key), marks),
   }))
-  const place = checks.indexOf(current)
-  const next = [...entries.slice(place + 1), ...entries.slice(0, place)].find(
-    ({ handled, total }) => handled < total,
-  )
 
   return (
     <div className="detail-layout findings">
@@ -116,37 +121,45 @@ export function DatasetFindings({
             <i style={{ width: `${(100 * all.handled) / all.total}%` }} />
           </div>
         ) : null}
-        <ul>
-          {entries.map(({ key, title, count, handled, total }) => (
-            <li key={key}>
-              <button
-                type="button"
-                className="list-row"
-                aria-describedby={`check-count-${key}`}
-                aria-pressed={current === key}
-                onClick={() => onCheck(key)}
-              >
-                <span
-                  className="check-state"
-                  data-state={!total ? 'none' : handled === total ? 'done' : 'open'}
-                  aria-hidden="true"
+        <div className="sliding-list" ref={list}>
+          <span className="list-indicator" ref={indicator} aria-hidden="true" />
+          <ul>
+            {entries.map(({ key, title, count, handled, total }) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  className="list-row"
+                  aria-describedby={`check-count-${key}`}
+                  aria-pressed={current === key}
+                  onClick={() => onCheck(key)}
                 >
-                  {total && handled === total ? <CheckMark size={13} strokeWidth={3} /> : null}
+                  <span
+                    className="check-state"
+                    data-state={!total ? 'none' : handled === total ? 'done' : 'open'}
+                    aria-hidden="true"
+                  >
+                    {total && handled === total ? <CheckMark size={13} strokeWidth={3} /> : null}
+                  </span>
+                  <strong>{title}</strong>
+                  <small aria-hidden="true">
+                    {total
+                      ? `${handled}/${total}`
+                      : t(canRun(dataset, key) ? 'findings.noneShort' : 'findings.insufficient')}
+                  </small>
+                </button>
+                {/* Adın parçası değil, açıklamasıdır: ekran okuyucu addan sonra söyler. */}
+                <span id={`check-count-${key}`} hidden>
+                  {total
+                    ? t('findings.checkProgress', { found: count, handled: formatNumber(handled) })
+                    : count}
                 </span>
-                <strong>{title}</strong>
-                <small aria-hidden="true">{total ? `${handled}/${total}` : count}</small>
-              </button>
-              {/* Adın parçası değil, açıklamasıdır: ekran okuyucu addan sonra söyler. */}
-              <span id={`check-count-${key}`} hidden>
-                {total
-                  ? t('findings.checkProgress', { found: count, handled: formatNumber(handled) })
-                  : count}
-              </span>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
       <StepSelect
+        narrowOnly
         label={t('findings.inspectedCheck')}
         previousLabel={t('findings.previousCheck')}
         nextLabel={t('findings.nextCheck')}
@@ -160,59 +173,96 @@ export function DatasetFindings({
         }))}
       />
       <div className="section-enter finding-cards" key={current}>
-        <CheckCards dataset={dataset} report={report} check={current} {...marking} />
-        {next ? (
-          <button type="button" className="panel next-check" onClick={() => onCheck(next.key)}>
-            <span>
-              {t('findings.nextUp')} <strong>{next.title}</strong>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" />
-          </button>
-        ) : null}
+        {report[current].length ? (
+          <CheckFindings
+            key={start}
+            dataset={dataset}
+            report={report}
+            check={current}
+            start={start}
+            {...marking}
+          />
+        ) : (
+          <NoFindings dataset={dataset} check={current} />
+        )}
       </div>
     </div>
   )
 }
 
-function CheckCards({
+/** Bir kontrolün bulguları. Aynı anda biri görünür, üstteki seçiciyle geçilir. */
+function CheckFindings({
   dataset,
   report,
   check,
+  start,
   ...marking
-}: Marking & { dataset: Dataset; report: FindingsReport; check: Check }) {
-  const { t } = useI18n()
-  const [limit, setLimit] = useState(cardStep)
-  const props = { dataset, ...marking }
-  if (!report[check].length) return <NoFindings dataset={dataset} check={check} />
-  if (check === 'repeat') return <RepeatedRows items={report.repeat} {...props} />
-  if (check === 'outlier') return <OutlierColumns items={report.outlier} {...props} />
+}: Marking & { dataset: Dataset; report: FindingsReport; check: Check; start?: string }) {
+  const i18n = useI18n()
+  const { t } = i18n
+  const cards = cardsOf(report, check)
+  const [chosen, setChosen] = useState(start)
+  const item = cards.find((entry) => findingKey(entry) === chosen) ?? cards[0]
+  const key = findingKey(item)
+  const [direction, setDirection] = useState<'next' | 'previous'>()
+  const frame = useSmoothHeight<HTMLDivElement>(key)
+  const place = (value: string) => cards.findIndex((entry) => findingKey(entry) === value)
+  const names = cards.map((entry) => findingTitle(i18n, dataset, entry))
   return (
     <>
-      {check === 'missing' ? <MissingCharts dataset={dataset} /> : null}
-      {report[check].slice(0, limit).map((item) => {
-        const key = findingKey(item)
-        switch (item.type) {
-          case 'inconsistent':
-            return <InconsistentValues key={key} item={item} {...props} />
-          case 'missing':
-            return <MissingValues key={key} item={item} {...props} />
-          case 'constant':
-            return <ConstantColumn key={key} item={item} {...props} />
-          case 'equal':
-            return <EqualColumns key={key} item={item} {...props} />
-        }
-      })}
-      {report[check].length > limit ? (
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={() => setLimit(limit + cardStep)}
-        >
-          {t('findings.more')}
-        </button>
+      {cards.length > 1 ? (
+        <StepSelect
+          label={t('findings.inspectedFinding')}
+          previousLabel={t('findings.previousFinding')}
+          nextLabel={t('findings.nextFinding')}
+          searchable={cards.length > 8}
+          searchPlaceholder={t('findings.searchFindings')}
+          value={key}
+          fit={Math.max(...names.map((name) => name.length))}
+          onChange={(value) => {
+            setDirection(place(value) > place(key) ? 'next' : 'previous')
+            setChosen(value)
+          }}
+          options={cards.map((entry, index) => {
+            const mark = marking.marks[findingKey(entry)]
+            return {
+              value: findingKey(entry),
+              label: names[index],
+              detail: mark && t(`marks.${mark}`),
+            }
+          })}
+        />
       ) : null}
+      {/* Yeni kart, geçilen yönden kayarak gelir. */}
+      <div className="finding-frame" ref={frame}>
+        <div key={key} data-direction={direction}>
+          <FindingView dataset={dataset} report={report} item={item} {...marking} />
+        </div>
+      </div>
+      {check === 'missing' ? <MissingCharts dataset={dataset} /> : null}
     </>
   )
+}
+
+function FindingView({
+  report,
+  item,
+  ...props
+}: Marking & { dataset: Dataset; report: FindingsReport; item: Finding }) {
+  switch (item.type) {
+    case 'inconsistent':
+      return <InconsistentValues item={item} {...props} />
+    case 'missing':
+      return <MissingValues item={item} {...props} />
+    case 'constant':
+      return <ConstantColumn item={item} {...props} />
+    case 'equal':
+      return <EqualColumns item={item} {...props} />
+    case 'outlier':
+      return <OutlierValues item={item} {...props} />
+    case 'repeat':
+      return <RepeatedRows items={report.repeat} {...props} />
+  }
 }
 
 function NoFindings({ dataset, check }: { dataset: Dataset; check: Check }) {

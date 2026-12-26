@@ -266,8 +266,6 @@ a:is(.primary-button, .secondary-button, .text-button) {
   gap: 2px;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
 }
 .search-field + .picker-options {
   margin-top: 5px;
@@ -303,14 +301,34 @@ a:is(.primary-button, .secondary-button, .text-button) {
 .picker-options [data-highlighted='true'] {
   background: var(--green-light);
 }
-.picker-group {
-  padding: 8px 10px 3px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
 .picker-empty {
   padding: 9px 7px;
   color: var(--muted);
   font-size: 0.8125rem;
+}
+.step-select {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.step-select .select-box {
+  flex: 1;
+  min-width: 0;
+}
+.step-select .picker-button {
+  background: var(--panel);
+  font-size: var(--text-control);
+}
+.step-select .icon-button {
+  color: var(--ink);
+}
+.step-select [aria-disabled='true'] {
+  color: var(--line-active);
+  cursor: default;
+}
+@media (min-width: 860.02px) and (min-height: 480.02px) {
+  .step-select[style] .select-box {
+    /* Ad, sıra numarası, ok ve kenar boşlukları */
+    flex: 0 1 max(15rem, calc(var(--fit) + 8rem));
+  }
 }

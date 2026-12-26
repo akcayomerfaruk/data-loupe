@@ -48,7 +48,6 @@
     0 12px 36px var(--shadow),
     0 2px 5px var(--shadow);
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 .calendar-actions {
   display: flex;

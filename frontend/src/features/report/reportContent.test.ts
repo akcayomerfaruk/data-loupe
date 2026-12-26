@@ -3,7 +3,7 @@ import { parseCsv } from '../../engine/csv'
 import { demo } from '../../engine/demo'
 import { inspectAll } from '../../engine/findings'
 import { createI18n } from '../../i18n'
-import { labelStep, peakIndex, reportCharts } from './reportCharts'
+import { isNumbered, labelStep, peakIndex, reportCharts } from './reportCharts'
 import { reportFileName, reportFindings } from './reportContent'
 
 const tr = createI18n('tr')
@@ -89,6 +89,13 @@ describe('rapordaki grafikler', () => {
     expect(charts[0].bars.map(({ count }) => count)).toEqual([30, 30])
   })
 
+  it('boş aralıkta sıfır yazmaz', () => {
+    const [months] = reportCharts(tr, demo)
+    const bars = [5, 0, 3].map((count) => ({ label: '', count, written: String(count) }))
+    const written = bars.filter((_, index) => isNumbered({ ...months, bars }, index))
+    expect(written.map(({ count }) => count)).toEqual([5, 3])
+  })
+
   it('çok sayıda uzun ad, aralıklı yazılır', () => {
     const [months] = reportCharts(tr, demo)
     expect(labelStep(months)).toBe(1)
@@ -100,5 +107,5 @@ describe('rapordaki grafikler', () => {
 it('PDF adında dosya sisteminin kabul etmediği karakter kalmaz', () => {
   expect(reportFileName(tr, 'e_ticaret_2025.csv')).toBe('e_ticaret_2025_rapor.pdf')
   expect(reportFileName(en, 'a/b:c?.CSV')).toBe('a_b_c__report.pdf')
-  expect(reportFileName(tr, '.csv')).toBe('Data Atlas_rapor.pdf')
+  expect(reportFileName(tr, '.csv')).toBe('Data Loupe_rapor.pdf')
 })

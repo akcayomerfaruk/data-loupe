@@ -3,7 +3,7 @@ import type { Dataset, DatasetNote, FindingMark } from '../engine/types'
 import type { Findings } from '../features/findings/useFindings'
 import { describeNotes } from '../features/notes/describeNotes'
 import { DatasetReport } from '../features/report/DatasetReport'
-import { useI18n } from '../i18n'
+import { useI18n, type Message } from '../i18n'
 
 /** Rapor, bulguları ve notları kendi özelliklerinden alır. */
 export function ReportPage({
@@ -12,6 +12,7 @@ export function ReportPage({
   notes,
   marks,
   heading,
+  onNotify,
 }: {
   dataset: Dataset
   findings: Findings
@@ -19,6 +20,7 @@ export function ReportPage({
   marks: Record<string, FindingMark>
   /** Sayfanın başlığı. Düğmeler onun yanında durur. */
   heading: ReactNode
+  onNotify: (message: Message) => void
 }) {
   const i18n = useI18n()
   const items = useMemo(
@@ -33,6 +35,7 @@ export function ReportPage({
   )
   return (
     <DatasetReport
+      onNotify={onNotify}
       dataset={dataset}
       findings={report}
       findingsFailed={failed}

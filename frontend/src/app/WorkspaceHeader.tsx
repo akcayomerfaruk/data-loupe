@@ -1,8 +1,9 @@
 import './shell.css'
-import { ChartNoAxesColumn, File } from 'lucide-react'
+import { File } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { paths, type Section } from '../pages/paths'
+import { Logo } from '../components/Logo'
 import { useSlidingIndicator } from '../components/useSlidingIndicator'
 import { FileMenu } from './FileMenu'
 import { sectionIcons, sectionKeys } from './sections'
@@ -38,7 +39,7 @@ export function WorkspaceHeader({ active, onDatasets = false, menu }: Props) {
       <div className="workspace-bar">
         <div className="brand">
           <span className="brand-symbol">
-            <ChartNoAxesColumn size={22} strokeWidth={2.35} aria-hidden="true" />
+            <Logo size={24} />
           </span>
           <strong>{t('app.name')}</strong>
         </div>

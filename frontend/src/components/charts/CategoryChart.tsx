@@ -3,6 +3,7 @@ import { foldSearch } from '../../engine/text'
 import type { ChartBar } from '../../engine/types'
 import { useI18n } from '../../i18n'
 import { SearchField } from '../SearchField'
+import { useSmoothHeight } from '../useSmoothHeight'
 import { BarRows } from './BarRows'
 import { ChartFrame, type ChartHeading } from './ChartFrame'
 
@@ -26,6 +27,7 @@ export function CategoryChart({
   }, [bars, query])
   const shown = filtered.slice(0, limit)
   const open = limit > shortList
+  const list = useSmoothHeight<HTMLDivElement>(open)
   return (
     <ChartFrame
       title={title}
@@ -44,8 +46,9 @@ export function CategoryChart({
       }
     >
       <div
+        ref={list}
         id={listId}
-        className="category-list soft-scroll"
+        className="category-list"
         data-open={open}
         tabIndex={open ? 0 : undefined}
         role={open ? 'region' : undefined}

@@ -59,7 +59,7 @@ export function AttentionList({
         <ul>
           {items.map(({ key, check, title, detail }) => (
             <li key={key}>
-              <Link className="list-row" to={pathOf(check)}>
+              <Link className="list-row" to={pathOf(check)} state={{ finding: key }}>
                 <i className="attention-dot" aria-hidden="true" />
                 <span>
                   <strong translate={check === 'repeat' ? undefined : 'no'}>{title}</strong>{' '}

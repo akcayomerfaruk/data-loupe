@@ -67,7 +67,7 @@ function FailedRow({ failure }: { failure: ImportFailure }) {
     return (
       <div
         ref={table}
-        className="failed-row soft-scroll"
+        className="failed-row"
         tabIndex={0}
         role="region"
         aria-label={t('importFailure.rowLabel')}
@@ -101,7 +101,7 @@ function FailedRow({ failure }: { failure: ImportFailure }) {
     const { line, mark } = failure
     return (
       <p
-        className="failed-row failed-line soft-scroll"
+        className="failed-row failed-line"
         tabIndex={0}
         role="group"
         aria-label={t('importFailure.rowLabel')}

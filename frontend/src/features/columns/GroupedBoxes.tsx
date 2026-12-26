@@ -6,6 +6,7 @@ import { SelectBox } from '../../components/SelectBox'
 import { groupColumns, groupedBoxes } from '../../engine/groupedBoxes'
 import { axisTicks, prefersLogarithm, scalePosition } from '../../engine/scales'
 import type { Dataset, NumericSummary } from '../../engine/types'
+import { useSmoothHeight } from '../../components/useSmoothHeight'
 import { useI18n } from '../../i18n'
 
 const shownGroups = 12
@@ -28,6 +29,7 @@ export function GroupedBoxes({
   const choices = useMemo(() => groupColumns(dataset, index), [dataset, index])
   const [chosen, setChosen] = useState<number | null>(null)
   const [expanded, setExpanded] = useState(false)
+  const rows = useSmoothHeight<HTMLDivElement>(expanded)
   const group = chosen ?? choices?.suggested
   const result = useMemo(
     () => (group === undefined ? null : groupedBoxes(dataset, index, group)),
@@ -72,13 +74,11 @@ export function GroupedBoxes({
               value,
               label: dataset.columns[value].name,
             }))}
-            suggested={choices.options.length > 1 ? [choices.suggested] : undefined}
-            restLabel={t('select.otherColumns')}
           />
         }
         note={left.length ? left.join(' ') : undefined}
       >
-        <div className="group-rows">
+        <div className="group-rows" ref={rows}>
           <span className="group-heading" aria-hidden="true">
             {t('statistics.median.label')}
           </span>

@@ -1,0 +1,66 @@
+.drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 30px 20px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  text-align: center;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+.drop-zone[data-dragging='true'] {
+  border-color: var(--chart-fill);
+  background: var(--green-light);
+}
+.drop-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  color: var(--green);
+  background: var(--green-light-hover);
+}
+.drop-icon svg {
+  transition: translate 200ms var(--ease-out);
+}
+.drop-zone[data-dragging='true'] .drop-icon svg {
+  translate: 0 4px;
+}
+.drop-text {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+.drop-text strong {
+  color: var(--ink);
+  font-size: var(--text-control);
+}
+.add-file .dialog-error {
+  margin-top: 14px;
+}
+.add-file .drop-limit {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+@media (max-width: 760px) {
+  /* Telefonda dosya sürüklenmez. */
+  .drop-text {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-zone,
+  .drop-icon svg {
+    transition: none;
+  }
+  .drop-zone[data-dragging='true'] .drop-icon svg {
+    translate: none;
+  }
+}

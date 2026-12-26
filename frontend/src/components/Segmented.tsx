@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react'
 import { useSlidingIndicator } from './useSlidingIndicator'
 
-/** Yan yana birkaç seçenekten biri: tema, dil, aykırı değer sütunu. */
+/** Yan yana birkaç seçenekten biri: tema, dil, filtre biçimi. */
 export function Segmented<Value extends string>({
   label,
   showLabel,
@@ -15,7 +14,7 @@ export function Segmented<Value extends string>({
   /** Aynı sayfadaki öbür gruplardan ayıran ad. */
   name: string
   value: Value
-  options: { value: Value; label: string; lang?: string; mark?: ReactNode; translate?: 'no' }[]
+  options: { value: Value; label: string; lang?: string }[]
   onChange: (value: Value) => void
 }) {
   const [list, indicator] = useSlidingIndicator<HTMLDivElement>('[data-selected]', value)
@@ -28,7 +27,6 @@ export function Segmented<Value extends string>({
           <label
             key={option.value}
             lang={option.lang}
-            translate={option.translate}
             data-selected={option.value === value || undefined}
           >
             <input
@@ -39,7 +37,6 @@ export function Segmented<Value extends string>({
               onChange={() => onChange(option.value)}
             />
             <span>{option.label}</span>
-            {option.mark}
           </label>
         ))}
       </div>

@@ -97,31 +97,69 @@ h1 {
   background: var(--action);
 }
 
-.soft-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
+/* Bütün kaydırma çubukları aynıdır: ince, yeşil ve oksuz. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
-@supports selector(::-webkit-scrollbar) {
-  .soft-scroll {
-    scrollbar-width: auto;
-    scrollbar-color: auto;
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--scroll-thumb) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--line-active);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--green);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
-  .soft-scroll::-webkit-scrollbar {
-    height: 10px;
-    width: 10px;
+}
+
+/* Okla açılan bölümler. Ok döner, içerik aşağı doğru uzar. */
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details[open] > summary > svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    interpolate-size: allow-keywords;
   }
-  .soft-scroll::-webkit-scrollbar-track {
-    background: transparent;
+  summary > svg {
+    transition: transform 200ms var(--ease-out);
   }
-  .soft-scroll::-webkit-scrollbar-thumb {
-    border: 2px solid transparent;
-    border-radius: 999px;
-    background: var(--scroll-thumb) padding-box;
+  /* Kapanış daha kısadır. Kenarda duran odak çerçevesi kesilmesin diye bölüm açılınca taşma serbest kalır. */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 150ms var(--ease-out),
+      opacity 150ms,
+      content-visibility 150ms allow-discrete;
   }
-  .soft-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: var(--line-active);
-  }
-  .soft-scroll::-webkit-scrollbar-thumb:active {
-    background-color: var(--green);
+  details[open]::details-content {
+    block-size: auto;
+    overflow: visible;
+    opacity: 1;
+    transition:
+      block-size 200ms var(--ease-out),
+      opacity 200ms,
+      overflow 200ms step-end allow-discrete,
+      content-visibility 200ms allow-discrete;
   }
 }

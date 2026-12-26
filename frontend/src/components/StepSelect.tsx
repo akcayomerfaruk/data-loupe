@@ -1,15 +1,17 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { SelectBox } from './SelectBox'
 
-/** Dar ekranda listenin yerini tutar: önceki ve sonraki düğmeleri arasında seçim kutusu. */
+/** Önceki ve sonraki düğmeleri arasında seçim kutusu. */
 export function StepSelect<Value extends number | string>({
   previousLabel,
   nextLabel,
   value,
   options,
   onChange,
+  narrowOnly,
+  fit,
   ...select
 }: {
   label: string
@@ -18,6 +20,10 @@ export function StepSelect<Value extends number | string>({
   value: Value
   options: { value: Value; label: string; detail?: string }[]
   onChange: (value: Value) => void
+  /** Geniş ekranda yanda liste vardır, yalnızca dar ekranda onun yerini tutar. */
+  narrowOnly?: boolean
+  /** En uzun adın harf sayısı. Verilirse kutu geniş ekranda bu ada göre daralır, adlar değişince oynamaz. */
+  fit?: number
   searchable?: boolean
   searchPlaceholder?: string
 }) {
@@ -25,7 +31,10 @@ export function StepSelect<Value extends number | string>({
   const index = options.findIndex((option) => option.value === value)
   const last = options.length - 1
   return (
-    <div className="column-mobile">
+    <div
+      className={`step-select ${narrowOnly ? 'column-mobile' : ''}`}
+      style={fit ? ({ '--fit': `${fit}ch` } as CSSProperties) : undefined}
+    >
       <StepButton
         label={previousLabel}
         disabled={index <= 0}

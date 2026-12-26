@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from 'react'
-import { Lightbulb, Share, TriangleAlert } from 'lucide-react'
+import { ChevronDown, Lightbulb, Share, TriangleAlert } from 'lucide-react'
 import { CopyButton } from '../../components/CopyButton'
 import type { FindingMark } from '../../engine/types'
+import { useSmoothHeight } from '../../components/useSmoothHeight'
 import { useI18n } from '../../i18n'
 import { canShare, copyText, shareText } from '../../platform/share'
 import type { Advice } from './findingAdvice'
@@ -31,7 +32,10 @@ function FindingAdvice({ text, more }: Advice) {
         <p>{text}</p>
         {more ? (
           <details>
-            <summary>{t('findings.moreAdvice')}</summary>
+            <summary>
+              {t('findings.moreAdvice')}
+              <ChevronDown size={17} aria-hidden="true" />
+            </summary>
             <p>{more}</p>
           </details>
         ) : null}
@@ -48,12 +52,14 @@ export function ExcelNote() {
 /** Uzun listenin önce başını gösterir. Çok uzun listenin kalanı yalnızca kopyada bulunur. */
 const maximumShown = 1000
 
-function useShortList<Item>(items: Item[], short: number) {
+function useShortList<Item, Element extends HTMLElement>(items: Item[], short: number) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  const element = useSmoothHeight<Element>(open)
   const shown = items.slice(0, open ? maximumShown : short)
   const rest = items.length - maximumShown
   return {
+    element,
     open,
     shown,
     toggle:
@@ -81,12 +87,16 @@ export function RowList({
   items: string[]
   short: number
 }) {
-  const { shown, toggle, rest, open } = useShortList(items, short)
+  const { element, shown, toggle, rest, open } = useShortList<string, HTMLParagraphElement>(
+    items,
+    short,
+  )
   return (
     <div className="row-list">
       <h3>{title}</h3>
       <p
-        className="row-numbers soft-scroll"
+        ref={element}
+        className="row-numbers"
         tabIndex={open ? 0 : undefined}
         role={open ? 'group' : undefined}
         aria-label={open ? title : undefined}
@@ -111,10 +121,10 @@ export function EvidenceTable({
   rows: ReactNode[][]
   short?: number
 }) {
-  const { shown, toggle, rest } = useShortList(rows, short)
+  const { element, shown, toggle, rest } = useShortList<ReactNode[], HTMLDivElement>(rows, short)
   return (
     <div className="evidence">
-      <div className="evidence-frame">
+      <div className="evidence-frame" ref={element}>
         <table className="evidence-table" aria-label={label}>
           <thead>
             <tr>

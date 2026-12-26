@@ -1,6 +1,6 @@
 {
-  "name": "veri-atlasi",
-  "version": "1.0.0",
+  "name": "data-loupe",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {

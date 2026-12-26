@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AlertCircle, ChevronDown, File as FileIcon, LockKeyhole, Share } from 'lucide-react'
+import { AlertCircle, ChevronDown, Download, LoaderCircle, LockKeyhole, Share } from 'lucide-react'
 import type { FindingsReport } from '../../engine/findings'
 import type { Dataset, FindingMark } from '../../engine/types'
-import { useI18n, type MessageKey, type MessageValues } from '../../i18n'
+import { useI18n, type Message, type MessageKey } from '../../i18n'
 import { canShareFile, saveFile, shareFile } from '../../platform/share'
 import { reportCharts } from './reportCharts'
 import {
@@ -34,6 +34,7 @@ export function DatasetReport({
   marks,
   notes,
   heading,
+  onNotify,
 }: {
   dataset: Dataset
   /** Hesap sürerken veya yapılamadığında yoktur. */
@@ -43,6 +44,7 @@ export function DatasetReport({
   marks: Record<string, FindingMark>
   notes: Omit<ReportNote, 'selected'>[]
   heading: ReactNode
+  onNotify: (message: Message) => void
 }) {
   const i18n = useI18n()
   const { t, formatTimestamp } = i18n
@@ -51,7 +53,7 @@ export function DatasetReport({
   // Yalnızca kullanıcının değiştirdikleri tutulur, sonradan gelen bulgular kendi seçimiyle gelir.
   const [changed, setChanged] = useState<Record<string, boolean>>({})
   const [working, setWorking] = useState(false)
-  const [status, setStatus] = useState<{ key: MessageKey; values?: MessageValues } | null>(null)
+  const [status, setStatus] = useState<MessageKey | null>(null)
 
   // Paylaşım menüsü dokunuştan kısa süre sonra açılmak zorundadır, bu yüzden araç önceden iner.
   useEffect(() => {
@@ -89,20 +91,21 @@ export function DatasetReport({
 
   async function finish(action: 'save' | 'share') {
     if (working) return
-    if (waiting) return setStatus({ key: 'report.waiting' })
-    if (blank) return setStatus({ key: 'report.emptyAction' })
+    if (waiting) return setStatus('report.waiting')
+    if (blank) return setStatus('report.emptyAction')
     setWorking(true)
-    setStatus({ key: 'report.preparing' })
+    setStatus('report.preparing')
     try {
       const { createReportPdf } = await loadPdf()
       const blob = await createReportPdf(content, i18n)
       const file = new File([blob], reportFileName(i18n, dataset.name), { type: pdfType })
       if (action === 'save') {
         saveFile(file)
-        setStatus({ key: 'report.saved', values: { name: file.name } })
-      } else setStatus((await shareFile(file)) ? null : { key: 'report.shareFailed' })
+        setStatus(null)
+        onNotify({ key: 'report.saved' })
+      } else setStatus((await shareFile(file)) ? null : 'report.shareFailed')
     } catch {
-      setStatus({ key: 'report.failed' })
+      setStatus('report.failed')
     } finally {
       setWorking(false)
     }
@@ -140,13 +143,18 @@ export function DatasetReport({
             aria-disabled={inactive}
             onClick={() => void finish('save')}
           >
-            <FileIcon size={18} aria-hidden="true" />
+            {working ? (
+              <LoaderCircle className="report-working" size={18} aria-hidden="true" />
+            ) : (
+              <Download size={18} aria-hidden="true" />
+            )}
             {t('report.save')}
           </button>
         </div>
       </div>
-      <p className="report-status" role="status">
-        {status ? t(status.key, status.values) : null}
+      {/* Hazırlanırken düğmenin simgesi döner. Yazı görünseydi sayfa aşağı kayardı. */}
+      <p className={working ? 'sr-only' : 'report-status'} role="status">
+        {status ? t(status) : null}
       </p>
       <div className="detail-layout report-layout">
         <section className="panel report-choices" aria-labelledby="report-contents">

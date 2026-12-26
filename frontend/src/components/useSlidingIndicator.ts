@@ -39,7 +39,12 @@ export function useSlidingIndicator<List extends HTMLElement>(
     const observer = new ResizeObserver(() => place(false))
     observer.observe(outer)
     for (const child of outer.children) if (child !== pill) observer.observe(child)
-    return () => observer.disconnect()
+    // Satırlar o sırada yer değiştiriyorsa ölçü, hareket bitince yenilenir.
+    const settle = window.setTimeout(() => place(false), 300)
+    return () => {
+      window.clearTimeout(settle)
+      observer.disconnect()
+    }
   }, [selector, selected])
 
   return [list, indicator] as const

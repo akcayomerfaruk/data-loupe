@@ -98,24 +98,24 @@
   max-height: min(50dvh, 340px);
   overflow: auto;
 }
-.file-menu ul + a {
+.file-menu ul + .list-row {
   margin-top: 6px;
   border-top: 1px solid var(--line);
   border-radius: 0 0 12px 12px;
 }
-.file-menu a {
+.file-menu .list-row {
   gap: 10px;
   padding: 6px 12px;
   font-weight: 600;
   outline-offset: -2px;
   text-decoration: none;
 }
-.file-menu a span {
+.file-menu .list-row span {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.file-menu a:is([aria-current], :last-child) svg {
+.file-menu :is(ul ~ .list-row, [aria-current]) svg {
   color: var(--green);
 }
 .file-menu a[aria-current] {

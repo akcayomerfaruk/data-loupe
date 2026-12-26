@@ -1,6 +1,7 @@
 import { findingKey, type FindingsReport } from '../../engine/findings'
 import { rankFindings } from '../../engine/priority'
 import type { Dataset, FindingMark } from '../../engine/types'
+import { datasetMetrics } from '../../components/datasetMetrics'
 import type { I18n } from '../../i18n'
 import { findingSentences } from './findingSentences'
 import type { ReportChart } from './reportCharts'
@@ -22,11 +23,19 @@ export interface ReportNote extends ReportItem {
   text: string
 }
 
+export interface ReportMetric {
+  label: string
+  value: string
+  caption: string
+  /** Bakılması gereken bir sayıysa yanında nokta durur. */
+  attention: boolean
+}
+
 export interface ReportContent {
   name: string
   subtitle: string
   /** Seçilmediyse boştur. */
-  metrics: { label: string; value: string }[]
+  metrics: ReportMetric[]
   findings: ReportFinding[]
   charts: ReportChart[]
   notes: ReportNote[]
@@ -76,13 +85,14 @@ export function splitFindings(findings: ReportFinding[]) {
   return { urgent: findings.slice(0, urgentFindings), others: findings.slice(urgentFindings) }
 }
 
-export function reportMetrics({ t, formatNumber }: I18n, dataset: Dataset) {
-  return [
-    { label: t('overview.rows'), value: formatNumber(dataset.rows.length) },
-    { label: t('overview.columns'), value: formatNumber(dataset.columns.length) },
-    { label: t('overview.missingCells'), value: formatNumber(dataset.missingCells) },
-    { label: t('overview.duplicateRows'), value: formatNumber(dataset.duplicateRows) },
-  ]
+export function reportMetrics(i18n: I18n, dataset: Dataset): ReportMetric[] {
+  const { formatNumber } = i18n
+  return datasetMetrics(i18n, dataset).map(({ label, value, caption, check }) => ({
+    label,
+    value: formatNumber(value),
+    caption,
+    attention: Boolean(check && value),
+  }))
 }
 
 /** `satislar.csv` → `satislar_rapor.pdf` */

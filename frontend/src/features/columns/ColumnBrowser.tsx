@@ -5,6 +5,7 @@ import type { Dataset } from '../../engine/types'
 import { useColumnFilter } from '../../components/useColumnFilter'
 import { Tooltip } from '../../components/Tooltip'
 import { SearchField } from '../../components/SearchField'
+import { CountBadge } from '../../components/CountBadge'
 import { StepSelect } from '../../components/StepSelect'
 
 interface Props {
@@ -80,12 +81,16 @@ export function ColumnBrowser({ dataset, flagged, selected, onSelect }: Props) {
     <>
       {anchor && <Tooltip anchor={anchor} onClose={hideTip} />}
       <section className="panel column-browser" aria-labelledby="column-browser-title">
-        <header>
+        <header className="list-heading">
           <h2 id="column-browser-title">{t('sections.columns')}</h2>
-          <p role="status">
-            {matches.length < dataset.columns.length && formatNumber(matches.length) + ' / '}
-            {t('common.columns', { count })}
-          </p>
+          <CountBadge
+            shown={matches.length}
+            total={count}
+            label={
+              (matches.length < count ? formatNumber(matches.length) + ' / ' : '') +
+              t('common.columns', { count })
+            }
+          />
         </header>
         <div className="column-tools">
           <SearchField
@@ -95,7 +100,7 @@ export function ColumnBrowser({ dataset, flagged, selected, onSelect }: Props) {
             onValueChange={setQuery}
           />
         </div>
-        <div className="column-scroll soft-scroll" ref={list}>
+        <div className="column-scroll" ref={list}>
           <span ref={indicator} className="column-indicator" aria-hidden="true" />
           <ul className="column-list">
             {matches.map(({ item, index }) => {
@@ -143,6 +148,7 @@ export function ColumnBrowser({ dataset, flagged, selected, onSelect }: Props) {
         ) : null}
       </section>
       <StepSelect
+        narrowOnly
         label={t('columns.inspected')}
         previousLabel={t('columns.previous')}
         nextLabel={t('columns.next')}

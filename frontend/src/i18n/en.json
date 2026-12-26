@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Data Atlas",
+    "name": "Data Loupe",
     "skipLink": "Skip to content",
     "navigation": "Workspace",
     "activeFile": "Open file:",
@@ -136,7 +136,11 @@
     "drop": "Drop the file",
     "limit": ".csv file, up to {size} MB",
     "privacy": "Your file is opened on this device and stays here. It is not sent anywhere.",
-    "dragHere": "or drop the file on this page"
+    "add": "Add a CSV file",
+    "dropHere": "Drop your file here",
+    "or": "or",
+    "choose": "Choose from your computer",
+    "chooseShort": "Choose a file"
   },
   "welcome": {
     "title": "Open your data and see what it looks like",
@@ -281,10 +285,7 @@
     "search": "Search options…",
     "searchLabel": "Search: {label}",
     "noMatch": "No matching options.",
-    "narrow": "Narrow your search to see other options.",
-    "suggested": "Suggested",
-    "allColumns": "All columns",
-    "otherColumns": "Other columns"
+    "narrow": "Narrow your search to see other options."
   },
   "hint": {
     "about": "About: {label}"
@@ -561,7 +562,9 @@
     "showRestIds": {
       "one": "Show {count} more ID",
       "other": "Show {count} more IDs"
-    }
+    },
+    "addNote": "Add note",
+    "addNoteLabel": "Add note: {name}"
   },
   "charts": {
     "empty": "This column has no filled values to chart.",
@@ -716,7 +719,6 @@
     "noFindings": "No findings in this check",
     "notEnough": "Not enough data for this check",
     "outlierNeeds": "The IQR method needs at least four filled numeric values and a positive interquartile range.",
-    "more": "Show more",
     "recordTitle": "Record {row}",
     "row": "Row",
     "value": "Value",
@@ -799,7 +801,6 @@
       "other": "You have looked at {handled} of {count} findings"
     },
     "checkProgress": "{found}, {handled} reviewed",
-    "nextUp": "Next:",
     "looked": "Checked {rows} and {columns}.",
     "moreAdvice": "Details and options",
     "countOf": {
@@ -807,7 +808,6 @@
       "other": "in {number} of {count} rows"
     },
     "inflated": "The total of {name} is {amount} too high",
-    "outlierColumns": "Columns with outlier candidates",
     "fullness": "How full the columns are",
     "fullnessText": "The orange part is missing cells",
     "missingShare": {
@@ -821,7 +821,12 @@
     "othersFull": {
       "one": "The other {count} column is completely filled.",
       "other": "The other {count} columns are completely filled."
-    }
+    },
+    "noneShort": "None",
+    "inspectedFinding": "Finding shown",
+    "previousFinding": "Previous finding",
+    "nextFinding": "Next finding",
+    "searchFindings": "Search findings…"
   },
   "marks": {
     "open": "Not reviewed",
@@ -953,9 +958,6 @@
     "untitled": "Untitled note",
     "legacyGeneral": "General note",
     "search": "Search notes",
-    "noneInColumn": "No notes on this column yet",
-    "noneInColumnText": "You can add a new note directly to this column.",
-    "showAll": "Show all notes",
     "noMatch": "No notes match your search.",
     "none": "No notes yet. Write your first one with “New note”.",
     "titleField": "Title",
@@ -1015,12 +1017,12 @@
     "previewLabel": "Report preview",
     "subtitle": "Data report · {date}",
     "privacy": "The report is prepared on this device. Findings and notes may contain values from your file, so check the preview before sharing.",
-    "save": "Save PDF",
+    "save": "Download report",
     "share": "Share",
-    "preparing": "Preparing PDF…",
-    "saved": "{name} saved",
-    "failed": "The PDF could not be prepared. Try again.",
-    "shareFailed": "Sharing could not be opened. You can save the PDF instead.",
+    "preparing": "Preparing report…",
+    "saved": "Report downloaded",
+    "failed": "The report could not be prepared. Try again.",
+    "shareFailed": "Sharing could not be opened. You can download the report instead.",
     "empty": "You have not selected anything for the report.",
     "emptyAction": "First select something for the report.",
     "waiting": "Findings are still being checked. Try again in a moment.",

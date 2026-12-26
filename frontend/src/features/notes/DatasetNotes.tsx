@@ -1,4 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useSlidingIndicator } from '../../components/useSlidingIndicator'
+import { CountBadge } from '../../components/CountBadge'
 import { SearchField } from '../../components/SearchField'
 import { SelectBox } from '../../components/SelectBox'
 import type { Check } from '../../engine/checks'
@@ -64,6 +66,10 @@ function NoteRows({
   activeId: string | null
   onOpen: (note: DatasetNote) => void
 }) {
+  const [rows, indicator] = useSlidingIndicator<HTMLDivElement>(
+    '[data-active="true"]',
+    [activeId, ...entries.map(({ note }) => note.id)].join(),
+  )
   const list = useRef<HTMLUListElement>(null)
   const previous = useRef(new Map<string, number>())
   const lastEntries = useRef(entries)
@@ -104,24 +110,27 @@ function NoteRows({
     return () => window.clearTimeout(timer)
   }, [exit])
   return (
-    <ul className="note-list" ref={list}>
-      {exit && (
-        <li
-          inert
-          aria-hidden="true"
-          className="note-exit"
-          key={'exit-' + exit.entry.note.id}
-          style={{ top: exit.top }}
-        >
-          <NoteCard entry={exit.entry} active={false} onOpen={onOpen} />
-        </li>
-      )}
-      {entries.map((entry) => (
-        <li key={entry.note.id} data-id={entry.note.id}>
-          <NoteCard entry={entry} active={entry.note.id === activeId} onOpen={onOpen} />
-        </li>
-      ))}
-    </ul>
+    <div className="sliding-list" ref={rows}>
+      <span className="list-indicator" ref={indicator} aria-hidden="true" />
+      <ul className="note-list" ref={list}>
+        {exit && (
+          <li
+            inert
+            aria-hidden="true"
+            className="note-exit"
+            key={'exit-' + exit.entry.note.id}
+            style={{ top: exit.top }}
+          >
+            <NoteCard entry={exit.entry} active={false} onOpen={onOpen} />
+          </li>
+        )}
+        {entries.map((entry) => (
+          <li key={entry.note.id} data-id={entry.note.id}>
+            <NoteCard entry={entry} active={entry.note.id === activeId} onOpen={onOpen} />
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -143,7 +152,7 @@ export function DatasetNotes({
 }: {
   dataset: Dataset
   notes: DatasetNote[]
-  /** Bir sütunun notlarından gelindiyse liste o sütunla başlar. */
+  /** Bir sütunun notlarından gelindiyse arama kutusunda o sütunun adı yazar. */
   initialColumn: number | null
   /** Adresteki not. Yoksa geniş ekranda listedeki ilk not okunur. */
   openId: string | null
@@ -159,32 +168,23 @@ export function DatasetNotes({
 }) {
   const i18n = useI18n()
   const { t } = i18n
-  const [query, setQuery] = useState('')
   const [startColumn] = useState(initialColumn)
-  const [type, setType] = useState<string>(startColumn === null ? 'all' : 'start')
+  const startName =
+    startColumn === null ? '' : scopeName(i18n, dataset, { columnIndex: startColumn })
+  const [query, setQuery] = useState(startName)
+  const [type, setType] = useState<(typeof noteTypes)[number]>('all')
   const entries = useMemo(() => describeNotes(i18n, dataset, notes), [i18n, dataset, notes])
   const needle = foldSearch(query)
-  const results = useMemo(
-    () =>
-      entries.filter(
-        ({ note, search }) =>
-          (type === 'all' ||
-            (type === 'start' ? note.columnIndex === startColumn : scopeType(note) === type)) &&
-          search.includes(needle),
-      ),
-    [entries, type, startColumn, needle],
-  )
-  const types = noteTypes.map((value) => ({
-    value: value as string,
-    label: t(`notes.types.${value}`),
-  }))
-  if (startColumn !== null)
-    types.push({
-      value: 'start',
-      label: scopeName(i18n, dataset, { columnIndex: startColumn }),
-    })
-  const columnEmpty =
-    type === 'start' && !needle && !notes.some((note) => note.columnIndex === startColumn)
+  const results = useMemo(() => {
+    const found = entries.filter(
+      ({ note, search }) => (type === 'all' || scopeType(note) === type) && search.includes(needle),
+    )
+    if (startColumn === null || query !== startName) return found
+    // Adı metninde geçen notlar da bulunur, sütunun kendi notları onlardan önce gelir.
+    const own = ({ note }: Entry) => note.columnIndex === startColumn
+    return [...found.filter(own), ...found.filter((entry) => !own(entry))]
+  }, [entries, type, needle, query, startColumn, startName])
+  const types = noteTypes.map((value) => ({ value, label: t(`notes.types.${value}`) }))
   // Dar ekranda liste ile not aynı yerde durur, seçilmeden not açılmaz.
   const narrow = useNarrowScreen()
   const reading =
@@ -204,16 +204,19 @@ export function DatasetNotes({
     <div className="detail-layout notes" data-open={openId !== null}>
       <section className="panel notes-side" aria-labelledby="note-list-title">
         <header>
-          <h2 id="note-list-title">{t('notes.list')}</h2>
-          <p aria-live="polite">
-            {results.length
-              ? t('notes.total', { count: results.length })
-              : columnEmpty
-                ? `${t('notes.noneInColumn')}. ${t('notes.noneInColumnText')}`
-                : t(notes.length ? 'notes.noMatch' : 'notes.none')}
-          </p>
+          <div className="list-heading">
+            <h2 id="note-list-title">{t('notes.list')}</h2>
+            {notes.length ? (
+              <CountBadge
+                shown={results.length}
+                total={notes.length}
+                label={t('notes.total', { count: results.length })}
+              />
+            ) : null}
+          </div>
+          {results.length ? null : <p>{t(notes.length ? 'notes.noMatch' : 'notes.none')}</p>}
         </header>
-        {notes.length > 0 || startColumn !== null ? (
+        {notes.length > 0 ? (
           <div className="notes-tools">
             <SearchField
               aria-label={t('notes.search')}
@@ -245,7 +248,7 @@ export function DatasetNotes({
               setType('all')
             }}
           >
-            {t(columnEmpty ? 'notes.showAll' : 'common.clearFilters')}
+            {t('common.clearFilters')}
           </button>
         ) : null}
       </section>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import type { Workspace } from '../../engine/types'
 import { useI18n } from '../../i18n'
 import { Dialog } from '../../components/Dialog'
-import { OpenFileButton } from './OpenFileButton'
+import { AddFileDialog } from './AddFileDialog'
 import { useFileDrop } from './useFileDrop'
 import { useWorkspaces } from './workspaceContext'
 import './datasets.css'
@@ -19,7 +19,8 @@ export function DatasetList({ pathOf, onFiles, onDelete }: Props) {
   const { t } = useI18n()
   const { status, workspaces, activeId, error, refreshing, refresh } = useWorkspaces()
   const [chosen, setChosen] = useState<string | null>(null)
-  const dragging = useFileDrop(onFiles)
+  const [adding, setAdding] = useState(false)
+  const dragging = useFileDrop(onFiles, !adding)
   const deletion = workspaces.find(({ id }) => id === chosen)
   const unreadable = status === 'failed' || error?.key === 'errors.listRefreshFailed'
 
@@ -31,7 +32,18 @@ export function DatasetList({ pathOf, onFiles, onDelete }: Props) {
 
   return (
     <section className="panel settings-panel" aria-labelledby="dataset-list-title">
-      <h2 id="dataset-list-title">{t('datasets.list')}</h2>
+      <div className="dataset-heading">
+        <h2 id="dataset-list-title">{t('datasets.list')}</h2>
+        <button
+          type="button"
+          className="primary-button dataset-add"
+          data-dragging={dragging}
+          onClick={() => setAdding(true)}
+        >
+          <Plus size={18} aria-hidden="true" />
+          {t(dragging ? 'upload.drop' : 'upload.add')}
+        </button>
+      </div>
       <p className="settings-caption">{t('datasets.caption')}</p>
       {status === 'loading' ? (
         <p role="status">{t('datasets.loading')}</p>
@@ -48,13 +60,6 @@ export function DatasetList({ pathOf, onFiles, onDelete }: Props) {
           ))}
         </ul>
       )}
-      <div className="dataset-open" data-dragging={dragging}>
-        <OpenFileButton className="primary-button" onFiles={onFiles}>
-          <Plus size={18} aria-hidden="true" />
-          {t(dragging ? 'upload.drop' : 'upload.open')}
-        </OpenFileButton>
-        <span>{t('upload.dragHere')}</span>
-      </div>
       {unreadable ? (
         <button
           type="button"
@@ -65,6 +70,7 @@ export function DatasetList({ pathOf, onFiles, onDelete }: Props) {
           {t('common.retry')}
         </button>
       ) : null}
+      {adding ? <AddFileDialog onFiles={onFiles} onDismiss={() => setAdding(false)} /> : null}
       {deletion ? (
         <DeletionQuestion
           key={deletion.id}

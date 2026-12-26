@@ -12,7 +12,7 @@ type Entry = ReturnType<typeof describeNotes>[number]
 
 /** Notun okunan hâli. */
 export function NoteReader({
-  entry: { note, title, excerpt, scope },
+  entry: { note, title, titled, excerpt, scope },
   opened,
   listPath,
   columnPath,
@@ -58,6 +58,15 @@ export function NoteReader({
       <Link className="text-button note-back" to={listPath} replace>
         <ChevronLeft size={18} aria-hidden="true" /> {t('notes.backToList')}
       </Link>
+      {/* Başlıksız notun ilk satırı metnin parçasıdır, başlık gibi büyük yazılmaz. */}
+      <h2
+        id="note-title-shown"
+        className={titled ? undefined : 'sr-only'}
+        tabIndex={-1}
+        translate="no"
+      >
+        {title}
+      </h2>
       <div className="note-meta">
         <span className="note-tag">{scope}</span>
         {note.updatedAt != null && (
@@ -66,14 +75,9 @@ export function NoteReader({
           </time>
         )}
       </div>
-      <h2 id="note-title-shown" tabIndex={-1} translate="no">
-        {title}
-      </h2>
-      {excerpt ? (
-        <p className="note-body" translate="no">
-          {excerpt}
-        </p>
-      ) : null}
+      <p className="note-body" translate="no">
+        {titled ? excerpt : note.text.trim()}
+      </p>
       {problem ? (
         <p className="note-warning" role="alert">
           {t(problem)}

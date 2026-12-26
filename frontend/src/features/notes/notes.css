@@ -8,17 +8,12 @@
   max-height: calc(100dvh - var(--browser-top) - 20px);
   overflow: auto;
   padding: 22px var(--card-inset) var(--card-inset);
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
 }
 .notes-side header p {
   margin-top: 4px;
   color: var(--muted);
   font-size: var(--text-body);
   line-height: 1.45;
-}
-.notes-main {
-  min-width: 0;
 }
 .notes-tools {
   display: grid;
@@ -50,7 +45,7 @@
   background: var(--hover);
 }
 .note-card[data-active='true'] {
-  background: var(--green-light);
+  background: none;
 }
 .note-card[data-active='true'] strong {
   color: var(--green);
@@ -113,29 +108,55 @@
   font-weight: 700;
 }
 
-/* Okunan not */
+/* Okunan not. Kısa notta da kart soldaki liste kadar uzundur. */
+.notes-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+  min-width: 0;
+}
 .note-reader {
-  padding: 24px var(--card-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 26px var(--card-inset) 20px;
+}
+.note-reader h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+  outline: none;
+  overflow-wrap: anywhere;
 }
 .note-reader .note-meta {
   justify-content: flex-start;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.note-reader h2:not(.sr-only) + .note-meta {
+  margin-top: 12px;
+}
+.note-reader .note-tag {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--green-light);
+  overflow-wrap: anywhere;
 }
 .note-reader .note-meta time {
   margin: 0;
 }
-.note-reader h2 {
-  margin-top: 8px;
-  font-size: 1.375rem;
-  font-weight: 800;
-  outline: none;
-}
 .note-body {
   max-width: 70ch;
-  margin-top: 12px;
-  font-size: var(--text-control);
-  line-height: 1.65;
+  margin-block: 20px 28px;
+  font-size: 1rem;
+  line-height: 1.7;
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+.note-reader .note-actions {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 .note-back {
   display: none;
@@ -301,7 +322,8 @@
   }
   .note-back {
     display: inline-flex;
-    margin-bottom: 6px;
+    align-self: flex-start;
+    margin-block: -12px 6px;
   }
 }
 @media (max-width: 480px) {

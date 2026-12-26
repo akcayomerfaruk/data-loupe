@@ -172,12 +172,55 @@
 .detail-layout {
   display: grid;
   align-items: start;
-  grid-template-columns: clamp(255px, 22vw, 306px) minmax(0, 1fr);
+  grid-template-columns: clamp(255px, 24vw, 306px) minmax(0, 1fr);
   gap: var(--card-gap);
   --browser-top: calc(var(--header-height) + 12px);
 }
 @media (max-width: 860px), (max-height: 480px) {
   .detail-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Liste başlığı ve yanındaki sayı */
+.list-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.count-badge {
+  min-width: 26px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--green);
+  background: var(--green-light);
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Seçili satırın zemini, üst menüdeki gibi yeni satıra kayar. */
+.sliding-list {
+  position: relative;
+  isolation: isolate;
+}
+.list-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--green-light);
+  pointer-events: none;
+  transition:
+    transform 250ms var(--ease-out),
+    width 250ms var(--ease-out),
+    height 250ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .list-indicator {
+    transition: none;
   }
 }

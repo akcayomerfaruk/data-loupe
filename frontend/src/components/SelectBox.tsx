@@ -1,6 +1,5 @@
 import { SearchField } from './SearchField'
 import {
-  Fragment,
   useEffect,
   useId,
   useLayoutEffect,
@@ -34,10 +33,6 @@ interface Props<Value extends PickerValue> {
   required?: boolean
   /** Seçili adın yanında soluk yazılan ek bilgi, örneğin "9 / 19". */
   suffix?: string
-  /** Listenin başında, "Önerilen" başlığı altında duran seçenekler. */
-  suggested?: Value[]
-  /** Önerilenlerden sonraki seçeneklerin başlığı. */
-  restLabel?: string
 }
 
 const maxShownOptions = 80
@@ -53,8 +48,6 @@ export function SelectBox<Value extends PickerValue>({
   searchPlaceholder,
   required,
   suffix,
-  suggested,
-  restLabel,
 }: Props<Value>) {
   const { t } = useI18n()
   const Chevron = placement === 'top' ? ChevronUp : ChevronDown
@@ -69,20 +62,11 @@ export function SelectBox<Value extends PickerValue>({
   const focusSearch = useRef(true)
   const listId = useId()
   const needle = searchable ? foldSearch(query) : ''
-  const ordered = useMemo(() => {
-    if (!suggested) return options
-    const first = suggested.flatMap(
-      (value) => options.find((option) => option.value === value) ?? [],
-    )
-    return [...first, ...options.filter((option) => !first.includes(option))]
-  }, [options, suggested])
   const filtered = useMemo(
     () =>
-      needle ? ordered.filter((option) => foldSearch(option.label).includes(needle)) : ordered,
-    [needle, ordered],
+      needle ? options.filter((option) => foldSearch(option.label).includes(needle)) : options,
+    [needle, options],
   )
-  // Arama yapılırken sonuçlar tek listedir.
-  const suggestions = needle ? 0 : (suggested?.length ?? 0)
   const visible = searchable ? filtered.slice(0, maxShownOptions) : filtered
   const active = visible[highlighted] ? `${listId}-${highlighted}` : undefined
   const current = options.find((option) => option.value === value)
@@ -191,7 +175,7 @@ export function SelectBox<Value extends PickerValue>({
   function openPicker(shouldFocusSearch: boolean) {
     focusSearch.current = shouldFocusSearch
     setQuery('')
-    const currentIndex = ordered.findIndex((option) => option.value === value)
+    const currentIndex = options.findIndex((option) => option.value === value)
     setHighlighted(
       currentIndex < 0 || (searchable && currentIndex >= maxShownOptions) ? 0 : currentIndex,
     )
@@ -249,7 +233,7 @@ export function SelectBox<Value extends PickerValue>({
           }
         }}
       >
-        <span className={required ? 'required' : undefined}>{shownLabel}</span>
+        <span className={required ? 'required' : undefined}>{shownLabel}</span>{' '}
         {suffix ? <small>{suffix}</small> : null}
         <Chevron size={16} aria-hidden="true" />
       </button>
@@ -286,29 +270,23 @@ export function SelectBox<Value extends PickerValue>({
             onKeyDown={handleKeys}
           >
             {visible.map((option, index) => (
-              <Fragment key={option.value}>
-                {suggestions && (index === 0 || index === suggestions) ? (
-                  <li className="picker-group" aria-hidden="true">
-                    {index === 0 ? t('select.suggested') : restLabel}
-                  </li>
-                ) : null}
-                <li
-                  id={`${listId}-${index}`}
-                  role="option"
-                  aria-selected={option.value === value}
-                  data-highlighted={highlighted === index}
-                  onMouseDown={(event) => event.preventDefault()}
-                  // Fare ve klavye aynı vurguyu taşır, iki satır birden vurgulanmaz.
-                  onPointerMove={(event) => {
-                    if (event.pointerType === 'mouse') setHighlighted(index)
-                  }}
-                  onClick={() => select(option)}
-                >
-                  <span>{option.label}</span>
-                  {option.value === value ? <Check size={15} aria-hidden="true" /> : null}
-                  {option.detail ? <small>{option.detail}</small> : null}
-                </li>
-              </Fragment>
+              <li
+                key={option.value}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={option.value === value}
+                data-highlighted={highlighted === index}
+                onMouseDown={(event) => event.preventDefault()}
+                // Fare ve klavye aynı vurguyu taşır, iki satır birden vurgulanmaz.
+                onPointerMove={(event) => {
+                  if (event.pointerType === 'mouse') setHighlighted(index)
+                }}
+                onClick={() => select(option)}
+              >
+                <span>{option.label}</span>
+                {option.value === value ? <Check size={15} aria-hidden="true" /> : null}
+                {option.detail ? <small>{option.detail}</small> : null}
+              </li>
             ))}
           </ul>
           {visible.length === 0 ? (

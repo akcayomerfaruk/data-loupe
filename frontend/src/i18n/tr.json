@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Data Atlas",
+    "name": "Data Loupe",
     "skipLink": "İçeriğe geç",
     "navigation": "Çalışma alanı",
     "activeFile": "Açık dosya:",
@@ -121,7 +121,11 @@
     "drop": "Dosyayı bırak",
     "limit": ".csv dosyası, en fazla {size} MB",
     "privacy": "Dosyan bu cihazda açılır ve burada kalır. Hiçbir yere gönderilmez.",
-    "dragHere": "veya dosyayı bu sayfaya bırak"
+    "add": "CSV dosyası ekle",
+    "dropHere": "Dosyayı buraya bırak",
+    "or": "veya",
+    "choose": "Bilgisayardan seç",
+    "chooseShort": "Dosya seç"
   },
   "welcome": {
     "title": "Verini aç, neye benzediğini gör",
@@ -257,10 +261,7 @@
     "search": "Seçenek ara…",
     "searchLabel": "{label} ara",
     "noMatch": "Eşleşen seçenek bulunamadı.",
-    "narrow": "Diğer seçenekler için aramayı daralt.",
-    "suggested": "Önerilen",
-    "allColumns": "Bütün sütunlar",
-    "otherColumns": "Diğer sütunlar"
+    "narrow": "Diğer seçenekler için aramayı daralt."
   },
   "hint": {
     "about": "{label} hakkında bilgi"
@@ -510,7 +511,9 @@
     "examplesText": "En sık geçen metinler",
     "timesCount": "{count} kez",
     "emptyAdvice": "Dolu olması gerekiyorsa kaynak dosyayı kontrol et.",
-    "showRestIds": "Kalan {count} kimliği göster"
+    "showRestIds": "Kalan {count} kimliği göster",
+    "addNote": "Not ekle",
+    "addNoteLabel": "Not ekle: {name}"
   },
   "charts": {
     "empty": "Bu sütunda grafik oluşturacak dolu değer yok.",
@@ -632,7 +635,6 @@
     "noFindings": "Bu kontrolde bulgu yok",
     "notEnough": "Kontrol için yeterli veri yok",
     "outlierNeeds": "IQR için en az dört dolu sayısal değer ve pozitif çeyrekler arası açıklık gerekir.",
-    "more": "Daha fazla göster",
     "recordTitle": "Kayıt {row}",
     "row": "Satır",
     "value": "Değer",
@@ -679,17 +681,20 @@
     "openCount": "{count} bulguya bakılmadı",
     "progress": "{count} bulgudan {handled} tanesine baktın",
     "checkProgress": "{found}, {handled} tanesine bakıldı",
-    "nextUp": "Sıradaki:",
     "looked": "{rows} ve {columns} kontrol edildi.",
     "moreAdvice": "Ayrıntı ve seçenekler",
     "countOf": "{count} satırın {number} tanesinde",
     "inflated": "{name} toplamı {amount} fazla çıkıyor",
-    "outlierColumns": "Aykırı değer adayı olan sütunlar",
     "fullness": "Sütunların doluluğu",
     "fullnessText": "Turuncu kısım boş hücrelerdir",
     "missingShare": "{count} eksik · {percent}",
     "moreIncomplete": "{count} sütunda daha boşluk var.",
-    "othersFull": "Diğer {count} sütun tamamen dolu."
+    "othersFull": "Diğer {count} sütun tamamen dolu.",
+    "noneShort": "Yok",
+    "inspectedFinding": "İncelenen bulgu",
+    "previousFinding": "Önceki bulgu",
+    "nextFinding": "Sonraki bulgu",
+    "searchFindings": "Bulgu ara…"
   },
   "marks": {
     "open": "İncelenmedi",
@@ -770,9 +775,6 @@
     "untitled": "Başlıksız not",
     "legacyGeneral": "Genel not",
     "search": "Notlarda ara",
-    "noneInColumn": "Bu sütunda henüz not yok",
-    "noneInColumnText": "Yeni notu doğrudan bu sütuna ekleyebilirsin.",
-    "showAll": "Tüm notları göster",
     "noMatch": "Aramana uyan not yok.",
     "none": "Henüz not yok. İlk notunu “Yeni not” ile yaz.",
     "titleField": "Başlık",
@@ -829,12 +831,12 @@
     "previewLabel": "Rapor önizlemesi",
     "subtitle": "Veri raporu · {date}",
     "privacy": "Rapor bu cihazda hazırlanır. Bulgular ve notlar dosyandan değerler içerebilir, paylaşmadan önce önizlemeye bak.",
-    "save": "PDF kaydet",
+    "save": "Raporu indir",
     "share": "Paylaş",
-    "preparing": "PDF hazırlanıyor…",
-    "saved": "{name} kaydedildi",
-    "failed": "PDF hazırlanamadı. Yeniden dene.",
-    "shareFailed": "Paylaşım açılamadı. PDF olarak kaydedebilirsin.",
+    "preparing": "Rapor hazırlanıyor…",
+    "saved": "Rapor indirildi",
+    "failed": "Rapor hazırlanamadı. Yeniden dene.",
+    "shareFailed": "Paylaşım açılamadı. Raporu indirebilirsin.",
     "empty": "Rapora girecek bir şey seçmedin.",
     "emptyAction": "Önce rapora girecek bir şey seç.",
     "waiting": "Bulgular inceleniyor, biraz sonra yeniden dene.",

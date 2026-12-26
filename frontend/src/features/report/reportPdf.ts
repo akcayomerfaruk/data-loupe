@@ -11,6 +11,10 @@ const colors = {
   muted: '#5d655e',
   line: '#dfe4de',
   accent: '#22634c',
+  accentLight: '#e4efe7',
+  cover: '#204c38',
+  coverMuted: '#cfe3d7',
+  white: '#ffffff',
   fill: '#368f68',
   mark: '#204c38',
   rest: '#b8c3be',
@@ -22,6 +26,9 @@ const page = { width: 595.28, height: 841.89, side: 48, top: 48, bottom: 56 }
 const width = page.width - 2 * page.side
 const pageSpace = page.height - page.top - page.bottom
 const lineHeight = 1.5
+/** Kartın iç boşluğu ve köşesi. */
+const inset = 14
+const radius = 8
 const family = 'Manrope'
 
 type Weight = 'normal' | 'bold'
@@ -31,12 +38,15 @@ interface TextStyle {
   color: string
 }
 const styles = {
-  title: { size: 20, weight: 'bold', color: colors.ink },
-  section: { size: 13, weight: 'bold', color: colors.ink },
+  brand: { size: 10, weight: 'bold', color: colors.coverMuted },
+  title: { size: 24, weight: 'bold', color: colors.white },
+  subtitle: { size: 10, weight: 'normal', color: colors.coverMuted },
+  section: { size: 14, weight: 'bold', color: colors.ink },
   item: { size: 11, weight: 'bold', color: colors.ink },
   body: { size: 10, weight: 'normal', color: colors.muted },
   scope: { size: 9, weight: 'bold', color: colors.accent },
-  figure: { size: 16, weight: 'bold', color: colors.ink },
+  figure: { size: 20, weight: 'bold', color: colors.ink },
+  number: { size: 9, weight: 'bold', color: colors.accent },
   small: { size: 8.5, weight: 'normal', color: colors.muted },
   peak: { size: 8.5, weight: 'bold', color: colors.ink },
 } satisfies Record<string, TextStyle>
@@ -201,7 +211,7 @@ function createPen(doc: jsPDF) {
     return letters.join('') + '…'
   }
 
-  return { write, wrap, clip }
+  return { write, wrap, clip, measure }
 }
 
 /** Görünmeyen denetim karakterleri kutu gibi çizilmesin. */
@@ -229,156 +239,231 @@ export async function createReportPdf(
   let y = page.top
 
   const space = (height: number): Row => ({ height, draw: () => {} })
-  const text = (value: string, style: TextStyle, inset = 0): Row[] =>
-    pen.wrap(value, style, width - 2 * inset).map((line) => ({
+  const text = (value: string, style: TextStyle, left = 0, limit = width - left): Row[] =>
+    pen.wrap(value, style, limit).map((line) => ({
       height: style.size * lineHeight,
-      draw: (top) => pen.write(line, page.side + inset, top + style.size * 1.1, style),
+      draw: (top) => pen.write(line, page.side + left, top + style.size * 1.1, style),
     }))
-  const findingRows = (item: ReportFinding, inset = 0) => [
-    ...text(item.title, styles.item, inset),
-    ...text(item.text, styles.body, inset),
-  ]
-  /** Satırların arkasına zemin çizer. Sayfa satır arasından bölünse de zemin kesilmez. */
-  const shaded = (rows: Row[]): Row[] =>
-    rows.map(({ height, draw }) => ({
-      height,
-      draw: (top) => {
-        doc.setFillColor(colors.surface).rect(page.side, top, width, height + 0.5, 'F')
-        draw(top)
-      },
-    }))
+  const inCard = (value: string, style: TextStyle, left = inset) =>
+    text(value, style, left, width - left - inset)
 
-  /** İlk satırın başına dikkat noktası koyar. */
-  const marked = ([first, ...rest]: Row[], inset: number): Row[] => [
-    {
-      height: first.height,
-      draw: (top) => {
-        first.draw(top)
-        doc
-          .setFillColor(colors.attention)
-          .circle(page.side + inset + 3.5, top + first.height / 2, 3.5, 'F')
-      },
-    },
-    ...rest,
-  ]
+  const next = () => {
+    doc.addPage()
+    y = page.top
+  }
+  const heightOf = (rows: Row[]) => rows.reduce((sum, row) => sum + row.height, 0)
 
-  function place(rows: Row[]) {
-    const height = rows.reduce((sum, row) => sum + row.height, 0)
+  /** Başlık ile kartı ayırmadan yerleştirir. Sığmayan kart sonraki sayfaya geçer. */
+  function place(heading: Row[], card: Row[]) {
+    const rows = [space(11), ...card, space(11)]
+    const height = heightOf(rows)
+    const before = heightOf(heading)
     const left = page.height - page.bottom - y
-    const next = () => {
-      doc.addPage()
-      y = page.top
-    }
+    const whole = before + height <= pageSpace
     // Tek sayfaya sığmayan uzun not, satırların arasından bölünür.
-    if (height > left && (height <= pageSpace || left < pageSpace / 4)) next()
+    if (before + height > left && (whole || left < pageSpace / 4)) next()
+    for (const row of heading) {
+      row.draw(y)
+      y += row.height
+    }
+    doc.setDrawColor(colors.line).setLineWidth(0.75)
+    if (whole) doc.roundedRect(page.side, y, width, height, radius, radius, 'S')
     for (const row of rows) {
       if (y + row.height > page.height - page.bottom) next()
+      if (!whole) {
+        // Bölünen kartın yalnızca yan çizgileri vardır.
+        doc.setDrawColor(colors.line).setLineWidth(0.75)
+        for (const x of [page.side, page.side + width]) doc.line(x, y, x, y + row.height)
+      }
       row.draw(y)
       y += row.height
     }
   }
 
-  /** Bölüm başlığı ilk parçasından ayrılmaz. */
-  function section(title: string, blocks: Row[][]) {
-    if (!blocks.length) return
+  /** Bölüm başlığı ilk kartından ayrılmaz. */
+  function section(title: string, cards: Row[][], attention = false) {
+    if (!cards.length) return
+    const [line, ...rest] = text(title, styles.section)
     const heading: Row[] = [
-      ...text(title, styles.section),
       {
-        height: 6,
-        draw: (top) =>
-          doc
-            .setDrawColor(colors.line)
-            .setLineWidth(0.75)
-            .line(page.side, top + 4, page.side + width, top + 4),
-      },
-    ]
-    if (y > page.top) y += 10
-    blocks.forEach((block, index) =>
-      place([...(index ? [] : heading), space(index ? 12 : 8), ...block]),
-    )
-    y += 10
-  }
-
-  place([...text(content.name, styles.title), ...text(content.subtitle, styles.body)])
-  y += 8
-
-  if (content.metrics.length)
-    section(t('report.summary'), [
-      [
-        {
-          height: 40,
-          draw: (top) =>
-            content.metrics.forEach(({ label, value }, index) => {
-              const x = page.side + (index * width) / content.metrics.length
-              pen.write(label, x, top + 10, styles.body)
-              pen.write(value, x, top + 30, styles.figure)
-            }),
+        height: line.height,
+        draw: (top) => {
+          line.draw(top)
+          if (attention)
+            dot(page.side + pen.measure(title, styles.section) + 11, top + line.height / 2)
         },
-      ],
-    ])
-  const { urgent, others } = splitFindings(content.findings)
-  if (urgent.length) {
-    const inset = 16
-    y += 10
-    place(
-      shaded([
-        space(12),
-        ...marked(text(t('report.urgent'), styles.section, inset + 14), inset),
-        ...urgent.flatMap((item) => [space(8), ...findingRows(item, inset)]),
-        space(14),
-      ]),
-    )
-    y += 10
+      },
+      ...rest,
+      space(6),
+    ]
+    cards.forEach((card, index) => place(index ? [space(8)] : heading, card))
+    y += 18
   }
-  section(
-    t('report.otherFindings'),
-    others.map((item) => findingRows(item)),
-  )
+
+  function dot(x: number, middle: number) {
+    doc.setFillColor(colors.attention).circle(x, middle, 3, 'F')
+  }
+
+  drawCover()
+  if (content.metrics.length) drawMetrics()
+
+  const { urgent, others } = splitFindings(content.findings)
+  const findingCards = (items: ReportFinding[], first: number) =>
+    items.map((item, index): Row[] => {
+      const left = inset + 32
+      const [title, ...rest] = inCard(item.title, styles.item, left)
+      return [
+        {
+          height: title.height,
+          draw: (top) => {
+            const middle = top + title.height / 2 + 2
+            doc.setFillColor(colors.accentLight).circle(page.side + inset + 10, middle, 10, 'F')
+            pen.write(
+              String(first + index),
+              page.side + inset + 10,
+              middle + 3.2,
+              styles.number,
+              'center',
+            )
+            title.draw(top)
+          },
+        },
+        ...rest,
+        ...inCard(item.text, styles.body, left),
+      ]
+    })
+  section(t('report.urgent'), findingCards(urgent, 1), true)
+  section(t('report.otherFindings'), findingCards(others, urgent.length + 1))
   section(
     t('report.charts'),
     content.charts.map((chart) => [
-      ...text(chart.title, styles.item),
-      ...(chart.caption ? text(chart.caption, styles.body) : []),
+      ...inCard(chart.title, styles.item),
+      ...(chart.caption ? inCard(chart.caption, styles.body) : []),
       chart.type === 'rows' ? rowChart(chart) : barChart(chart),
     ]),
   )
   section(
     t('report.notes'),
     content.notes.map((note) => [
-      ...text(note.title, styles.item),
-      ...text(note.scope, styles.scope),
-      ...(note.text ? text(note.text, styles.body) : []),
+      ...inCard(note.title, styles.item),
+      ...scopeRows(note.scope),
+      ...(note.text ? inCard(note.text, styles.body) : []),
     ]),
   )
 
   const pages = doc.getNumberOfPages()
   for (let number = 1; number <= pages; number++) {
     doc.setPage(number)
-    pen.write(
-      `${number} / ${pages}`,
-      page.side + width,
-      page.height - page.bottom / 2,
-      styles.small,
-      'right',
-    )
+    const line = page.height - page.bottom + 16
+    doc
+      .setDrawColor(colors.line)
+      .setLineWidth(0.75)
+      .line(page.side, line, page.side + width, line)
+    const source = pen.clip(`${t('app.name')} · ${content.name}`, styles.small, width - 80)
+    pen.write(source, page.side, line + 16, styles.small)
+    pen.write(`${number} / ${pages}`, page.side + width, line + 16, styles.small, 'right')
   }
   return doc.output('blob')
 
+  /** İlk sayfanın üst kenarına kadar uzanan koyu alan: logo, dosya adı ve tarih. */
+  function drawCover() {
+    const rows = [
+      space(28),
+      {
+        height: 40,
+        draw: (top: number) => {
+          drawLogo(page.side, top, 18)
+          pen.write(t('app.name'), page.side + 25, top + 12.5, styles.brand)
+        },
+      },
+      ...text(content.name, { ...styles.title }).map((row) => ({ ...row, height: 30 })),
+      space(4),
+      ...text(content.subtitle, styles.subtitle),
+      space(20),
+    ]
+    const height = heightOf(rows)
+    doc.setFillColor(colors.cover).rect(0, 0, page.width, height, 'F')
+    y = 0
+    for (const row of rows) {
+      row.draw(y)
+      y += row.height
+    }
+    y += 26
+  }
+
+  /** `Logo.tsx` ile aynı çizim. */
+  function drawLogo(x: number, top: number, size: number) {
+    const unit = size / 24
+    const line = (x1: number, y1: number, x2: number, y2: number) =>
+      doc.line(x + x1 * unit, top + y1 * unit, x + x2 * unit, top + y2 * unit)
+    doc
+      .setDrawColor(colors.coverMuted)
+      .setLineWidth(2.1 * unit)
+      .setLineCap('round')
+    doc.circle(x + 10.5 * unit, top + 10.5 * unit, 8.4 * unit, 'S')
+    line(16.6, 16.6, 21.6, 21.6)
+    line(7.2, 13.8, 7.2, 11.4)
+    line(10.5, 13.8, 10.5, 6.8)
+    line(13.8, 13.8, 13.8, 9.4)
+    doc.setLineCap('butt')
+  }
+
+  function drawMetrics() {
+    for (const row of [...text(t('report.summary'), styles.section), space(6)]) {
+      row.draw(y)
+      y += row.height
+    }
+    const gap = 8
+    const box = (width - gap * (content.metrics.length - 1)) / content.metrics.length
+    const height = 72
+    content.metrics.forEach(({ label, value, caption, attention }, index) => {
+      const x = page.side + index * (box + gap)
+      const left = x + 12
+      doc.setFillColor(colors.surface).roundedRect(x, y, box, height, radius, radius, 'F')
+      pen.write(label, left, y + 19, styles.small)
+      if (attention) dot(left + pen.measure(label, styles.small) + 9, y + 16)
+      pen.write(value, left, y + 42, styles.figure)
+      pen.write(caption, left, y + 59, styles.small)
+    })
+    y += height + 18
+  }
+
+  /** Notun konusu küçük bir etikettir. Etikete sığmayan uzun ad düz yazılır. */
+  function scopeRows(scope: string): Row[] {
+    const lines = inCard(scope, styles.scope)
+    if (lines.length > 1) return lines
+    const box = pen.measure(scope, styles.scope) + 14
+    if (box > width - 2 * inset) return lines
+    return [
+      {
+        height: 26,
+        draw: (top) => {
+          doc
+            .setFillColor(colors.accentLight)
+            .roundedRect(page.side + inset, top + 3, box, 17, 8.5, 8.5, 'F')
+          pen.write(scope, page.side + inset + 7, top + 14.7, styles.scope)
+        },
+      },
+    ]
+  }
+
   function barChart(chart: ReportChart): Row {
     const { bars, edges, adjacent } = chart
-    const plot = 84
-    const top = 16
+    const plot = 96
+    const top = 22
+    const origin = page.side + inset
+    const span = width - 2 * inset
     return {
       height: top + plot + 18,
       draw: (start) => {
         const base = start + top + plot
         const peak = peakIndex(chart)
         const step = labelStep(chart)
-        const slot = width / bars.length
+        const slot = span / bars.length
         const gap = adjacent ? 1.5 : slot * 0.38
         bars.forEach(({ count, label, written }, index) => {
           const height = (plot * count) / bars[peak].count
-          const x = page.side + index * slot
+          const x = origin + index * slot
           if (count)
             doc
               .setFillColor(index === peak ? colors.mark : colors.fill)
@@ -397,10 +482,10 @@ export async function createReportPdf(
         doc
           .setDrawColor(colors.muted)
           .setLineWidth(0.75)
-          .line(page.side, base, page.side + width, base)
+          .line(origin, base, origin + span, base)
         if (edges) {
-          pen.write(edges[0], page.side, base + 13, styles.small)
-          pen.write(edges[1], page.side + width, base + 13, styles.small, 'right')
+          pen.write(edges[0], origin, base + 13, styles.small)
+          pen.write(edges[1], origin + span, base + 13, styles.small, 'right')
         }
       },
     }
@@ -408,20 +493,27 @@ export async function createReportPdf(
 
   function rowChart(chart: ReportChart): Row {
     const { bars } = chart
-    const step = 18
-    const names = width * 0.32
-    const track = width * 0.5
+    const step = 20
+    const span = width - 2 * inset
+    const names = span * 0.28
+    const numbers = span * 0.2
+    const track = span - names - numbers - 20
     return {
-      height: 6 + bars.length * step,
+      height: 10 + bars.length * step - 6,
       draw: (start) => {
         const peak = bars[peakIndex(chart)].count
+        const origin = page.side + inset
         bars.forEach(({ label, count, written, rest }, index) => {
-          const baseline = start + 6 + index * step + 10
-          const x = page.side + names + 8
-          const length = (track * count) / peak
-          pen.write(pen.clip(label, styles.body, names), page.side, baseline, styles.body)
-          doc.setFillColor(rest ? colors.rest : colors.fill).rect(x, baseline - 8, length, 10, 'F')
-          pen.write(written, x + length + 6, baseline, styles.peak)
+          const baseline = start + 10 + index * step + 10
+          const x = origin + names + 10
+          pen.write(pen.clip(label, styles.body, names), origin, baseline, styles.body)
+          doc.setFillColor(colors.surface).roundedRect(x, baseline - 8.5, track, 10, 3, 3, 'F')
+          const length = Math.max(1, (track * count) / peak)
+          const corner = Math.min(3, length / 2)
+          doc
+            .setFillColor(rest ? colors.rest : colors.fill)
+            .roundedRect(x, baseline - 8.5, length, 10, corner, corner, 'F')
+          pen.write(written, x + track + 10, baseline, styles.peak)
         })
       },
     }

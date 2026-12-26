@@ -126,9 +126,9 @@ export function labelStep({ bars }: ReportChart) {
   return Math.ceil(bars.length / (longest > 4 ? 6 : 12))
 }
 
-/** Sayılar yan yana sığıyorsa her çubukta, sığmıyorsa yalnızca en yüksekte yazılır. */
+/** Sayılar sığıyorsa boş olmayan her çubukta, sığmıyorsa yalnızca en yüksekte yazılır. */
 export function isNumbered(chart: ReportChart, index: number) {
-  return chart.bars.length <= 14 || index === peakIndex(chart)
+  return (chart.bars.length <= 14 && chart.bars[index].count > 0) || index === peakIndex(chart)
 }
 
 /** İlk en yüksek çubuk. */

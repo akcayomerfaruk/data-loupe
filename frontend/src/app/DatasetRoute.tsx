@@ -38,6 +38,8 @@ interface ScreenState {
   background?: Location
   /** Not listesinin başlayacağı sütun. */
   column?: number | null
+  /** İlk gösterilecek bulgunun anahtarı. */
+  finding?: string
   /** Yeni notun ilgili olduğu yer. */
   scope?: NoteScope
 }
@@ -410,6 +412,7 @@ function DatasetScreens({ workspace, source }: { workspace: Workspace; source: D
                   dataset={dataset}
                   findings={findings}
                   check={check}
+                  start={screenState?.finding}
                   onCheck={(key, replace) => {
                     // Kendiliğinden yönlendirme, başka sekmeye geçen veya not yazan kullanıcıyı geri çekmez.
                     if (replace && (editing || window.location.pathname !== location.pathname))
@@ -424,6 +427,7 @@ function DatasetScreens({ workspace, source }: { workspace: Workspace; source: D
               ) : null}
               {section === 'report' ? (
                 <ReportPage
+                  onNotify={notify}
                   dataset={dataset}
                   findings={findings}
                   notes={workspace.notes}

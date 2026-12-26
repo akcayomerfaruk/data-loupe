@@ -1,9 +1,11 @@
-import { useId, useRef } from 'react'
-import { Check, ChevronDown, File, Settings2 } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { Check, ChevronDown, File, Plus, Settings2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { AddFileDialog } from '../features/datasets/AddFileDialog'
 import { useWorkspaces } from '../features/datasets/workspaceContext'
 import { useI18n } from '../i18n'
 import { paths } from '../pages/paths'
+import { useShell } from './shellContext'
 
 /** Üst çubuktaki açık dosya. Dokununca öbür dosyalar ve ayarlar açılır. */
 export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boolean }) {
@@ -12,6 +14,8 @@ export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boole
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
+  const { importFiles } = useShell()
+  const [adding, setAdding] = useState(false)
   const close = () => menu.current?.hidePopover()
   return (
     <>
@@ -42,7 +46,7 @@ export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boole
         }}
       >
         <nav aria-label={t('app.files')}>
-          <ul className="soft-scroll">
+          <ul>
             {workspaces.map((workspace) => (
               <li key={workspace.id}>
                 <Link
@@ -57,6 +61,19 @@ export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boole
               </li>
             ))}
           </ul>
+          {onDatasets ? null : (
+            <button
+              type="button"
+              className="list-row"
+              onClick={() => {
+                close()
+                setAdding(true)
+              }}
+            >
+              <Plus size={18} aria-hidden="true" />
+              <span>{t('upload.add')}</span>
+            </button>
+          )}
           <Link
             className="list-row"
             to={paths.datasets}
@@ -68,6 +85,7 @@ export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boole
           </Link>
         </nav>
       </div>
+      {adding ? <AddFileDialog onFiles={importFiles} onDismiss={() => setAdding(false)} /> : null}
     </>
   )
 }

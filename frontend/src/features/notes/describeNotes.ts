@@ -16,6 +16,8 @@ export function describeNotes(i18n: I18n, dataset: Dataset, notes: DatasetNote[]
       return {
         note,
         title,
+        /** Başlıksız notun ilk satırı başlık yerine geçer. */
+        titled: Boolean(ownTitle),
         excerpt: ownTitle ? body : body.slice(first.length).trim(),
         scope,
         search: foldSearch([title, note.text, scope].join('\n')),

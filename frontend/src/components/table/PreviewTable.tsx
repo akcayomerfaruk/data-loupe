@@ -37,7 +37,7 @@ export function PreviewTable({ dataset, visible, rows, sort, onSort, empty }: Pr
     <div className="preview-frame">
       <div
         ref={viewport}
-        className="table-scroll soft-scroll"
+        className="table-scroll"
         role="region"
         aria-label={t('preview.table')}
         tabIndex={0}
