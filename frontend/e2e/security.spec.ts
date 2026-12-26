@@ -44,7 +44,7 @@ test('hiçbir ekran güvenlik kuralına takılmaz ve başka adrese bağlanmaz', 
   watch(page)
   await page.goto('/datasets/demo/report')
   const download = page.waitForEvent('download')
-  await button(page, 'PDF kaydet').click()
+  await button(page, 'Raporu indir').click()
   await download
   expect(problems).toEqual([])
 })
@@ -81,7 +81,7 @@ test('gizlilik politikası ayarlardan açılır, geri dönülür ve doğrudan a�
   const link = page.getByRole('link', { name: 'Gizlilik politikası', exact: true })
   await link.click()
   await expect(page).toHaveURL('/privacy')
-  await expect(page).toHaveTitle('Gizlilik politikası · Data Atlas')
+  await expect(page).toHaveTitle('Gizlilik politikası · Data Loupe')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await page.getByRole('link', { name: 'Dosyalar ve ayarlara dön' }).click()
   await expect(page).toHaveURL('/datasets')

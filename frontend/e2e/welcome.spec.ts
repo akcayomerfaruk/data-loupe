@@ -83,7 +83,7 @@ test('yükleme ekranı gerçek adımları gösterir, Vazgeç hiçbir şey kaydet
   await chooseFile(page, 'uzun.csv', 'kod,puan\nA,1\nB,2')
   await expect(page).toHaveURL('/welcome')
   await expect(heading(page, 'Verin hazırlanıyor')).toBeFocused()
-  await expect(page).toHaveTitle('Verin hazırlanıyor · Data Atlas')
+  await expect(page).toHaveTitle('Verin hazırlanıyor · Data Loupe')
   await expect(page.locator('.import-steps li')).toHaveText([
     'Dosya okundu 2 satır · 2 sütun',
     'Sütun türleri belirlendi',
@@ -168,6 +168,62 @@ test('dosya sürüklenip bırakılır, yanlış dosya nedeniyle birlikte geri ç
   await expect(heading(page, 'Dosyalar ve ayarlar')).toBeVisible()
   await drag(page, 'drop', ['b.csv'])
   await expectDataset(page, 'b.csv')
+})
+
+test('dosya, başlığın yanından açılan pencereye bırakılır veya oradan seçilir', async ({
+  page,
+}) => {
+  await page.goto('/datasets')
+  await button(page, 'CSV dosyası ekle').click()
+  const dialog = page.getByRole('dialog', { name: 'CSV dosyası ekle' })
+  const zone = dialog.locator('.drop-zone')
+  await expect(zone).toHaveAttribute('data-dragging', 'false')
+  await drag(page, 'dragover', ['a.csv'])
+  await expect(zone).toHaveAttribute('data-dragging', 'true')
+  // Yanlış dosyada pencere kapanmaz, nedeni içinde yazar.
+  await drag(page, 'drop', ['tablo.xlsx'])
+  await expect(dialog.getByRole('alert')).toContainText('Bu bir CSV dosyası değil.')
+  await expect(page).toHaveURL('/datasets')
+  await drag(page, 'drop', ['a.csv'])
+  await expectDataset(page, 'a.csv')
+  // Dosya menüsü de aynı pencereyi açar.
+  await page.locator('.active-file').click()
+  await button(page, 'CSV dosyası ekle').click()
+  await expect(dialog).toBeVisible()
+  await chooseFile(page, 'menu.csv', 'a,b\n1,2')
+  await expectDataset(page, 'menu.csv')
+
+  // Silinemeyen örnek verinin düğmesi de öbürleriyle aynı hizadadır.
+  await openDatasets(page)
+  await expect(page.locator('.dataset-row')).toHaveCount(3)
+  const edges = await page
+    .locator('.dataset-go, .dataset-open-badge')
+    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().right)))
+  expect(new Set(edges).size).toBe(1)
+})
+
+test('okla açılan bölüm yumuşak uzar, azaltılmış harekette birden açılır', async ({ page }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('/datasets/demo/columns/9')
+    const details = page.locator('.more-figures')
+    await expect(details).toBeVisible()
+    const heights = await details.evaluate(async (element: HTMLElement) => {
+      const values = [element.offsetHeight]
+      element.querySelector('summary')!.click()
+      const start = performance.now()
+      while (performance.now() - start < 500) {
+        await new Promise(requestAnimationFrame)
+        values.push(element.offsetHeight)
+      }
+      return values
+    })
+    const end = heights[heights.length - 1]
+    expect(end).toBeGreaterThan(heights[0])
+    const between = heights.filter((height) => height > heights[0] + 2 && height < end - 2)
+    if (reducedMotion === 'reduce') expect(between).toEqual([])
+    else expect(between.length).toBeGreaterThan(0)
+  }
 })
 
 test('veri setleri sayfası açık dosyayı gösterir, satır dosyayı açar', async ({ page }) => {

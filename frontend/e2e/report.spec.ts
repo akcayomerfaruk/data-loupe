@@ -26,7 +26,7 @@ async function readPdf(data: Uint8Array) {
 
 async function savePdf(page: Page) {
   const downloading = page.waitForEvent('download')
-  await button(page, 'PDF kaydet').click()
+  await button(page, 'Raporu indir').click()
   const download = await downloading
   return {
     name: download.suggestedFilename(),
@@ -51,7 +51,7 @@ test('rapor Genel bakış’tan açılır, menüde sekme değildir ve geri dön�
   await page.goto('/datasets/demo/overview')
   await page.getByRole('link', { name: 'Rapor oluştur' }).click()
   await expect(page).toHaveURL('/datasets/demo/report')
-  await expect(page).toHaveTitle('Rapor · Data Atlas')
+  await expect(page).toHaveTitle('Rapor · Data Loupe')
   await expect(page.getByRole('heading', { level: 1, name: 'Rapor' })).toBeFocused()
   await expect(section(page, 'Genel bakış')).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('navigation').locator('a')).toHaveCount(4)
@@ -89,7 +89,7 @@ test('seçim önizlemeyi anında değiştirir, boş rapor kaydedilmez', async ({
   await expect(paper(page)).toContainText('Rapora girecek bir şey seçmedin.')
   let downloads = 0
   page.on('download', () => downloads++)
-  await button(page, 'PDF kaydet').click({ force: true })
+  await button(page, 'Raporu indir').click({ force: true })
   await expect(page.locator('.report-status')).toHaveText('Önce rapora girecek bir şey seç.')
   expect(downloads).toBe(0)
 })
@@ -117,14 +117,31 @@ test('PDF önizlemedeki metni Türkçe karakterleriyle taşır, seçilmeyeni iç
   await openGroups(page)
   await option(page, 'Aykırı değer adayları').uncheck()
   const { name, pages } = await savePdf(page)
-  await expect(page.locator('.report-status')).toHaveText('e_ticaret_2025_rapor.pdf kaydedildi')
+  // Üst menünün altına iner, menüyü örtmez.
+  const notice = page.locator('.toast')
+  await expect(notice).toContainText('Rapor indirildi')
+  const menu = (await page.getByRole('navigation').boundingBox())!
+  expect((await notice.boundingBox())!.y).toBeGreaterThanOrEqual(menu.y + menu.height - 16)
   expect(name).toBe('e_ticaret_2025_rapor.pdf')
   const text = pages.join(' ')
   const lines = await paper(page).locator('h3, h4, h5, p, dt, dd').allTextContents()
   expect(lines.length).toBeGreaterThan(30)
   for (const line of lines) expect(text).toContain(line.replace(/\s+/g, ' ').trim())
   expect(text).not.toContain('Aykırı değer adayları')
+  // Kapaktaki uygulama adı ve dosya adı her sayfanın altında da yazar.
+  for (const page of pages) expect(page).toContain('Data Loupe · e_ticaret_2025.csv')
   for (const label of ['Ağu', 'Şub', '152', '245', '11.015,58']) expect(text).toContain(label)
+})
+
+test('rapordaki özet, Genel bakış’taki sayıların aynısıdır', async ({ page }) => {
+  await page.goto('/datasets/demo/overview')
+  await expect(page.locator('.metric-caption')).toHaveCount(4)
+  const captions = await page.locator('.metric-caption').allInnerTexts()
+  const last = captions.map((text) => text.split('\n').at(-1)!.replace(/^.*, /, '').trim())
+  await page.goto('/datasets/demo/report')
+  await expect(paper(page).locator('.report-metrics dd:last-child')).toHaveText(last)
+  await expect(paper(page).locator('.report-metrics .attention-dot')).toHaveCount(2)
+  await expect(paper(page).locator('.report-number')).toHaveText(['1', '2', '3', '4', '5', '6'])
 })
 
 test('notlar ve grafikler sayfa ortasından bölünmez, bir sayfadan uzun not kaybolmaz', async ({
@@ -174,7 +191,7 @@ test('Paylaş PDF dosyasını paylaşım menüsüne verir, vazgeçmek hata sayı
 
   for (const [failure, message] of [
     ['AbortError', ''],
-    ['NotAllowedError', 'Paylaşım açılamadı. PDF olarak kaydedebilirsin.'],
+    ['NotAllowedError', 'Paylaşım açılamadı. Raporu indirebilirsin.'],
   ]) {
     await fakeShare(page, failure)
     await page.reload()
@@ -184,20 +201,20 @@ test('Paylaş PDF dosyasını paylaşım menüsüne verir, vazgeçmek hata sayı
   }
 })
 
-test('paylaşım menüsü yoksa yalnızca PDF kaydet vardır', async ({ page }) => {
+test('paylaşım menüsü yoksa yalnızca indirme vardır', async ({ page }) => {
   await page.addInitScript(() => Object.assign(navigator, { canShare: () => false }))
   await page.goto('/datasets/demo/report')
-  await expect(button(page, 'PDF kaydet')).toBeVisible()
+  await expect(button(page, 'Raporu indir')).toBeVisible()
   await expect(button(page, 'Paylaş')).toHaveCount(0)
 })
 
 test('yazı tipi inmezse hata yazılır ve yeniden denenebilir', async ({ page }) => {
   await page.route('**/*.ttf', (route) => route.abort())
   await page.goto('/datasets/demo/report')
-  await button(page, 'PDF kaydet').click()
-  await expect(page.locator('.report-status')).toHaveText('PDF hazırlanamadı. Yeniden dene.')
+  await button(page, 'Raporu indir').click()
+  await expect(page.locator('.report-status')).toHaveText('Rapor hazırlanamadı. Yeniden dene.')
   await page.unroute('**/*.ttf')
-  expect((await savePdf(page)).pages.length).toBe(2)
+  expect((await savePdf(page)).pages.length).toBe(3)
 })
 
 test('bulgular hesaplanamazsa rapor bunu söyler ve yeniden dener', async ({ page }) => {
@@ -241,7 +258,7 @@ test('telefonda bölümler açılıp kapanır, düğmeler en üsttedir ve menü 
   await page.locator('summary', { hasText: 'Bulgular' }).click()
   await option(page, 'Eksik değerler').uncheck()
   await expect(page.locator('summary').first()).toContainText('5/6')
-  const save = (await button(page, 'PDF kaydet').boundingBox())!
+  const save = (await button(page, 'Raporu indir').boundingBox())!
   const choices = (await page.locator('.report-choices').boundingBox())!
   expect(save.y + save.height).toBeLessThanOrEqual(choices.y)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)

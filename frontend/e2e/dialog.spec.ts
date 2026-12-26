@@ -53,7 +53,9 @@ test('all dialogs restore keyboard focus, including nested confirmation', async 
     .poll(() =>
       notice.evaluate((element) => {
         const { x, y, width, height } = element.getBoundingClientRect()
-        return height > 0 && y + height <= innerHeight && innerWidth - x - width < 40
+        const middle = document.documentElement.clientWidth / 2
+        // Üst menünün altında, ortadadır.
+        return height > 0 && y > 40 && y < 160 && Math.abs(x + width / 2 - middle) < 20
       }),
     )
     .toBe(true)

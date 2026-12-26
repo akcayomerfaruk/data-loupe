@@ -31,10 +31,23 @@ export async function expectDataset(page: Page, name: string) {
   await expect(page.locator('.active-file')).toContainText(name)
 }
 
-export async function chooseFile(page: Page, name: string, content: string) {
+/** Bulgu kartının üstündeki seçiciyle bir bulguyu açar. */
+export async function chooseFinding(page: Page, name: string) {
+  await page.getByRole('button', { name: /^İncelenen bulgu:/ }).click()
   await page
-    .locator('input[type=file]')
-    .setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(content) })
+    .getByRole('listbox')
+    .getByRole('option')
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .click()
+}
+
+export async function chooseFile(page: Page, name: string, content: string) {
+  const input = page.locator('input[type=file]')
+  // Dosyalar ekranında dosya, önde açılan pencereden seçilir.
+  const add = page.locator('.dataset-add')
+  await expect(input.or(add).first()).toBeAttached()
+  if (!(await input.count())) await add.click()
+  await input.setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(content) })
 }
 
 export async function upload(page: Page, name: string, csv = sampleCsv) {

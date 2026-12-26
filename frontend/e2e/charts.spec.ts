@@ -437,13 +437,11 @@ test.describe('dokunmatik ekran', () => {
   })
 })
 
-test('sütun seçiminde önerilenler önde gelir ve her türden bir sütun içerir', async ({ page }) => {
+test('sütun seçiminde bütün sütunlar dosyadaki sırasıyla tek listededir', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /^Dağılım sütunu:/ }).click()
-  const list = page.getByRole('listbox')
-  await expect(list.locator('.picker-group')).toHaveText(['Önerilen', 'Bütün sütunlar'])
-  await expect(list.getByRole('option')).toHaveCount(19)
-  await expect(list.getByRole('option').first()).toContainText('Sipariş Tarihi')
-  const kinds = await list.getByRole('option').locator('small').allTextContents()
-  expect(kinds.slice(0, 3).sort()).toEqual(['Kategorik', 'Sayısal', 'Tarih'])
+  const options = page.getByRole('listbox').getByRole('option')
+  await expect(page.getByRole('listbox').locator('li')).toHaveCount(19)
+  await expect(options.first()).toContainText('Sipariş No')
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true')
 })

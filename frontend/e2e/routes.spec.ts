@@ -16,15 +16,15 @@ const heading = (page: Page, name: string) => page.getByRole('heading', { level:
 
 test('every address opens directly and survives a reload', async ({ page }) => {
   const screens = [
-    ['overview', 'Genel bakış', 'Genel bakış · Data Atlas'],
-    ['columns/3', 'Sütunlar', '3. sütun · Sütunlar · Data Atlas'],
+    ['overview', 'Genel bakış', 'Genel bakış · Data Loupe'],
+    ['columns/3', 'Sütunlar', '3. sütun · Sütunlar · Data Loupe'],
     [
       'findings/equal',
       'Veri bulguları',
-      'Aynı içerikli sütunlar · Veri bulguları · Data Atlas',
+      'Aynı içerikli sütunlar · Veri bulguları · Data Loupe',
       'Bulgular',
     ],
-    ['notes', 'Notlar', 'Notlar · Data Atlas'],
+    ['notes', 'Notlar', 'Notlar · Data Loupe'],
   ]
   for (const [path, title, documentTitle, tab = title] of screens) {
     await page.goto('/datasets/demo/' + path)
@@ -196,7 +196,7 @@ test('unknown addresses explain the problem and offer a way back', async ({ page
   ]) {
     await page.goto(path)
     await expect(heading(page, title)).toBeVisible()
-    await expect(page).toHaveTitle(title + ' · Data Atlas')
+    await expect(page).toHaveTitle(title + ' · Data Loupe')
     await expect(button(page, 'Not al')).toHaveCount(0)
     await page.getByRole('link', { name: action }).click()
     await expect(page).toHaveURL(target)
@@ -236,7 +236,7 @@ test('a new note has its own address and returns to the untouched screen', async
   await choose(page, /^Dağılım sütunu:/, 'Şehir Kategorik')
   await button(page, 'Not al').click()
   await expect(page).toHaveURL('/datasets/demo/notes/new')
-  await expect(page).toHaveTitle('Yeni not · Notlar · Data Atlas')
+  await expect(page).toHaveTitle('Yeni not · Notlar · Data Loupe')
   // Pencerenin arkasında geldiği ekran durur.
   await expect(section(page, 'Genel bakış')).toHaveAttribute('aria-current', 'page')
   await page.goBack()
@@ -251,14 +251,14 @@ test('a new note has its own address and returns to the untouched screen', async
 
 test('note addresses reload, close to the note and report a deleted note', async ({ page }) => {
   await page.goto('/datasets/demo/notes/demo-note-comment')
-  await expect(page).toHaveTitle('Notlar · Data Atlas')
+  await expect(page).toHaveTitle('Notlar · Data Loupe')
   await expect(noteReader(page).getByRole('heading')).toHaveText('Eksik yorumlar ve N/A işareti')
   await page.goto('/datasets/demo/notes/demo-note-comment/edit')
   const editor = noteForm(page)
   await expect(editor.getByLabel('Başlık', { exact: true })).toHaveValue(
     'Eksik yorumlar ve N/A işareti',
   )
-  await expect(page).toHaveTitle('Notu düzenle · Notlar · Data Atlas')
+  await expect(page).toHaveTitle('Notu düzenle · Notlar · Data Loupe')
   await page.reload()
   await expect(editor).toBeVisible()
   await button(page, 'Vazgeç').click()

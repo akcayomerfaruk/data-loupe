@@ -14,7 +14,7 @@ import {
 } from '../src/engine/findings'
 import type { Dataset } from '../src/engine/types'
 import { createI18n } from '../src/i18n/i18n'
-import { button, choose, figure, noteForm, section, upload } from './support'
+import { button, choose, figure, noteForm, section, upload, chooseFinding } from './support'
 
 const csv =
   'kod;sehir;bas;son;bos;es;isaret\nA;Ankara;2025-01-03;2025-01-01;;Ankara;-\nA;ANKARA;2025-01-03;2025-01-05;;ANKARA;\nA;Ankara;2025-01-03;2025-01-01;;Ankara;-'
@@ -45,6 +45,8 @@ test('findings show source rows, a conditional suggestion and a note linked to t
   await section(page, 'Bulgular').click()
   await button(page, 'Eksik değerler').click()
   await expect(page.locator('.check-nav .list-row')).toHaveCount(6)
+  const picker = page.getByRole('button', { name: /^İncelenen bulgu:/ })
+  if (await picker.count()) await chooseFinding(page, 'isaret')
   const item = card(page, 'isaret')
   await expect(item).toContainText('Eksikliğin anlamını araştır')
   await expect(item.locator('.row-numbers')).toHaveText(['2', '1, 3'])
@@ -264,6 +266,7 @@ test('phone findings use the selector and stay inside the screen when lists open
   await button(page, 'Sonraki kontrol').click()
   await expect(page).toHaveURL('/datasets/demo/findings/missing')
   await expect(page.getByRole('heading', { name: 'Boşluklar nerede?' })).toBeVisible()
+  await chooseFinding(page, 'Müşteri Yaşı')
   const age = card(page, 'Müşteri Yaşı')
   await age.getByRole('button', { name: '52 satırın tümünü göster' }).click()
   expect((await age.locator('.row-numbers').innerText()).split(', ')).toHaveLength(52)
@@ -286,13 +289,19 @@ test('marks are kept after a reload, can be changed and cleared, and stay with t
   page,
 }) => {
   await page.goto('/datasets/demo/findings/missing')
+  await chooseFinding(page, 'Müşteri Yaşı')
   const age = card(page, 'Müşteri Yaşı')
   const badge = age.locator('.mark-badge')
   await expect(badge).toHaveText('İncelenmedi')
   await age.getByRole('button', { name: 'İncelendi', exact: true }).click()
   await expect(badge).toHaveText('İncelendi')
+  // İşaretlenen kart yerinde kalır, sıradakine okla geçilir ve listede kararı yazar.
+  await button(page, 'Sonraki bulgu').click()
   await expect(card(page, 'Teslimat Süresi').locator('.mark-badge')).toHaveText('İncelenmedi')
   await page.reload()
+  await page.getByRole('button', { name: /^İncelenen bulgu:/ }).click()
+  await expect(page.getByRole('option', { name: /^Müşteri Yaşı/ })).toContainText('İncelendi')
+  await page.getByRole('option', { name: /^Müşteri Yaşı/ }).click()
   await expect(badge).toHaveText('İncelendi')
 
   await age.getByRole('button', { name: 'Sorun değil', exact: true }).click()
@@ -301,7 +310,7 @@ test('marks are kept after a reload, can be changed and cleared, and stay with t
   const price = card(page, 'Birim Fiyat')
   await price.getByRole('button', { name: 'İncelendi', exact: true }).click()
   await expect(price.locator('.mark-badge')).toHaveText('İncelendi')
-  await page.getByRole('radio', { name: /^Toplam Tutar/ }).check()
+  await chooseFinding(page, 'Toplam Tutar')
   await expect(card(page, 'Toplam Tutar').locator('.mark-badge')).toHaveText('İncelenmedi')
   await page.reload()
   await expect(price.locator('.mark-badge')).toHaveText('İncelendi')
@@ -310,10 +319,12 @@ test('marks are kept after a reload, can be changed and cleared, and stay with t
   await expect(page.locator('.check-nav .list-row', { hasText: 'Aykırı' })).toContainText('1/3')
   await expect(section(page, 'Bulgular').locator('.navigation-badge')).toHaveText('10')
   await button(page, 'Eksik değerler').click()
+  await chooseFinding(page, 'Müşteri Yaşı')
   await expect(badge).toHaveText('Sorun değil')
   await age.getByRole('button', { name: 'Sorun değil', exact: true }).click()
   await expect(badge).toHaveText('İncelenmedi')
   await page.reload()
+  await chooseFinding(page, 'Müşteri Yaşı')
   await expect(badge).toHaveText('İncelenmedi')
 
   await upload(page, 'baska.csv', 'a,b\n1,x\n,y\n3,z')
@@ -409,7 +420,7 @@ test('checks without findings, too little data and a failed calculation have the
   await page.goto('/datasets/demo/findings/missing')
   await expect(page.getByRole('heading', { name: 'Bulgular hesaplanamadı' })).toBeVisible()
   await button(page, 'Yeniden dene').click()
-  await expect(card(page, 'Müşteri Yaşı')).toBeVisible()
+  await expect(card(page, 'Müşteri Yorumu')).toBeVisible()
 })
 
 test('mostly-numeric columns count toward the checks', async ({ page }) => {
@@ -430,27 +441,38 @@ test('many outlier columns stay inside the screen and switch in place', async ({
   await page.goto('/')
   await upload(page, 'genis.csv', [names.join(','), ...rows].join('\n'))
   await page.goto(page.url().replace('overview', 'findings/outlier'))
-  const choices = page.getByRole('group', { name: 'Aykırı değer adayı olan sütunlar' })
-  await expect(choices.getByRole('radio')).toHaveCount(8)
   await expect(page.locator('.finding-card')).toHaveCount(1)
-  await choices.getByRole('radio').last().check()
+  await page.getByRole('button', { name: /^İncelenen bulgu:/ }).click()
+  await expect(page.getByRole('option')).toHaveCount(8)
+  await page.getByRole('option').last().click()
   await expect(card(page, 'olcu9')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
 
-test('bakılan kontrolden sonra sıradaki açık kontrole geçilir', async ({ page }) => {
-  await page.goto('/datasets/demo/findings/repeat')
-  await expect(page.locator('.finding-effect')).toHaveText(
-    'Toplam Tutar toplamı 28.417 fazla çıkıyor. Tekrarlar olmadan 1.488 satır kalır.',
-  )
-  await button(page, 'İncelendi').click()
-  await page.locator('.next-check').click()
-  await expect(page).toHaveURL('/datasets/demo/findings/constant')
-  await expect(page.locator('.check-nav .list-row', { hasText: 'Tekrarlanan' })).toContainText(
-    '1/1',
-  )
-  for (const mark of await button(page, 'Sorun değil').all()) await mark.click()
-  await expect(page.locator('.next-check')).toContainText('Aykırı değer adayları')
+test('altı kontrol aynı yapıdadır: seçici, tek kart, istenen bulgu', async ({ page }) => {
+  for (const [check, count] of [
+    ['inconsistent', 2],
+    ['missing', 3],
+    ['repeat', 1],
+    ['constant', 2],
+    ['outlier', 3],
+    ['equal', 1],
+  ] as const) {
+    await page.goto('/datasets/demo/findings/' + check)
+    const cards = page.locator('.finding-cards > *')
+    await expect(page.locator('.finding-card')).toHaveCount(1)
+    // Tek bulgu varsa seçici çıkmaz, kart her zaman ondan hemen sonradır.
+    const picker = page.locator('.finding-cards > .step-select')
+    await expect(picker).toHaveCount(count > 1 ? 1 : 0)
+    if (count > 1) await expect(picker).toContainText(`1 / ${count}`)
+    await expect(cards.nth(count > 1 ? 1 : 0)).toHaveClass(/finding-frame/)
+  }
+  // Genel bakışta seçilen bulgunun kartı açılır.
+  await page.goto('/datasets/demo/overview')
+  const attention = page.locator('.attention li').filter({ hasText: 'eksik' }).first()
+  const name = await attention.locator('strong').innerText()
+  await attention.getByRole('link').click()
+  await expect(card(page, name)).toBeVisible()
 })
 
 test('columns with only missing markers report missing findings and keep numeric columns unlocked', async ({
@@ -499,11 +521,13 @@ test('inconsistent values list the reason for each date and every spelling', asy
     '1.40231.02.2025Şubat ayında 31 gün yok',
     '1.40312.06.2025Yazım farklı, diğerleri 2025-06-12 gibi',
   ])
+  await button(page, 'Sonraki bulgu').click()
   await expect(card(page, 'Ürün Kategorisi').locator('.value-bars li')).toHaveText([
     'Oyuncak165 kayıt',
     'OYUNCAK1 kayıt · 1.401. satır',
   ])
   await expect(card(page, 'Ürün Kategorisi')).toContainText('Yalnızca büyük ve küçük harf farklı.')
+  await button(page, 'Önceki bulgu').click()
   await page.setViewportSize({ width: 360, height: 780 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
   // Satır numarası ve tarih telefonda ortadan bölünmez.
@@ -542,4 +566,21 @@ test('columns with times are dates and a few broken values do not hide the chart
   ])
   await section(page, 'Bulgular').click()
   await expect(page.locator('.evidence-table')).toContainText('Tarih olarak okunamadı')
+})
+
+test('sütun türü değiştirilmiş dosyada işaretlemek ekranı baştan çizmez', async ({ page }) => {
+  await page.goto('/datasets/demo/columns/7')
+  await choose(page, /^Sütun türü:/, 'Metin')
+  await section(page, 'Bulgular').click()
+  await button(page, 'Eksik değerler').click()
+  const shown = page.locator('.finding-card')
+  await expect(shown).toBeVisible()
+  const first = await shown.elementHandle()
+  for (const mark of ['İncelendi', 'Sorun değil']) {
+    await button(page, mark).click()
+    await expect(shown.locator('.mark-badge')).toHaveText(mark)
+    // Kart aynı kalır: yeniden hesaplansaydı silinip yeniden kurulurdu.
+    await page.waitForTimeout(300)
+    expect(await first!.evaluate((element) => element.isConnected)).toBe(true)
+  }
 })

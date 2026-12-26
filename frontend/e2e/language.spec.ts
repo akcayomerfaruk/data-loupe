@@ -16,7 +16,7 @@ async function turkishTexts(page: Page, data: string[]) {
     return found
   })
   // Dosyadan gelen metinler çevrilmez. Uzun olan önce çıkarılır.
-  const values = [...data, 'Data Atlas', 'Türkçe'].sort((a, b) => b.length - a.length)
+  const values = [...data, 'Data Loupe', 'Türkçe'].sort((a, b) => b.length - a.length)
   const turkish = (text: string) => /[çğıöşüÇĞİÖŞÜ]/.test(text)
   return [...new Set(texts)]
     .filter(turkish)

@@ -138,6 +138,11 @@ export const views: Record<string, (page: Page) => Promise<void>> = {
     await button(page, `${name} dosyasını sil`).click()
     await expect(deletionQuestion(page)).toBeVisible()
   },
+  'Dosya ekleme penceresi': async (page) => {
+    await page.goto('/datasets')
+    await button(page, 'CSV dosyası ekle').click()
+    await expect(page.locator('.drop-zone')).toBeVisible()
+  },
   Lisanslar: async (page) => {
     await page.goto('/datasets')
     await button(page, 'Açık kaynak lisansları').click()

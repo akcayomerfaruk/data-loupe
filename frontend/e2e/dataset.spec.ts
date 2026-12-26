@@ -208,7 +208,7 @@ test('check list reports existing profile counts without a modeling workflow', a
   await section(page, 'Bulgular').click()
   await expect(page.locator('.check-nav small')).toHaveText([
     'Yetersiz veri',
-    'Bulgu yok',
+    'Yok',
     '0/1',
     '0/1',
     'Yetersiz veri',
