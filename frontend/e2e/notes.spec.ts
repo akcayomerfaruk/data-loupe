@@ -283,14 +283,21 @@ test('not paneli sol alttan büyüyerek açılır, azaltılmış harekette anima
 })
 
 test('not paneli nasıl kapanırsa kapansın köşeye doğru animasyonla kaybolur', async ({ page }) => {
-  // Kapanış çok kısadır, kaçırmamak için başlayan animasyonlar sayılır.
+  // Kapanış çok kısadır, yavaş makinede tek kareye sığabilir. Bu yüzden olay beklenmez,
+  // kapanan pencere sayfaya konduğu anda animasyonuna bakılır.
   await page.addInitScript(() => {
     let exits = 0
-    document.addEventListener('animationstart', (event) => {
-      if (!(event.target as Element).matches('.dialog-exit .note-dialog')) return
-      exits += 1
-      document.documentElement.dataset.exits = String(exits)
-    })
+    new MutationObserver((changes) => {
+      for (const node of changes.flatMap((change) => [...change.addedNodes])) {
+        if (!(node instanceof Element) || !node.matches('.dialog-exit')) continue
+        const names = node
+          .getAnimations({ subtree: true })
+          .map((animation) => (animation as CSSAnimation).animationName)
+        if (!names.includes('note-dialog-enter')) continue
+        exits += 1
+        document.documentElement.dataset.exits = String(exits)
+      }
+    }).observe(document, { childList: true, subtree: true })
   })
   const root = page.locator('html')
   const form = noteForm(page, 'Yeni not')
@@ -393,6 +400,29 @@ test('"Not al" her ekranda sol altta durur ve içeriği örtmez', async ({ page 
       expect(await take.boundingBox()).toEqual(before)
     }
   }
+})
+
+test('geniş ekranda içerik genişler, "Not al" tek satır kalır', async ({ page }) => {
+  await page.setViewportSize({ width: 1521, height: 730 })
+  for (const path of ['overview', 'columns/9', 'findings/missing', 'report']) {
+    await page.goto('/datasets/demo/' + path)
+    const screen = page.locator('.screen')
+    await expect(screen.locator('.panel:visible').first()).toBeVisible()
+    const content = (await screen.boundingBox())!
+    expect(content.width, path).toBeGreaterThan(1430)
+    const take = (await button(page, 'Not al').boundingBox())!
+    expect(take.width, path).toBeGreaterThan(take.height * 2)
+  }
+
+  // İki grafik satırı doldurur, yanlarında üçüncüye yer ayrılmaz.
+  await page.goto('/datasets/demo/columns/9')
+  const chart = (await page
+    .getByRole('figure', { name: 'Kutu grafiği', exact: true })
+    .boundingBox())!
+  const wide = (await page
+    .getByRole('figure', { name: 'Kümülatif dağılım', exact: true })
+    .boundingBox())!
+  expect(Math.abs(chart.x + chart.width - wide.x - wide.width)).toBeLessThan(2)
 })
 
 test('raporda alınan not rapora eklenir', async ({ page }) => {

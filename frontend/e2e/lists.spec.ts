@@ -32,6 +32,34 @@ test('sol listelerde seçili satır, üstündeki kutularla aynı hizadadır', as
   }
 })
 
+test('Notlar açılınca ve arama yapılınca seçili notun zemini zıplamaz', async ({ page }) => {
+  await page.goto('/datasets/demo/overview')
+  await expect(page.locator('.preview-frame tbody tr').first()).toBeVisible()
+  // Zemin yanlış yerde yalnızca birkaç kare durur, bu yüzden aldığı bütün yerler yazılır.
+  await page.evaluate(() => {
+    const places = new Set<string>()
+    Object.assign(window, { places })
+    const look = () => {
+      const pill = document.querySelector<HTMLElement>('.notes-side .list-indicator')
+      if (pill?.style.transform) places.add(pill.style.transform)
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  const places = () =>
+    page.evaluate(() => [...(window as unknown as { places: Set<string> }).places])
+  await page.getByRole('navigation').getByRole('link', { name: 'Notlar', exact: true }).click()
+  await expect(page.locator('.notes-side .list-indicator')).toBeVisible()
+  await page.waitForTimeout(600)
+  expect(await places()).toEqual(['translate(0px, 0px)'])
+
+  // Aşağıdaki not aranınca ilk sıraya kayar, zemin onu beklemez.
+  await page.getByRole('textbox', { name: 'Notlarda ara' }).fill('N/A')
+  await expect(page.locator('.note-card[data-active="true"]')).toContainText('N/A')
+  await page.waitForTimeout(600)
+  expect(await places()).toEqual(['translate(0px, 0px)'])
+})
+
 test('seçili satırın zemini yeni satıra kayar, bulgu kartı yumuşak değişir', async ({ page }) => {
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const moves = reducedMotion === 'no-preference'
