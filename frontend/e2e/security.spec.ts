@@ -53,6 +53,21 @@ test('hiçbir ekran güvenlik kuralına takılmaz ve başka adrese bağlanmaz', 
   expect(problems).toEqual([])
 })
 
+test('paylaşım kartının görseli tam adresle yazılıdır ve yayımlanır', async ({ page }) => {
+  await page.goto('/')
+  const content = (name: string) => page.locator(`meta[property="${name}"]`).getAttribute('content')
+  const image = new URL((await content('og:image'))!)
+  expect(image.origin + '/').toBe(await content('og:url'))
+  const response = await page.request.get(image.pathname)
+  expect(response.headers()['content-type']).toBe('image/png')
+  // PNG ölçüsü dosyanın başında durur.
+  const bytes = await response.body()
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)].map(String)).toEqual([
+    await content('og:image:width'),
+    await content('og:image:height'),
+  ])
+})
+
 test('sayfaya sonradan eklenen betik çalışmaz', async ({ page }) => {
   await page.goto('/privacy')
   await expect(page.locator('.policy')).toBeVisible()

@@ -228,22 +228,23 @@ async function expectToastToContinueAcrossSection(
     page.getByRole('heading', { name: nextSection, exact: true, level: 1 }),
   ).toBeVisible()
   await expect(notice).toBeVisible()
+  // Bildirim kısa ömürlüdür: iki koşul aynı anda ölçülmezse arada kapanabilir.
   expect(
-    await notice.evaluate((element, previouslyRunning) => {
-      const current = element.getAnimations({ subtree: true })
-      return (
-        current.length === previouslyRunning.length &&
-        previouslyRunning.every((animation) => current.includes(animation))
-      )
-    }, animations),
-  ).toBe(true)
-  expect(
-    await animations.evaluate(
-      (running, before) =>
-        running.every((animation, index) => Number(animation.currentTime) >= before[index]),
-      elapsed,
+    await notice.evaluate(
+      (element, { running, before }) => {
+        const current = element.getAnimations({ subtree: true })
+        return {
+          same:
+            current.length === running.length &&
+            running.every((animation) => current.includes(animation)),
+          continued: running.every(
+            (animation, index) => Number(animation.currentTime) >= before[index],
+          ),
+        }
+      },
+      { running: animations, before: elapsed },
     ),
-  ).toBe(true)
+  ).toEqual({ same: true, continued: true })
   const dismissedAfter = await lifetime.evaluate((measurement) => measurement.dismissedAfter)
   expect(dismissedAfter, 'Toast must disappear on its original schedule').not.toBeNull()
   expect(dismissedAfter).toBeGreaterThanOrEqual(2800)
