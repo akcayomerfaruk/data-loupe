@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
@@ -34,6 +34,45 @@ function stopServer(child) {
   }
 }
 
+/** Site bağlantısı paylaşılınca görünen kapak: solda ad ve cümle, sağda uygulamanın kendisi. */
+async function saveCover(browser, screenshot) {
+  const font = await readFile(
+    path.join(
+      root,
+      'node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2',
+    ),
+  )
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+  await page.setContent(`
+    <style>
+      @font-face {
+        font-family: Manrope;
+        font-weight: 200 800;
+        src: url(data:font/woff2;base64,${font.toString('base64')});
+      }
+      body { position: relative; height: 630px; margin: 0; overflow: hidden; background: #204c38; color: #fff; font-family: Manrope; }
+      .name { position: absolute; top: 64px; left: 64px; display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 750; }
+      .name span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 17px; background: #d6e8da; color: #22634c; }
+      h1 { position: absolute; top: 226px; left: 64px; width: 440px; margin: 0; font-size: 60px; font-weight: 750; line-height: 1.12; letter-spacing: -0.03em; }
+      p { position: absolute; top: 390px; left: 64px; width: 400px; margin: 0; color: #cfe3d7; font-size: 27px; font-weight: 500; line-height: 1.45; }
+      img { position: absolute; top: 88px; left: 548px; width: 1010px; border-radius: 22px; box-shadow: 0 24px 70px #0006; }
+    </style>
+    <div class="name">
+      <span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+        <circle cx="10.5" cy="10.5" r="8.4" />
+        <path d="M16.6 16.6 21.6 21.6M7.2 13.8v-2.4M10.5 13.8V6.8M13.8 13.8V9.4" />
+      </svg></span>
+      Data Loupe
+    </div>
+    <h1>See what is in your data</h1>
+    <p>CSV and Excel files, explored in your browser. Nothing is uploaded.</p>
+    <img src="data:image/png;base64,${screenshot.toString('base64')}" />`)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('img').evaluate((image) => image.decode())
+  await page.screenshot({ path: path.join(root, 'public', 'cover.png') })
+  await page.close()
+}
+
 async function main() {
   const build = spawnSync(process.execPath, [viteBin, 'build'], {
     cwd: root,
@@ -60,7 +99,7 @@ async function main() {
     browser = await chromium.launch()
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
-      locale: 'tr-TR',
+      locale: 'en-US',
     })
     const page = await context.newPage()
     const nav = (name) => page.getByRole('navigation').getByRole('link', { name, exact: true })
@@ -77,24 +116,26 @@ async function main() {
       await page.screenshot({ path: path.join(outDir, name) })
     }
     await page.locator('.preview-frame tbody tr').first().waitFor()
-    await shoot('01-genel-bakis.png')
+    await shoot('01-overview.png')
 
-    await nav('Sütunlar').click()
-    await page.getByRole('button', { name: 'Birim Fiyat Sayısal', exact: true }).click()
+    await nav('Columns').click()
+    await page.getByRole('button', { name: 'Birim Fiyat Numeric', exact: true }).click()
     await page.locator('.grouped-boxes').waitFor()
-    await shoot('02-sutunlar.png')
+    await shoot('02-columns.png')
 
     await page.goto(`${url}/datasets/demo/findings/missing`)
     await page.locator('.finding-advice').first().waitFor()
-    await shoot('03-veri-bulgulari.png')
+    await shoot('03-findings.png')
 
-    await nav('Notlar').click()
+    await nav('Notes').click()
     await page.locator('.note-card').first().waitFor()
-    await shoot('04-notlar.png')
+    await shoot('04-notes.png')
 
     await page.goto(`${url}/datasets/demo/report`)
     await page.locator('.report-paper h5').first().waitFor()
-    await shoot('05-rapor.png')
+    await shoot('05-report.png')
+
+    await saveCover(browser, await readFile(path.join(outDir, '01-overview.png')))
 
     console.log('Ekran görüntüleri kaydedildi:', outDir)
   } finally {
