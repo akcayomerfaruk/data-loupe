@@ -333,9 +333,6 @@
   padding: 26px var(--card-inset);
   line-height: 1.65;
 }
-.policy > section > p {
-  max-width: 72ch;
-}
 .policy h2 {
   margin: 26px 0 6px;
   font-size: var(--text-title);
