@@ -1,5 +1,7 @@
 # Data Loupe
 
+[![Frontend](https://github.com/akcayomerfaruk/data-loupe/actions/workflows/frontend.yml/badge.svg)](https://github.com/akcayomerfaruk/data-loupe/actions/workflows/frontend.yml)
+
 **Data Loupe** explores CSV and Excel files right in the browser. It shows what a file looks like, points to problem records by row number and turns the result into a PDF report. Files and notes stay on the device and are never uploaded to a server.
 
 **Live site:** https://data-loupe.netlify.app
