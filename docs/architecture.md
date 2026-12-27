@@ -92,6 +92,7 @@ Similar places share the same structure, and new screens follow it.
 - The top and bottom menus have the color of the page. Content fades out under them instead of being cut by a line.
 - Long lists use `components/ShortList.tsx`: the first rows are visible, and "Show all" makes the list scroll inside itself.
 - "Add note" stays at the bottom left of every dataset screen (`.quick-note`). The space it takes is in the `--quick-note` variable, and sticky lists get shorter by that amount.
+- Content is at most 1520 px wide (`--page-width` minus the insets). Charts are shown in at most two columns.
 
 **Charts and findings**
 
