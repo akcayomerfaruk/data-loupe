@@ -72,7 +72,8 @@
 /* Yan yana kartlar. İkisi sığmayınca alt alta gelir. */
 .chart-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20.5rem), 1fr));
+  /* En çok iki sütun: %34, geniş ekranda üçüncünün açılmasını önler. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20.5rem, 34%)), 1fr));
   gap: var(--card-gap);
 }
 .chart-grid > * {

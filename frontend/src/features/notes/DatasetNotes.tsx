@@ -73,13 +73,15 @@ function NoteRows({
   const list = useRef<HTMLUListElement>(null)
   const previous = useRef(new Map<string, number>())
   const lastEntries = useRef(entries)
+  const opened = useRef(false)
   const [exit, setExit] = useState<{ entry: Entry; top: number } | null>(null)
   useLayoutEffect(() => {
     const rows = Array.from(list.current!.querySelectorAll<HTMLElement>('li[data-id]'))
     const positions = new Map(rows.map((row) => [row.dataset.id!, row.offsetTop]))
     // Telefonda not okunurken liste gizlidir, konumlar o sırada ölçülemez.
     const visible = list.current!.offsetParent !== null
-    if (visible && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Ekran açılırken bütün sayfa birlikte gelir, satırlar ayrıca kaymaz.
+    if (opened.current && visible && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (entries.length < lastEntries.current.length) {
         const saved = new Set(notes.map((note) => note.id))
         const removed = lastEntries.current.find((item) => !saved.has(item.note.id))
@@ -101,6 +103,7 @@ function NoteRows({
         })
       }
     }
+    opened.current = true
     previous.current = positions
     lastEntries.current = entries
   }, [entries, notes])

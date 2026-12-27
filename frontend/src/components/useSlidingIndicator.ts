@@ -1,5 +1,16 @@
 import { useLayoutEffect, useRef } from 'react'
 
+/** Öğenin sayfadaki yeri. Satır o sırada kayıyor olsa da varacağı yeri verir. */
+function restingPlace(element: HTMLElement) {
+  let left = 0
+  let top = 0
+  for (let node: Element | null = element; node instanceof HTMLElement; node = node.offsetParent) {
+    left += node.offsetLeft + (node === element ? 0 : node.clientLeft)
+    top += node.offsetTop + (node === element ? 0 : node.clientTop)
+  }
+  return { left, top }
+}
+
 /** Seçili öğenin arkasındaki zemin, seçim değişince yeni öğeye kayar. */
 export function useSlidingIndicator<List extends HTMLElement>(
   /** Listedeki seçili öğe. */
@@ -23,9 +34,10 @@ export function useSlidingIndicator<List extends HTMLElement>(
     // Yazı tipi yüklenince veya pencere daralınca zemin öğeyle birlikte yer değiştirir, kaymaz.
     const place = (slide: boolean) => {
       const bounds = item.getBoundingClientRect()
-      const frame = outer.getBoundingClientRect()
-      const left = bounds.left - frame.left - outer.clientLeft
-      const top = bounds.top - frame.top - outer.clientTop
+      const target = restingPlace(item)
+      const frame = restingPlace(outer)
+      const left = target.left - frame.left - outer.clientLeft
+      const top = target.top - frame.top - outer.clientTop
       const next = [left, top, bounds.width, bounds.height].join()
       if (next === placed) return
       placed = next
