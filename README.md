@@ -1,6 +1,6 @@
 # Data Loupe
 
-**Data Loupe**, CSV dosyalarını tarayıcının içinde inceleyen bir uygulamadır. Dosyanın neye benzediğini gösterir, sorunlu kayıtları satır numarasıyla bulur ve sonucu PDF rapora dönüştürür. Dosyalar ve notlar cihazda kalır, hiçbir sunucuya gönderilmez.
+**Data Loupe**, CSV ve Excel dosyalarını tarayıcının içinde inceleyen bir uygulamadır. Dosyanın neye benzediğini gösterir, sorunlu kayıtları satır numarasıyla bulur ve sonucu PDF rapora dönüştürür. Dosyalar ve notlar cihazda kalır, hiçbir sunucuya gönderilmez.
 
 **Canlı site:** https://veri-atlasi.netlify.app
 
@@ -61,6 +61,7 @@ Uçtan uca testler için bir kez `npx playwright install chromium` gerekir.
 ## Analiz yöntemleri
 
 - **CSV okuma:** İlk satır başlıktır. Virgül, noktalı virgül ve sekme ayırıcıları ile UTF-8 ve Windows-1254 desteklenir.
+- **Excel okuma:** `.xlsx` ve `.xlsm` dosyalarının görünen sayfaları açılır, birden çok dolu sayfa varsa hangisi olduğu sorulur. İlk dolu satır başlıktır. Formüllerin kayıtlı sonucu okunur, tarihler yıl-ay-gün biçiminde yazılır, yüzdeler sayı olarak kalır (%25 → 0.25).
 - **Tür bulma:** Değerlerin en az %90'ı aynı biçimde geçerli tarihse sütun tarih sayılır. Öbür türlerde sütun adı, kod desenleri, sayı yazımı (ondalık virgül ve Türkçe binlik ayırıcı dâhil), farklı değer oranı ve metin uzunluğu kullanılır.
 - **Aykırı değer adayı:** Alt ve üst çeyrekten `1,5 × IQR` uzakta kalan değer. Hata olduğu anlamına gelmez.
 - **Eksik değer:** Boş veya yalnızca boşluk içeren hücre. `N/A`, `null`, `-` gibi işaretler ayrıca bildirilir.
@@ -68,6 +69,11 @@ Uçtan uca testler için bir kez `npx playwright install chromium` gerekir.
 
 ## Sınırlar
 
-- Dosya en fazla **15 MB** olabilir. Bir kerede bir `.csv` açılır.
+- Dosya en fazla **15 MB** olabilir. Bir kerede bir dosya açılır. Parolalı ve eski biçimli (`.xls`) Excel dosyaları açılmaz.
+- Boş satırlar atlanır. Excel dosyasında başlığın üstünde veya kayıtların arasında boş satır varsa uygulamadaki satır numaraları Excel'dekinden küçük kalır.
 - Güvenli tamsayı aralığını aşan sayılar, yuvarlanmasın diye metin olarak kalır.
 - Kayıtlar kullanılan tarayıcı profiline ve site adresine bağlıdır. Yedek yoktur: tarayıcı verileri silinirse kayıtlar geri gelmez.
+
+## Açık kaynak lisansları
+
+Uygulamayla dağıtılan paketlerin lisans metinleri [licenses.txt](https://veri-atlasi.netlify.app/licenses.txt) dosyasındadır. Dosya her derlemede paketlerden yeniden oluşur.

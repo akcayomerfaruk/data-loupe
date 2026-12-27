@@ -10,13 +10,14 @@ docs/                Bu belgeler ve README görüntüleri
 frontend/
 ├── e2e/             Playwright testleri
 ├── public/          Olduğu gibi yayımlanan dosyalar, güvenlik başlıkları (_headers)
+├── licensesFile.ts  Derlemede paketlerin lisans metinlerini licenses.txt dosyasına toplar
 ├── scripts/         Ölçüm, ekran görüntüsü, yazı tipi ve pandas karşılaştırması
 └── src/
     ├── app/         Giriş, yönlendirme, ortak çerçeve, menü
     ├── pages/       Adres yolları ve ekranları birleştiren sayfalar
     ├── features/    datasets, overview, columns, findings, notes, report, settings
     ├── components/  Ortak parçalar: pencere, seçim kutusu, grafikler, tablo
-    ├── engine/      CSV okuma, tür bulma, istatistik, bulgular, worker'lar
+    ├── engine/      CSV ve Excel okuma, tür bulma, istatistik, bulgular, worker'lar
     ├── storage/     IndexedDB ve tercihler
     ├── platform/    Kopyalama, paylaşma, dosya kaydetme
     ├── i18n/        Metinler (tr.json, en.json), sayı ve tarih yazımı
@@ -45,7 +46,9 @@ app → pages → features → components → engine
 3. Veri seti ve sütun özetleri IndexedDB'ye yazılır. Yazılamazsa uygulama bellekte çalışmaya devam eder ve uyarır.
 4. Genel bakış açılır.
 
-Dosyanın kimliği içeriğinin SHA-256 özetidir. Aynı dosya yeniden açılınca notlar ve seçimler yerinde durur.
+Excel dosyasını `engine/excel.ts` okur. Dolu birden çok sayfa varsa worker önce adlarını döndürür, yükleme ekranı hangisinin açılacağını sorar.
+
+Dosyanın kimliği içeriğinin SHA-256 özetidir. Çok sayfalı Excel dosyasında özete sayfa adı da katılır. Aynı dosya yeniden açılınca notlar ve seçimler yerinde durur.
 
 Hesap kuralları değişirse `engine/profile.ts` içindeki `currentProfileVersion` artırılır. Kayıtlı veri setleri açılınca kendiliğinden yeniden hesaplanır.
 
@@ -63,6 +66,7 @@ Hesap kuralları değişirse `engine/profile.ts` içindeki `currentProfileVersio
 | `/datasets/:datasetId/notes/new`, `/notes/:noteId/edit` | Not penceresi. Açıldığı ekranın önünde durur, kapanınca o ekrana dönülür |
 | `/datasets/:datasetId/report` | Rapor |
 | `/privacy` | Gizlilik politikası |
+| `/licenses.txt` | Açık kaynak lisansları, düz yazı dosyası |
 
 `datasetId`, dosya kimliğinin ilk 12 karakteridir. **Dosya adı, sütun adı, hücre değeri ve not metni adrese veya sayfa başlığına yazılmaz**, çünkü ikisi de tarayıcı geçmişinde kalır.
 
@@ -90,7 +94,7 @@ Benzer yerler aynı yapıdadır, yeni ekran da bunlara uyar:
 - Bulgu kartları: ad ve durum, etkisi, kanıt, öneri, düğmeler (`features/findings/FindingCard.tsx`).
 - Sütunun bütün grafikleri doğrudan görünür, kapalı bölüme konmaz.
 - Onay soruları sayfanın içinde değil, önde açılan pencerede sorulur (`components/Dialog.tsx`).
-- Pencerelerde asıl düğme en sağdadır. Geçici bildirimler hep üst menünün altına, ortaya iner (`components/Toast.tsx`).
+- Pencerelerde asıl düğme en sağdadır. Uzun listeler `components/ShortList.tsx` ile çizilir: önce başı görünür, "Tümünü göster" deyince liste kendi içinde kayar. Geçici bildirimler hep üst menünün altına, ortaya iner (`components/Toast.tsx`).
 - Yeşil normal, turuncu dikkat, kırmızı yalnızca silme ve hatadır.
 - Turuncu küçük kalır: nokta (`.attention-dot`), simge veya etiket. Geniş turuncu zemin kullanılmaz.
 - Üst ve alt menü sayfanın rengindedir, içerik altlarında çizgiyle kesilmez, yumuşakça kaybolur.
