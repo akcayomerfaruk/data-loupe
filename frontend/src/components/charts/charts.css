@@ -280,10 +280,6 @@
   font-size: var(--text-small);
   font-weight: 500;
 }
-.category-list[data-open='true'] {
-  max-height: 22rem;
-  overflow: auto;
-}
 .category-list > p {
   color: var(--muted);
   font-size: var(--text-body);

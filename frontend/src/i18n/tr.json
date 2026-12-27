@@ -43,7 +43,10 @@
     "copyList": "Listeyi kopyala",
     "copied": "Kopyalandı",
     "copyFailed": "Tarayıcı kopyalamaya izin vermedi. Yeniden dene.",
-    "excelNote": "Excel başlığı da saydığı için oradaki satır numarası bir fazladır."
+    "excelNote": "Excel başlığı da saydığı için oradaki satır numarası bir fazladır.",
+    "showAll": "Tümünü göster ({count})",
+    "showLess": "Daha az göster",
+    "restCopied": "Kalan {count} satır kopyalanan listede bulunur."
   },
   "kinds": {
     "number": "Sayısal",
@@ -59,9 +62,9 @@
     "unnamed": "Sütun {position}"
   },
   "errors": {
-    "unreadable": "CSV okunamadı.",
-    "analysisNotStarted": "CSV analizi başlatılamadı. Dosyayı yeniden açmayı dene.",
-    "datasetUnavailable": "Bu dosya tarayıcıdan açılamadı. Aynı CSV dosyasını yeniden yükle.",
+    "unreadable": "Dosya okunamadı.",
+    "analysisNotStarted": "Analiz başlatılamadı. Dosyayı yeniden açmayı dene.",
+    "datasetUnavailable": "Bu dosya tarayıcıdan açılamadı. Aynı dosyayı yeniden yükle.",
     "datasetFailed": "Veri seti açılamadı.",
     "lastDatasetFailed": "Son dosyan açılamadı, yerine örnek veri açıldı. Dosyalar sayfasından yeniden dene.",
     "listFailed": "Kayıtlı dosyalar okunamadı. Dosyalar sayfasından yeniden dene.",
@@ -78,7 +81,7 @@
     "home": "Ana sayfaya dön",
     "overviewLink": "Genel bakışa dön",
     "dataset": "Bu veri seti bu cihazda yok",
-    "datasetText": "Dosyalar yalnızca yüklendikleri tarayıcıda saklanır. Silinmiş veya başka bir cihazda yüklenmiş olabilir. Açmak için CSV dosyasını burada yeniden yükle.",
+    "datasetText": "Dosyalar yalnızca yüklendikleri tarayıcıda saklanır. Silinmiş veya başka bir cihazda yüklenmiş olabilir. Açmak için dosyayı burada yeniden yükle.",
     "datasetFailed": "Veri seti açılamadı",
     "recordsUnreadable": "Tarayıcıdaki kayıtlar şu anda okunamıyor.",
     "note": "Not bulunamadı",
@@ -99,29 +102,26 @@
   "datasets": {
     "title": "Dosyalar ve ayarlar",
     "list": "Dosyalar",
-    "caption": "Notların ve sütun seçimlerin dosyayla birlikte saklanır.",
     "loading": "Dosyalar okunuyor…",
     "sample": "Örnek veri",
-    "open": "Açık",
     "deleteNamed": "{name} dosyasını sil",
     "deleteTitle": "Dosya silinsin mi?",
     "deleteText": "Bu işlem geri alınamaz.",
     "delete": "Sil",
     "deleted": "Dosya silindi",
     "deleteNotes": "Bu dosyaya bağlı {count} not ve sütun seçimlerin de silinir.",
-    "deleteChoices": "Bu dosyadaki sütun seçimlerin de silinir.",
-    "go": "Aç"
+    "deleteChoices": "Bu dosyadaki sütun seçimlerin de silinir."
   },
   "upload": {
-    "open": "CSV dosyası aç",
-    "input": "CSV dosyası",
+    "open": "Dosya aç",
+    "input": "Dosya",
     "another": "Başka dosya aç",
     "sample": "Örnek veriyle dene",
-    "drag": "CSV dosyanı buraya bırak",
+    "drag": "Dosyanı buraya bırak",
     "drop": "Dosyayı bırak",
-    "limit": ".csv dosyası, en fazla {size} MB",
+    "limit": "CSV veya Excel (.xlsx), en fazla {size} MB",
     "privacy": "Dosyan bu cihazda açılır ve burada kalır. Hiçbir yere gönderilmez.",
-    "add": "CSV dosyası ekle",
+    "add": "Dosya ekle",
     "dropHere": "Dosyayı buraya bırak",
     "or": "veya",
     "choose": "Bilgisayardan seç",
@@ -171,8 +171,6 @@
     "notStartedText": "Uygulama hesaplamayı başlatamadı veya tamamlayamadı.",
     "several": "Birden çok dosya seçildi.",
     "severalText": "Her seferinde tek bir dosya açılır.",
-    "notCsv": "Bu bir CSV dosyası değil.",
-    "notCsvText": "Yalnızca adı .csv ile biten dosyalar açılır.",
     "tooLarge": "Dosya {limit} MB sınırını aşıyor.",
     "tooLargeText": "Bu dosya {size} MB.",
     "tips": {
@@ -186,12 +184,19 @@
       "chooseAgain": "Dosyanın yerinde olduğunu kontrol et ve yeniden seç.",
       "reload": "Sayfayı yenile ve dosyayı yeniden aç.",
       "chooseOne": "Dosyalardan birini seç.",
-      "saveAsCsv": "Excel dosyasını Farklı Kaydet ile “CSV UTF-8” biçiminde kaydet.",
-      "split": "Kayıtları birkaç dosyaya böl veya gereksiz sütunları çıkar."
+      "split": "Kayıtları birkaç dosyaya böl veya gereksiz sütunları çıkar.",
+      "saveAsXlsx": "Eski bir Excel dosyasıysa (.xls) Farklı Kaydet ile .xlsx biçiminde kaydet.",
+      "saveAgain": "Excel’de aç, parolası varsa kaldır ve .xlsx biçiminde yeniden kaydet."
     },
     "rowLabel": "Dosyadaki hatalı satır",
     "field": "{number}. alan",
-    "extraField": "Fazla alan"
+    "extraField": "Fazla alan",
+    "notSupported": "Bu dosya türü açılamıyor.",
+    "notSupportedText": "CSV (.csv) ve Excel (.xlsx, .xlsm) dosyaları açılır.",
+    "excel": "Excel dosyası açılamadı.",
+    "excelText": "Parolalı, bozuk veya eski biçimde kaydedilmiş olabilir.",
+    "tooMuch": "Dosyanın içindeki veri çok büyük.",
+    "tooMuchText": "Excel dosyası sıkıştırılmıştır, açılınca tarayıcının kaldırabileceğinden fazla yer kaplıyor."
   },
   "settings": {
     "appearance": "Görünüm",
@@ -208,25 +213,15 @@
     },
     "about": "Gizlilik ve bilgi",
     "licenses": "Açık kaynak lisansları",
-    "licensesText": "Uygulamanın kullandığı açık kaynak yazılımlar ve yazı tipi.",
-    "licensesLoading": "Lisanslar açılıyor…",
-    "licensesFailed": "Lisanslar açılamadı. Sayfayı yenileyip yeniden dene.",
-    "version": "Sürüm",
-    "purposes": {
-      "interface": "Arayüz",
-      "pages": "Sayfalar arası geçiş",
-      "icons": "Simgeler",
-      "csv": "CSV okuma",
-      "pdf": "PDF hazırlama",
-      "font": "Yazı tipi"
-    }
+    "newTab": "(yeni sekmede açılır)",
+    "version": "Sürüm"
   },
   "privacy": {
     "title": "Gizlilik politikası",
     "back": "Dosyalar ve ayarlara dön",
     "files": {
       "title": "Dosyalarınız ve notlarınız",
-      "text": "CSV dosyanız cihazınızda açılır, bütün hesaplar cihazınızda yapılır. Uygulamanın dosyaları veya notları alan bir sunucusu yoktur."
+      "text": "Dosyanız cihazınızda açılır, bütün hesaplar cihazınızda yapılır. Uygulamanın dosyaları veya notları alan bir sunucusu yoktur."
     },
     "storage": {
       "title": "Cihazınızda saklananlar",
@@ -346,7 +341,7 @@
     "removeFilter": "Önizleme filtresini kaldır",
     "removeCondition": "{condition} koşulunu kaldır",
     "matched": "{total} kayıttan {count} kayıt eşleşti.",
-    "table": "CSV veri tablosu",
+    "table": "Veri tablosu",
     "sortAscending": "Artan sırala",
     "sortDescending": "Azalan sırala",
     "sortOriginal": "Özgün sıraya dön",
@@ -511,7 +506,6 @@
     "examplesText": "En sık geçen metinler",
     "timesCount": "{count} kez",
     "emptyAdvice": "Dolu olması gerekiyorsa kaynak dosyayı kontrol et.",
-    "showRestIds": "Kalan {count} kimliği göster",
     "addNote": "Not ekle",
     "addNoteLabel": "Not ekle: {name}"
   },
@@ -540,7 +534,6 @@
     "searchValuesPlaceholder": "Değer ara…",
     "frequencies": "Değer sıklıkları",
     "noResults": "Sonuç yok",
-    "more": "Daha fazla",
     "others": "Diğer {count}",
     "presentRecords": "Dolu kayıt",
     "byYear": "Yıllık kayıtlar",
@@ -564,8 +557,6 @@
     "hidden": "{count} uç değer gizli",
     "cumulativeText": "Çizgi, o değere kadar kayıtların yüzde kaçının geçildiğini gösterir.",
     "rangeThreshold": "{name}: şu değere kadar",
-    "showRest": "Kalan {count} değeri göster",
-    "showLess": "Daha az göster",
     "distinctValues": "{count} farklı değer",
     "largestShare": "En büyük pay {name}: {percent}",
     "peakValue": "En sık değer {value}: {records}",
@@ -579,7 +570,8 @@
     "characterRange": "{range} karakter, {records}",
     "wordRange": "{range} kelime, {records}",
     "quoted": "“{value}”",
-    "repeated": "Tekrar"
+    "repeated": "Tekrar",
+    "restSearch": "Kalan {count} değeri arayarak bulabilirsin."
   },
   "box": {
     "candidate": "Aykırı değer adayı",
@@ -649,12 +641,8 @@
     "usual": "Yaygın yazım",
     "atRow": "{records} · {rows}. satır",
     "atRows": "{records} · satırlar: {rows}",
-    "moreSpellings": "{count} değerin daha farklı yazımları var, kopyalanan listede bulunur.",
     "share": "Paylaş",
     "shareFailed": "Paylaşım açılamadı. Listeyi kopyalayabilirsin.",
-    "showAllRows": "{count} satırın tümünü göster",
-    "showLess": "Daha az göster",
-    "restCopied": "Kalan {count} satır kopyalanan listede bulunur.",
     "rowNumber": "{row}. satır",
     "blankRows": "Boş olan satırlar",
     "markerRows": "Eksik işareti olabilecek satırlar",
@@ -678,7 +666,6 @@
       "both": "Sınırdan en uzaktan başlayarak satırlar"
     },
     "histogramLabel": "Dağılım: {inside} kayıt sınırın içinde, {count} aday. {limits}",
-    "openCount": "{count} bulguya bakılmadı",
     "progress": "{count} bulgudan {handled} tanesine baktın",
     "checkProgress": "{found}, {handled} tanesine bakıldı",
     "looked": "{rows} ve {columns} kontrol edildi.",
@@ -688,7 +675,6 @@
     "fullness": "Sütunların doluluğu",
     "fullnessText": "Turuncu kısım boş hücrelerdir",
     "missingShare": "{count} eksik · {percent}",
-    "moreIncomplete": "{count} sütunda daha boşluk var.",
     "othersFull": "Diğer {count} sütun tamamen dolu.",
     "noneShort": "Yok",
     "inspectedFinding": "İncelenen bulgu",
@@ -892,9 +878,7 @@
     "compared": "Her kaydı kendi grubuyla karşılaştırınca {count} aday çıkıyor.",
     "row": "Ortadaki %50: {lower} ile {upper} arası, {count} aykırı aday",
     "small": "Dörtten az kaydı olan {count} grup çizilmedi ({rows} kayıt).",
-    "ungrouped": "Grubu boş olan {count} kayıt grafikte yok.",
-    "showAll": "Bütün grupları göster ({count})",
-    "showLess": "Daha az göster"
+    "ungrouped": "Grubu boş olan {count} kayıt grafikte yok."
   },
   "crash": {
     "title": "Beklenmeyen bir sorun oldu",
@@ -910,5 +894,9 @@
     "checks": "Kontrolleri aç",
     "none": "Kontrollerde bulgu çıkmadı.",
     "allHandled": "Bütün bulgulara baktın."
+  },
+  "sheets": {
+    "title": "Hangi sayfa açılsın?",
+    "text": "Bu dosyada {count} dolu sayfa var. Seçtiğin sayfa ayrı bir dosya olarak eklenir."
   }
 }

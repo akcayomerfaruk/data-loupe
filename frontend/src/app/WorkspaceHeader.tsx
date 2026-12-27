@@ -13,8 +13,6 @@ export interface ActiveScreen {
   datasetName: string
   section: Section | null
   path: string
-  /** Henüz bakılmamış bulgular. Hesap sürerken yoktur. */
-  openFindings?: number
 }
 
 interface Props {
@@ -26,7 +24,7 @@ interface Props {
 }
 
 export function WorkspaceHeader({ active, onDatasets = false, menu }: Props) {
-  const { t, formatNumber } = useI18n()
+  const { t } = useI18n()
   const section = onDatasets ? null : active?.section
 
   const [navigation, indicator] = useSlidingIndicator<HTMLElement>(
@@ -49,31 +47,20 @@ export function WorkspaceHeader({ active, onDatasets = false, menu }: Props) {
             {sectionKeys.map((key) => {
               const Icon = sectionIcons[key]
               const current = key === section
-              const count = key === 'findings' ? active.openFindings : undefined
               return (
                 <Link
                   key={key}
                   // Açık sekmeye basmak, seçili sütunu veya kontrolü değiştirmez.
                   to={current ? active.path : paths[key](active.datasetId)}
                   aria-current={current ? 'page' : undefined}
-                  aria-describedby={count ? 'open-findings' : undefined}
                 >
                   <span className="navigation-icon">
                     <Icon size={18} aria-hidden="true" />
                   </span>
                   {t(`menu.${key}`)}
-                  {count ? (
-                    <span className="navigation-badge" aria-hidden="true">
-                      {formatNumber(count)}
-                    </span>
-                  ) : null}
                 </Link>
               )
             })}
-            {/* Sekmenin adı değil, açıklamasıdır: ekran okuyucu addan sonra söyler. */}
-            <span id="open-findings" hidden>
-              {t('findings.openCount', { count: active.openFindings ?? 0 })}
-            </span>
           </nav>
         ) : null}
         {menu ? (

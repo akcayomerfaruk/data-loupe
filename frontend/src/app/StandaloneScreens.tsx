@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { demo } from '../engine/demo'
-import { openFindings } from '../engine/priority'
 import { useWorkspaces } from '../features/datasets/workspaceContext'
-import { knownFindings } from '../features/findings/useFindings'
 import { useI18n } from '../i18n'
 import { DatasetsPage } from '../pages/DatasetsPage'
 import { HomePage } from '../pages/HomePage'
@@ -40,6 +38,7 @@ export function WelcomeScreen() {
   const titles = {
     idle: [],
     running: [t('progress.title')],
+    choosing: [t('sheets.title')],
     failed: [t('importFailure.title')],
   }
   useDocumentTitle(...titles[phase])
@@ -95,12 +94,9 @@ export function PrivacyScreen() {
 
 /** Dosyalar ve gizlilik sayfaları. Açık veri seti varsa menüde onun sekmeleri de bulunur. */
 function SettingsFrame({ children }: { children: ReactNode }) {
-  const i18n = useI18n()
-  const { workspaces, activeId, opened } = useWorkspaces()
+  const { workspaces, activeId } = useWorkspaces()
   const { pathname } = useLocation()
   const active = workspaces.find(({ id }) => id === activeId)
-  const source = opened.find(({ id }) => id === activeId)
-  const report = source && knownFindings(shownDataset(source, active?.overrides, i18n))
   return (
     <ScreenFrame
       onDatasets
@@ -110,7 +106,6 @@ function SettingsFrame({ children }: { children: ReactNode }) {
           datasetName: active.name,
           section: null,
           path: pathname,
-          openFindings: report && openFindings(report, active.marks),
         }
       }
     >

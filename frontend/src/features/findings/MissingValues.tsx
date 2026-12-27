@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { ChartFrame } from '../../components/charts/ChartFrame'
+import { ShortList } from '../../components/ShortList'
 import { gapsAreSpread } from '../../engine/evidence'
 import { findingKey, type FindingOf } from '../../engine/findings'
 import { missingMap } from '../../engine/missingMap'
@@ -18,15 +19,7 @@ export function MissingCharts({ dataset }: { dataset: Dataset }) {
   const { size, columns, peak } = map
   if (!peak) return null
   const total = dataset.rows.length
-  const shown = columns.slice(0, shownColumns)
-  const hidden = columns.length - shown.length
   const full = dataset.columns.filter(({ missing }) => !missing).length
-  const rest = [
-    hidden > 0 ? t('findings.moreIncomplete', { count: hidden }) : '',
-    full ? t('findings.othersFull', { count: full }) : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
   const place = t('findings.mapPeak', {
     name: dataset.columns[peak.column].name,
     from: formatNumber(peak.from),
@@ -39,49 +32,66 @@ export function MissingCharts({ dataset }: { dataset: Dataset }) {
       <ChartFrame
         title={t('findings.fullness')}
         summary={t('findings.fullnessText')}
-        note={rest || undefined}
+        note={full ? t('findings.othersFull', { count: full }) : undefined}
       >
-        <ul className="value-bars">
-          {shown.map(({ column, missing }) => (
-            <li key={column}>
-              <div>
-                <strong translate="no">{dataset.columns[column].name}</strong>
-                <span>
-                  {t('findings.missingShare', {
-                    count: missing,
-                    percent: formatPercent(missing, total, 1),
-                  })}
-                </span>
-              </div>
-              <div className="value-track" aria-hidden="true">
-                <i data-tone="usual" style={{ width: `${(100 * (total - missing)) / total}%` }} />
-                <i data-tone="outlier" style={{ width: `${(100 * missing) / total}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <ShortList count={columns.length} short={shownColumns} label={t('findings.fullness')}>
+          {(limit) => (
+            <ul className="value-bars">
+              {columns.slice(0, limit).map(({ column, missing }) => (
+                <li key={column}>
+                  <div>
+                    <strong translate="no">{dataset.columns[column].name}</strong>
+                    <span>
+                      {t('findings.missingShare', {
+                        count: missing,
+                        percent: formatPercent(missing, total, 1),
+                      })}
+                    </span>
+                  </div>
+                  <div className="value-track" aria-hidden="true">
+                    <i
+                      data-tone="usual"
+                      style={{ width: `${(100 * (total - missing)) / total}%` }}
+                    />
+                    <i data-tone="outlier" style={{ width: `${(100 * missing) / total}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </ShortList>
       </ChartFrame>
       <ChartFrame
         title={t('findings.mapTitle')}
         summary={gapsAreSpread(map) ? t('findings.mapSpread') : place}
         note={t('findings.mapText', { count: size })}
       >
-        <ul className="missing-map" aria-hidden="true">
-          {shown.map(({ column, counts }) => (
-            <li key={column}>
-              <strong translate="no">{dataset.columns[column].name}</strong>
-              <div>
-                {counts.map((count, box) => (
-                  <i key={box} style={{ height: `${(100 * count) / peak.count}%` }} />
-                ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="chart-ends" aria-hidden="true">
-          <span>{t('findings.rowNumber', { row: formatNumber(1) })}</span>
-          <span>{t('findings.rowNumber', { row: formatNumber(total) })}</span>
-        </div>
+        <ShortList
+          count={columns.length}
+          short={shownColumns}
+          label={t('findings.mapTitle')}
+          after={
+            <div className="chart-ends" aria-hidden="true">
+              <span>{t('findings.rowNumber', { row: formatNumber(1) })}</span>
+              <span>{t('findings.rowNumber', { row: formatNumber(total) })}</span>
+            </div>
+          }
+        >
+          {(limit) => (
+            <ul className="missing-map" aria-hidden="true">
+              {columns.slice(0, limit).map(({ column, counts }) => (
+                <li key={column}>
+                  <strong translate="no">{dataset.columns[column].name}</strong>
+                  <div>
+                    {counts.map((count, box) => (
+                      <i key={box} style={{ height: `${(100 * count) / peak.count}%` }} />
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </ShortList>
       </ChartFrame>
     </div>
   )

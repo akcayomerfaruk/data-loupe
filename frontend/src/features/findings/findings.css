@@ -298,29 +298,17 @@
 }
 
 /* Satır numaraları */
-.row-list {
-  display: grid;
-  gap: 4px;
-}
 .row-numbers {
-  max-height: 260px;
-  overflow: auto;
+  margin-top: 4px;
   font-size: var(--text-control);
   font-variant-numeric: tabular-nums;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.row-numbers + p {
-  color: var(--muted);
-  font-size: var(--text-small);
-}
 
 /* Kanıt tablosu */
-.evidence {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
 .evidence-frame {
+  --head-background: var(--surface);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
@@ -337,15 +325,14 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* Satır numarası ve tarih ortadan bölünmez. */
-.evidence-table :is(th, td):first-child {
+/* Satır numarası ve tarih ortadan bölünmez. Açık tabloda genişlik sabittir, uzun kimlik alta iner. */
+.evidence-table:not([data-fixed]) :is(th, td):first-child {
   white-space: nowrap;
 }
 .evidence-table :is(th, td):nth-child(2):nth-last-child(2) {
   min-width: 7.5rem;
 }
 .evidence-table thead th {
-  position: static;
   color: var(--muted);
   background: var(--surface);
   font-size: var(--text-small);
@@ -357,6 +344,10 @@
 }
 
 /* Değer çubukları */
+.spellings {
+  display: grid;
+  gap: 14px;
+}
 .value-bars {
   display: grid;
   gap: 12px;
@@ -427,7 +418,7 @@
   border-radius: 2px 2px 0 0;
   background: var(--outlier);
 }
-.missing-map + .chart-ends {
+.short-list + .chart-ends {
   margin-top: 6px;
 }
 

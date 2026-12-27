@@ -220,6 +220,30 @@
 .group-rows .scale-ticks {
   grid-column: 2;
 }
+/* Liste kayarken ölçü adı ve ölçek görünür kalır. */
+.group-rows[data-open='true'] {
+  overflow-x: hidden;
+}
+.group-rows[data-open='true'] > .group-heading,
+.group-rows[data-open='true'] > .scale-ticks {
+  position: sticky;
+  z-index: 1;
+  background: var(--panel);
+}
+/* Alttan geçen satırların adı ve ortancası yanlardan görünmesin. */
+.group-rows[data-open='true'] > :is(.group-heading, .scale-ticks)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -100vw;
+  background: inherit;
+  content: '';
+}
+.group-rows[data-open='true'] > .group-heading {
+  top: 0;
+}
+.group-rows[data-open='true'] > .scale-ticks {
+  bottom: 0;
+}
 .group-legend {
   display: flex;
   flex-wrap: wrap;
@@ -277,9 +301,8 @@
 }
 
 .repeated-ids {
+  --head-background: var(--table-head);
   overflow: auto;
-  /* On satır kesilmeden sığar. */
-  max-height: 31rem;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
 }

@@ -52,7 +52,16 @@
     "copyList": "Copy list",
     "copied": "Copied",
     "copyFailed": "The browser did not allow copying. Try again.",
-    "excelNote": "Excel counts the header too, so its row numbers are one higher."
+    "excelNote": "Excel counts the header too, so its row numbers are one higher.",
+    "showAll": {
+      "one": "Show all ({count})",
+      "other": "Show all ({count})"
+    },
+    "showLess": "Show less",
+    "restCopied": {
+      "one": "The remaining {count} row is in the copied list.",
+      "other": "The remaining {count} rows are in the copied list."
+    }
   },
   "kinds": {
     "number": "Numeric",
@@ -68,9 +77,9 @@
     "unnamed": "Column {position}"
   },
   "errors": {
-    "unreadable": "The CSV could not be read.",
-    "analysisNotStarted": "The CSV analysis could not start. Try opening the file again.",
-    "datasetUnavailable": "This file could not be opened from the browser. Upload the same CSV file again.",
+    "unreadable": "The file could not be read.",
+    "analysisNotStarted": "The analysis could not start. Try opening the file again.",
+    "datasetUnavailable": "This file could not be opened from the browser. Upload the same file again.",
     "datasetFailed": "The dataset could not be opened.",
     "lastDatasetFailed": "Your last file could not be opened, so the sample data was opened instead. Try again from the files page.",
     "listFailed": "The saved files could not be read. Try again from the files page.",
@@ -87,7 +96,7 @@
     "home": "Go to home page",
     "overviewLink": "Back to overview",
     "dataset": "This dataset is not on this device",
-    "datasetText": "Files are stored only in the browser where they were uploaded. This one may have been deleted or uploaded on another device. To open it, upload the CSV file again here.",
+    "datasetText": "Files are stored only in the browser where they were uploaded. This one may have been deleted or uploaded on another device. To open it, upload the file again here.",
     "datasetFailed": "The dataset could not be opened",
     "recordsUnreadable": "The records in the browser cannot be read right now.",
     "note": "Note not found",
@@ -111,10 +120,8 @@
   "datasets": {
     "title": "Files and settings",
     "list": "Files",
-    "caption": "Your notes and column choices are kept with the file.",
     "loading": "Reading files…",
     "sample": "Sample data",
-    "open": "Open",
     "deleteNamed": "Delete file {name}",
     "deleteTitle": "Delete this file?",
     "deleteText": "This cannot be undone.",
@@ -124,19 +131,18 @@
       "one": "The {count} note linked to this file and your column choices are deleted too.",
       "other": "The {count} notes linked to this file and your column choices are deleted too."
     },
-    "deleteChoices": "Your column choices for this file are deleted too.",
-    "go": "Open"
+    "deleteChoices": "Your column choices for this file are deleted too."
   },
   "upload": {
-    "open": "Open a CSV file",
-    "input": "CSV file",
+    "open": "Open a file",
+    "input": "File",
     "another": "Open another file",
     "sample": "Try with sample data",
-    "drag": "Drop your CSV file here",
+    "drag": "Drop your file here",
     "drop": "Drop the file",
-    "limit": ".csv file, up to {size} MB",
+    "limit": "CSV or Excel (.xlsx), up to {size} MB",
     "privacy": "Your file is opened on this device and stays here. It is not sent anywhere.",
-    "add": "Add a CSV file",
+    "add": "Add file",
     "dropHere": "Drop your file here",
     "or": "or",
     "choose": "Choose from your computer",
@@ -195,8 +201,6 @@
     "notStartedText": "The app could not start or finish the calculation.",
     "several": "More than one file was selected.",
     "severalText": "Files are opened one at a time.",
-    "notCsv": "This is not a CSV file.",
-    "notCsvText": "Only files with a name ending in .csv can be opened.",
     "tooLarge": "The file is over the {limit} MB limit.",
     "tooLargeText": "This file is {size} MB.",
     "tips": {
@@ -210,12 +214,19 @@
       "chooseAgain": "Check that the file is still there and choose it again.",
       "reload": "Reload the page and open the file again.",
       "chooseOne": "Choose one of the files.",
-      "saveAsCsv": "Save an Excel file as “CSV UTF-8” with Save As.",
-      "split": "Split the records into several files or remove columns you do not need."
+      "split": "Split the records into several files or remove columns you do not need.",
+      "saveAsXlsx": "If it is an old Excel file (.xls), save it as .xlsx with Save As.",
+      "saveAgain": "Open it in Excel, remove the password if there is one, and save it again as .xlsx."
     },
     "rowLabel": "The incorrect row in the file",
     "field": "Field {number}",
-    "extraField": "Extra field"
+    "extraField": "Extra field",
+    "notSupported": "This file type cannot be opened.",
+    "notSupportedText": "CSV (.csv) and Excel (.xlsx, .xlsm) files can be opened.",
+    "excel": "The Excel file could not be opened.",
+    "excelText": "It may be password-protected, damaged or saved in an old format.",
+    "tooMuch": "The data inside this file is too large.",
+    "tooMuchText": "Excel files are compressed. Once unpacked, this one needs more space than the browser can handle."
   },
   "settings": {
     "appearance": "Appearance",
@@ -232,25 +243,15 @@
     },
     "about": "Privacy and information",
     "licenses": "Open source licenses",
-    "licensesText": "Open source software and the font used by the app.",
-    "licensesLoading": "Opening licenses…",
-    "licensesFailed": "The licenses could not be opened. Reload the page and try again.",
-    "version": "Version",
-    "purposes": {
-      "interface": "Interface",
-      "pages": "Moving between pages",
-      "icons": "Icons",
-      "csv": "Reading CSV files",
-      "pdf": "Preparing PDFs",
-      "font": "Font"
-    }
+    "newTab": "(opens in a new tab)",
+    "version": "Version"
   },
   "privacy": {
     "title": "Privacy policy",
     "back": "Back to files and settings",
     "files": {
       "title": "Your files and notes",
-      "text": "Your CSV file is opened on your device, and all calculations are done there. The app has no server that receives files or notes."
+      "text": "Your file is opened on your device, and all calculations are done there. The app has no server that receives files or notes."
     },
     "storage": {
       "title": "What is stored on your device",
@@ -373,7 +374,7 @@
       "one": "{count} of {total} records matches.",
       "other": "{count} of {total} records match."
     },
-    "table": "CSV data table",
+    "table": "Data table",
     "sortAscending": "Sort ascending",
     "sortDescending": "Sort descending",
     "sortOriginal": "Restore original order",
@@ -559,10 +560,6 @@
       "other": "{count} times"
     },
     "emptyAdvice": "If it should have values, check the source file.",
-    "showRestIds": {
-      "one": "Show {count} more ID",
-      "other": "Show {count} more IDs"
-    },
     "addNote": "Add note",
     "addNoteLabel": "Add note: {name}"
   },
@@ -591,7 +588,6 @@
     "searchValuesPlaceholder": "Search values…",
     "frequencies": "Value frequencies",
     "noResults": "No results",
-    "more": "Show more",
     "others": {
       "one": "{count} other",
       "other": "{count} others"
@@ -630,11 +626,6 @@
     },
     "cumulativeText": "The line shows what share of the records is reached by each value.",
     "rangeThreshold": "{name}: up to this value",
-    "showRest": {
-      "one": "Show {count} more value",
-      "other": "Show {count} more values"
-    },
-    "showLess": "Show less",
     "distinctValues": {
       "one": "{count} distinct value",
       "other": "{count} distinct values"
@@ -657,7 +648,11 @@
     "characterRange": "{range} characters, {records}",
     "wordRange": "{range} words, {records}",
     "quoted": "“{value}”",
-    "repeated": "Repeats"
+    "repeated": "Repeats",
+    "restSearch": {
+      "one": "Search to find the remaining {count} value.",
+      "other": "Search to find the remaining {count} values."
+    }
   },
   "box": {
     "candidate": "Outlier candidate",
@@ -739,21 +734,8 @@
     "usual": "Usual spelling",
     "atRow": "{records} · row {rows}",
     "atRows": "{records} · rows {rows}",
-    "moreSpellings": {
-      "one": "{count} more value has several spellings, see the copied list.",
-      "other": "{count} more values have several spellings, see the copied list."
-    },
     "share": "Share",
     "shareFailed": "Sharing could not open. You can copy the list instead.",
-    "showAllRows": {
-      "one": "Show {count} row",
-      "other": "Show all {count} rows"
-    },
-    "showLess": "Show less",
-    "restCopied": {
-      "one": "The remaining {count} row is in the copied list.",
-      "other": "The remaining {count} rows are in the copied list."
-    },
     "rowNumber": "Row {row}",
     "blankRows": "Rows without a value",
     "markerRows": "Rows with a possible missing marker",
@@ -792,10 +774,6 @@
       "one": "Distribution: {inside} records within the limits, {count} candidate. {limits}",
       "other": "Distribution: {inside} records within the limits, {count} candidates. {limits}"
     },
-    "openCount": {
-      "one": "{count} finding not reviewed",
-      "other": "{count} findings not reviewed"
-    },
     "progress": {
       "one": "You have looked at {handled} of {count} finding",
       "other": "You have looked at {handled} of {count} findings"
@@ -813,10 +791,6 @@
     "missingShare": {
       "one": "{count} missing · {percent}",
       "other": "{count} missing · {percent}"
-    },
-    "moreIncomplete": {
-      "one": "{count} more column has gaps.",
-      "other": "{count} more columns have gaps."
     },
     "othersFull": {
       "one": "The other {count} column is completely filled.",
@@ -1114,12 +1088,7 @@
     "ungrouped": {
       "one": "{count} record without a group is left out.",
       "other": "{count} records without a group are left out."
-    },
-    "showAll": {
-      "one": "Show all groups ({count})",
-      "other": "Show all groups ({count})"
-    },
-    "showLess": "Show fewer"
+    }
   },
   "crash": {
     "title": "Something went wrong",
@@ -1138,5 +1107,9 @@
     "checks": "Open the checks",
     "none": "The checks found nothing.",
     "allHandled": "You have looked at every finding."
+  },
+  "sheets": {
+    "title": "Which sheet should open?",
+    "text": "This file has {count} sheets with data. The one you choose is added as a separate file."
   }
 }

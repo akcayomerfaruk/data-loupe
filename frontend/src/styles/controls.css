@@ -47,8 +47,9 @@
 a:is(.primary-button, .secondary-button, .text-button) {
   text-decoration: none;
 }
-/* Kartın içindeki ikinci dereceden işler: "Tümünü göster", "Kopyala" */
+/* Kartın içindeki ikinci dereceden işler: "Kopyala", "Bütün bulgular" */
 .text-button {
+  justify-self: start;
   min-height: var(--tap);
   display: inline-flex;
   align-items: center;
@@ -66,6 +67,66 @@ a:is(.primary-button, .secondary-button, .text-button) {
 }
 .text-button:hover:not(:disabled) {
   background: var(--green-light);
+}
+.show-all {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  width: fit-content;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--green);
+  background: var(--panel);
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.show-all:hover {
+  border-color: var(--line-active);
+  background: var(--green-light);
+}
+.show-all[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.short-list-rest {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+/* Açılan liste sayfayı uzatmaz, kendi içinde kayar. */
+/* Farenin kullandığı kaydırma çubuğu yer kaplar. Yeri baştan ayrılır, açılınca satırlar kaymaz. */
+@media (hover: hover) and (pointer: fine) {
+  .short-list[data-expandable='true'] {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  /* Çubuk kartın kenar boşluğunda durur, içerik öbür kartlarla aynı hizada kalır. */
+  .short-list[data-expandable='true']:not(:has(> table)) {
+    margin-right: -10px;
+  }
+}
+.short-list[data-open='true'] {
+  max-height: 22rem;
+  overflow: auto;
+}
+/* Başlığın zemini, çubuk için ayrılan yerin üstünde de sürer. */
+.short-list:has(> table) {
+  background: linear-gradient(var(--head-background), var(--head-background)) no-repeat;
+  background-size: 100% var(--head-height);
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .show-all {
+    min-height: var(--tap);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .show-all svg {
+    transition: transform 200ms var(--ease-out);
+  }
 }
 .icon-button {
   min-width: var(--tap);

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Check, ChevronRight, FileText, Plus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Workspace } from '../../engine/types'
 import { useI18n } from '../../i18n'
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function DatasetList({ pathOf, onFiles, onDelete }: Props) {
-  const { t } = useI18n()
+  const { t, formatNumber } = useI18n()
   const { status, workspaces, activeId, error, refreshing, refresh } = useWorkspaces()
   const [chosen, setChosen] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
@@ -33,7 +33,12 @@ export function DatasetList({ pathOf, onFiles, onDelete }: Props) {
   return (
     <section className="panel settings-panel" aria-labelledby="dataset-list-title">
       <div className="dataset-heading">
-        <h2 id="dataset-list-title">{t('datasets.list')}</h2>
+        <div className="list-heading">
+          <h2 id="dataset-list-title">{t('datasets.list')}</h2>
+          {status === 'loading' ? null : (
+            <span className="count-badge">{formatNumber(workspaces.length)}</span>
+          )}
+        </div>
         <button
           type="button"
           className="primary-button dataset-add"
@@ -44,7 +49,6 @@ export function DatasetList({ pathOf, onFiles, onDelete }: Props) {
           {t(dragging ? 'upload.drop' : 'upload.add')}
         </button>
       </div>
-      <p className="settings-caption">{t('datasets.caption')}</p>
       {status === 'loading' ? (
         <p role="status">{t('datasets.loading')}</p>
       ) : (
@@ -96,24 +100,25 @@ function DatasetRow({
   onDelete: () => void
 }) {
   const { t } = useI18n()
+  const notes = workspace.notes.length
   const summary = [
     t('common.rows', { count: workspace.rowCount }),
     t('common.columns', { count: workspace.columnCount }),
     ...(workspace.isDemo ? [t('datasets.sample')] : []),
-  ]
+    ...(notes ? [t('notes.total', { count: notes })] : []),
+  ].join(' · ')
   return (
     <li className="dataset-row" data-active={active}>
       <Link to={path} aria-current={active ? 'true' : undefined}>
-        <span>
-          <strong translate="no">{workspace.name}</strong> <small>{summary.join(' · ')}</small>
+        <span className="dataset-icon" aria-hidden="true">
+          <FileText size={20} />
         </span>
-        {active ? (
-          <span className="dataset-open-badge">{t('datasets.open')}</span>
-        ) : (
-          <span className="dataset-go" aria-hidden="true">
-            {t('datasets.go')}
-          </span>
-        )}
+        <span className="dataset-name">
+          <strong translate="no">{workspace.name}</strong> <small>{summary}</small>
+        </span>
+        <span className="dataset-state" aria-hidden="true">
+          {active ? <Check size={18} /> : <ChevronRight size={18} />}
+        </span>
       </Link>
       {workspace.isDemo ? null : (
         <button

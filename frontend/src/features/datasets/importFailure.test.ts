@@ -34,7 +34,8 @@ describe('dosya hatası', () => {
     const csv = new File(['a'], 'A.CSV')
     expect(checkFiles([csv])).toBeNull()
     expect(checkFiles([csv, csv])).toEqual({ code: 'several' })
-    expect(checkFiles([new File(['a'], 'a.xlsx')])).toEqual({ code: 'not-csv' })
+    expect(checkFiles([new File(['a'], 'a.XLSX')])).toBeNull()
+    expect(checkFiles([new File(['a'], 'a.xls')])).toEqual({ code: 'not-supported' })
     const bytes = 15 * 1024 * 1024 + 1
     const large = new File([new Uint8Array(bytes)], 'a.csv')
     expect(checkFiles([large])).toEqual({ code: 'too-large', bytes })

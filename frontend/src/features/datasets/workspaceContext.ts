@@ -11,6 +11,8 @@ export type ImportStage = AnalysisProgress | (Omit<AnalysisProgress, 'step'> & {
 
 export type ImportState =
   | { status: 'running'; name: string; stage: ImportStage }
+  /** Excel dosyasında birden çok sayfa var, hangisinin açılacağı soruluyor. */
+  | { status: 'choosing'; name: string; file: File; sheets: string[] }
   /** Birden çok dosya seçildiyse `name` yoktur. */
   | { status: 'failed'; name?: string; failure: ImportFailure }
 
@@ -46,8 +48,11 @@ export interface WorkspaceStore {
   openDataset: (workspace: Workspace) => Promise<Message | null>
   /** Açılmakta olan veya açılamayan dosya. */
   importing: ImportState | null
-  /** Vazgeçilirse veya dosya açılamazsa `null` döner, nedeni `importing` içindedir. */
-  importFiles: (files: File[]) => Promise<ImportedDataset | null>
+  /**
+   * Vazgeçilirse, dosya açılamazsa veya önce sayfa seçilecekse `null` döner, nedeni `importing`
+   * içindedir. `sheet`, Excel dosyasında açılacak sayfanın adıdır.
+   */
+  importFiles: (files: File[], sheet?: string) => Promise<ImportedDataset | null>
   /** Süren işi durdurur, kaydı da geri alır. */
   cancelImport: () => void
   /** Açılış ekranından çıkınca, biten veya duran işin izini siler. */
@@ -68,4 +73,15 @@ export function useWorkspaces() {
   const store = useContext(WorkspaceContext)
   if (!store) throw new Error('useWorkspaces must be used inside WorkspaceProvider.')
   return store
+}
+
+/** Listede yoksa en son yüklenen dosya açılır. Liste alfabetik olduğu için sırasına bakılmaz. */
+export function latestUpload(workspaces: Workspace[], except?: string) {
+  const time = ({ uploadedAt, lastOpenedAt }: Workspace) => uploadedAt ?? lastOpenedAt ?? 0
+  return workspaces
+    .filter(({ id, isDemo }) => !isDemo && id !== except)
+    .reduce<Workspace | undefined>(
+      (latest, item) => (latest && time(latest) >= time(item) ? latest : item),
+      undefined,
+    )
 }

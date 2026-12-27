@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { demo } from '../engine/demo'
-import { useWorkspaces } from '../features/datasets/workspaceContext'
+import { latestUpload, useWorkspaces } from '../features/datasets/workspaceContext'
 import { readActiveDataset, rememberActiveDataset } from '../storage'
 import { useI18n } from '../i18n'
 import { paths } from './paths'
@@ -17,8 +17,7 @@ export function HomePage() {
     let cancelled = false
     async function redirect() {
       const activeId = readActiveDataset()
-      const active =
-        workspaces.find(({ id }) => id === activeId) ?? workspaces.find(({ isDemo }) => !isDemo)
+      const active = workspaces.find(({ id }) => id === activeId) ?? latestUpload(workspaces)
       const failure = active ? await openDataset(active) : null
       if (cancelled) return
       if (failure) {

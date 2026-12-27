@@ -97,7 +97,7 @@ export function reportMetrics(i18n: I18n, dataset: Dataset): ReportMetric[] {
 
 /** `satislar.csv` → `satislar_rapor.pdf` */
 export function reportFileName({ t }: I18n, name: string) {
-  const base = Array.from(name.replace(/\.(csv|tsv|txt)$/i, ''), (letter) =>
+  const base = Array.from(name.replace(/\.(csv|tsv|txt|xlsx|xlsm)$/i, ''), (letter) =>
     letter < ' ' || '\\/:*?"<>|'.includes(letter) ? '_' : letter,
   )
   return t('report.fileName', { name: base.slice(0, 100).join('').trim() || t('app.name') })

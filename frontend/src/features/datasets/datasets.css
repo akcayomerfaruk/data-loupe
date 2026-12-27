@@ -1,13 +1,33 @@
+.dataset-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+}
+.dataset-add[data-dragging='true'] {
+  outline: 2px dashed var(--chart-fill);
+  outline-offset: 3px;
+}
 .dataset-list {
   display: grid;
+  gap: 4px;
 }
+/* Üst menüdeki dosya listesiyle aynı görünür: bütün satır dosyayı açar, açık dosya yeşildir. */
 .dataset-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
-  padding: 6px 4px;
-  border-top: 1px solid var(--line);
+  padding-right: 6px;
+  border-radius: 14px;
+}
+.dataset-row:has(a:hover) {
+  background: var(--hover);
+}
+.dataset-row[data-active='true'] {
+  background: var(--green-light);
 }
 .dataset-row a {
   flex: 1;
@@ -15,45 +35,50 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  min-height: 56px;
-  padding: 6px 10px;
-  border-radius: 12px;
+  min-height: 64px;
+  padding: 8px 8px 8px 12px;
+  border-radius: inherit;
   color: var(--ink);
   font-size: var(--text-control);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.dataset-row a:hover {
-  background: var(--hover);
+.dataset-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--green);
+  background: var(--green-light);
 }
-.dataset-row a > span:first-child {
+.dataset-row[data-active='true'] .dataset-icon {
+  background: var(--panel);
+}
+.dataset-name {
   flex: 1;
   min-width: 0;
 }
-.dataset-row a strong {
+.dataset-name strong {
   display: block;
   font-weight: 700;
 }
-.dataset-row a small {
+.dataset-row[data-active='true'] strong {
+  color: var(--green);
+}
+.dataset-name small {
   color: var(--muted);
   font-size: var(--text-small);
   font-weight: 500;
 }
-.dataset-open-badge,
-.dataset-go {
+.dataset-state {
+  display: grid;
   flex: none;
-  padding: 6px 12px;
-  border-radius: 9px;
+  color: var(--muted);
+}
+.dataset-row[data-active='true'] .dataset-state {
   color: var(--green);
-  font-size: var(--text-small);
-  font-weight: 700;
-}
-.dataset-open-badge {
-  background: var(--green-light);
-}
-.dataset-go {
-  border: 1px solid var(--line);
-  background: var(--surface);
 }
 .dataset-row .icon-button {
   border-color: transparent;
@@ -65,21 +90,16 @@
   color: var(--danger-ink);
   background: var(--danger-soft);
 }
-.dataset-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-}
-.dataset-add[data-dragging='true'] {
-  outline: 2px dashed var(--chart-fill);
-  outline-offset: 3px;
-}
-/* Örnek veri silinemez. Çöp kutusunun yeri boş kalır, "Aç" düğmeleri aynı hizada durur. */
+/* Örnek veri silinemez. Çöp kutusunun yeri boş kalır, oklar aynı hizada durur. */
 .dataset-row:not(:has(.icon-button)) {
   padding-right: calc(10px + var(--tap));
 }
 .dataset-retry {
   margin-top: 12px;
+}
+@media (max-width: 480px) {
+  /* Dar ekranda yer dosya adına kalır. */
+  .dataset-row[data-active='false'] .dataset-state {
+    display: none;
+  }
 }

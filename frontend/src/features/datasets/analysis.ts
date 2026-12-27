@@ -4,10 +4,9 @@ import type {
   AnalysisMessage,
   AnalysisProgress,
   AnalysisRequest,
-  FindingsReport,
+  AnalysisResult,
 } from '../../engine/analysis'
 import { currentProfileVersion } from '../../engine/profile'
-import type { Dataset } from '../../engine/types'
 import { hasValidDatasetProfile, storage } from '../../storage'
 
 export class AnalysisError extends Error {
@@ -23,7 +22,7 @@ interface Options {
 }
 
 function analyze(request: AnalysisRequest, { signal, onProgress }: Options = {}) {
-  return new Promise<{ dataset: Dataset; report?: FindingsReport }>((resolve, reject) => {
+  return new Promise<AnalysisResult>((resolve, reject) => {
     signal?.throwIfAborted()
     const worker = new AnalyzeWorker()
     const cancel = () => {
@@ -45,8 +44,8 @@ function analyze(request: AnalysisRequest, { signal, onProgress }: Options = {})
         return
       }
       stop()
-      if ('dataset' in data) resolve(data)
-      else reject(new AnalysisError(data.error))
+      if ('error' in data) reject(new AnalysisError(data.error))
+      else resolve(data)
     }
     worker.onerror = fail
     worker.onmessageerror = fail
@@ -54,15 +53,17 @@ function analyze(request: AnalysisRequest, { signal, onProgress }: Options = {})
   })
 }
 
-export const analyzeFile = (file: File, options: Options) =>
-  analyze({ type: 'upload', file }, options)
+export const analyzeFile = (file: File, options: Options, sheet?: string) =>
+  analyze({ type: 'upload', file, sheet }, options)
 
 export async function loadAnalyzedDataset(id: string) {
   const stored = await storage.readDataset(id)
   if (!stored) return undefined
   if ((stored.profileVersion ?? 0) >= currentProfileVersion && hasValidDatasetProfile(stored))
     return stored
-  const { dataset: refreshed } = await analyze({ type: 'refresh', dataset: stored })
+  const result = await analyze({ type: 'refresh', dataset: stored })
+  if (!('dataset' in result)) return undefined
+  const refreshed = result.dataset
   await storage.saveDatasetProfile(refreshed).catch(() => {
     // Keep the corrected in-memory profile available if the browser cannot cache it yet.
   })

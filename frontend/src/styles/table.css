@@ -1,5 +1,7 @@
 .table-scroll {
   overflow: auto;
+  background: linear-gradient(var(--table-head), var(--table-head)) no-repeat;
+  background-size: 100% var(--head-height);
   border-top: 1px solid var(--line);
   border-radius: 0 0 calc(var(--panel-radius) - 1px) calc(var(--panel-radius) - 1px);
 }
@@ -12,6 +14,9 @@ table {
   border-spacing: 0;
   text-align: left;
   font-size: 0.8125rem;
+}
+table[data-fixed] {
+  table-layout: fixed;
 }
 th,
 td {

@@ -1,4 +1,4 @@
-import type { AnalysisFailure } from '../../engine/analysis'
+import { isExcelName, type AnalysisFailure } from '../../engine/analysis'
 import type { RowPosition } from '../../engine/csv'
 import type { Message } from '../../i18n'
 
@@ -7,14 +7,14 @@ const megabyte = 1024 * 1024
 
 export type ImportFailure =
   | AnalysisFailure
-  | { code: 'not-started' | 'several' | 'not-csv' }
+  | { code: 'not-started' | 'several' | 'not-supported' }
   | { code: 'too-large'; bytes: number }
 
 /** Dosya okunmadan anlaşılan sorunlar. */
 export function checkFiles(files: File[]): ImportFailure | null {
   if (files.length > 1) return { code: 'several' }
   const [file] = files
-  if (!/\.csv$/i.test(file.name)) return { code: 'not-csv' }
+  if (!/\.csv$/i.test(file.name) && !isExcelName(file.name)) return { code: 'not-supported' }
   if (file.size > maxFileSizeMb * megabyte) return { code: 'too-large', bytes: file.size }
   return null
 }
@@ -75,6 +75,18 @@ export function explainFailure(failure: ImportFailure): Explanation {
         text: { key: 'importFailure.unreadableText' },
         tips: [{ key: 'importFailure.tips.chooseAgain' }],
       }
+    case 'excel-unreadable':
+      return {
+        title: { key: 'importFailure.excel' },
+        text: { key: 'importFailure.excelText' },
+        tips: [{ key: 'importFailure.tips.saveAgain' }],
+      }
+    case 'too-much':
+      return {
+        title: { key: 'importFailure.tooMuch' },
+        text: { key: 'importFailure.tooMuchText' },
+        tips: [{ key: 'importFailure.tips.split' }],
+      }
     case 'not-started':
       return {
         title: { key: 'importFailure.notStarted' },
@@ -87,11 +99,11 @@ export function explainFailure(failure: ImportFailure): Explanation {
         text: { key: 'importFailure.severalText' },
         tips: [{ key: 'importFailure.tips.chooseOne' }],
       }
-    case 'not-csv':
+    case 'not-supported':
       return {
-        title: { key: 'importFailure.notCsv' },
-        text: { key: 'importFailure.notCsvText' },
-        tips: [{ key: 'importFailure.tips.saveAsCsv' }],
+        title: { key: 'importFailure.notSupported' },
+        text: { key: 'importFailure.notSupportedText' },
+        tips: [{ key: 'importFailure.tips.saveAsXlsx' }],
       }
   }
 }

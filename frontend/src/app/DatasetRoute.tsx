@@ -9,7 +9,6 @@ import {
   type Location,
 } from 'react-router-dom'
 import { checks } from '../engine/findings'
-import { openFindings } from '../engine/priority'
 import { suggestedColumn } from '../engine/suggestedColumn'
 import type { ColumnKind, Dataset, DatasetNote, Workspace } from '../engine/types'
 import { ColumnDetails } from '../features/columns/ColumnDetails'
@@ -322,7 +321,6 @@ function DatasetScreens({ workspace, source }: { workspace: Workspace; source: D
         section: missing ? null : section === 'report' ? 'overview' : section,
         path:
           section === 'report' ? paths.overview(id) : (background?.pathname ?? location.pathname),
-        openFindings: report && openFindings(report, marks),
       }}
       unsavedId={store.hasSaveError(id) ? id : undefined}
       focused={!missing && section === 'report'}

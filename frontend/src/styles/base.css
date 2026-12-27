@@ -106,6 +106,10 @@ h1 {
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+/* Tabloda, yerinde duran başlığın altından başlar (`useHeadHeight.ts`). */
+::-webkit-scrollbar-track {
+  margin-top: var(--head-height, 0);
+}
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;

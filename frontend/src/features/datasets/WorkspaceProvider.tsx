@@ -38,14 +38,9 @@ function mergeDemoWorkspace(notes: DatasetNote[], saved?: Workspace): Workspace 
   }
 }
 
-function orderWorkspaces(workspaces: Workspace[], locale: string) {
-  return [...workspaces].sort(
-    (a, b) =>
-      Number(a.isDemo) - Number(b.isDemo) ||
-      (b.uploadedAt ?? b.lastOpenedAt ?? 0) - (a.uploadedAt ?? a.lastOpenedAt ?? 0) ||
-      a.name.localeCompare(b.name, locale),
-  )
-}
+/** Dosya gezginlerindeki gibi: "rapor 2", "rapor 10"dan önce gelir. */
+const orderWorkspaces = (workspaces: Workspace[], locale: string) =>
+  workspaces.sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }))
 
 function describe(reason: unknown): Message {
   if (!(reason instanceof AnalysisError)) return { key: 'errors.datasetFailed' }
@@ -177,7 +172,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const importFiles = useCallback(
-    async (files: File[]) => {
+    async (files: File[], sheet?: string) => {
       if (!files.length) return null
       importRun.current?.abort()
       const run = new AbortController()
@@ -199,7 +194,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       progress({ step: 'read' })
       setPending((count) => count + 1)
       try {
-        const { dataset, report } = await analyzeFile(file, { signal, onProgress: progress })
+        const result = await analyzeFile(file, { signal, onProgress: progress }, sheet)
+        if ('sheets' in result) {
+          setImporting({ status: 'choosing', name: file.name, file, sheets: result.sheets })
+          return null
+        }
+        const { dataset, report } = result
         if (!report) return fail({ code: 'not-started' })
         progress({
           step: 'save',

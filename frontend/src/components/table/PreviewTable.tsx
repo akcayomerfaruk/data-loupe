@@ -1,3 +1,4 @@
+import { useHeadHeight } from '../useHeadHeight'
 import { Tooltip } from '../Tooltip'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, FunnelX } from 'lucide-react'
@@ -19,6 +20,7 @@ interface Props {
 export function PreviewTable({ dataset, visible, rows, sort, onSort, empty }: Props) {
   const { t, formatNumber } = useI18n()
   const viewport = useRef<HTMLDivElement>(null)
+  useHeadHeight(viewport)
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const close = useCallback(() => {

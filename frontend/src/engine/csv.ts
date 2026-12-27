@@ -105,10 +105,32 @@ export function parseCsv(
   }
 
   const [header, ...sourceRows] = data
-  if (!header?.some((value) => value.trim()) || !sourceRows.length) {
+  const rows = sourceRows.map((row, index) => {
+    if (row.length > header.length) {
+      throw new CsvError({
+        code: 'extra-fields',
+        row: index + 1,
+        sheetRow: sheetRowOf(text, parsed.meta.delimiter, index + 1),
+        expected: header.length,
+        found: row.length,
+        delimiter,
+        cells: row.slice(-shownCells).map((cell) => cell.slice(0, excerptLength)),
+      })
+    }
+    return header.map((_, column) => row[column] ?? '')
+  })
+  return buildDataset({ id, name, delimiter, header, rows }, options)
+}
+
+/** Okunan tabloyu veri setine çevirir. CSV ve Excel aynı yoldan geçer. */
+export function buildDataset(
+  table: Pick<Dataset, 'id' | 'name' | 'delimiter' | 'rows'> & { header: string[] | undefined },
+  { isDemo = false, onProgress }: ParseOptions = {},
+): Dataset {
+  const { id, name, delimiter, header, rows } = table
+  if (!header?.some((value) => value.trim()) || !rows.length) {
     throw new CsvError({ code: 'no-data' })
   }
-
   const usedNames = new Set<string>()
   const names = header.map((value) => {
     const baseName = value.trim()
@@ -119,28 +141,13 @@ export function parseCsv(
     usedNames.add(name)
     return name
   })
-  const rows = sourceRows.map((row, index) => {
-    if (row.length > names.length) {
-      throw new CsvError({
-        code: 'extra-fields',
-        row: index + 1,
-        sheetRow: sheetRowOf(text, parsed.meta.delimiter, index + 1),
-        expected: names.length,
-        found: row.length,
-        delimiter,
-        cells: row.slice(-shownCells).map((cell) => cell.slice(0, excerptLength)),
-      })
-    }
-    return names.map((_, column) => row[column] ?? '')
-  })
-
   return {
     profileVersion: currentProfileVersion,
     id,
     name,
-    isDemo: options.isDemo ?? false,
+    isDemo,
     delimiter,
     rows,
-    ...profileData(names, rows, delimiter !== ',', options.onProgress),
+    ...profileData(names, rows, delimiter !== ',', onProgress),
   }
 }

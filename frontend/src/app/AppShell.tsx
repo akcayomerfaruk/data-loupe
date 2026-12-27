@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Toast } from '../components/Toast'
 import { demo } from '../engine/demo'
 import type { Workspace } from '../engine/types'
-import { useWorkspaces } from '../features/datasets/workspaceContext'
+import { latestUpload, useWorkspaces } from '../features/datasets/workspaceContext'
 import { WorkspaceProvider } from '../features/datasets/WorkspaceProvider'
 import { rememberFindings } from '../features/findings/useFindings'
 import { useI18n } from '../i18n'
@@ -45,9 +45,9 @@ function Shell() {
     if (undoPlace !== null && undoPlace !== place) dismissFeedback()
   }, [undoPlace, place, dismissFeedback])
 
-  async function importFiles(files: File[]) {
+  async function importFiles(files: File[], sheet?: string) {
     if (!files.length) return
-    const result = store.importFiles(files)
+    const result = store.importFiles(files, sheet)
     if (pathname !== paths.welcome) await navigate(paths.welcome, { state: { returns: true } })
     const imported = await result
     if (!imported) return
@@ -63,7 +63,7 @@ function Shell() {
       return false
     }
     if (id === store.activeId) {
-      const next = workspaces.find((item) => item.id !== id && !item.isDemo)?.id ?? demo.id
+      const next = latestUpload(workspaces, id)?.id ?? demo.id
       store.activate(next)
       if (!store.isUnsaved(next)) rememberActiveDataset(next)
     }
@@ -73,7 +73,7 @@ function Shell() {
   }
 
   const context: ShellContext = {
-    importFiles: (files) => void importFiles(files),
+    importFiles: (files, sheet) => void importFiles(files, sheet),
     deleteDataset,
   }
 

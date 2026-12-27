@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { ChevronDown, Lightbulb, Share, TriangleAlert } from 'lucide-react'
 import { CopyButton } from '../../components/CopyButton'
 import type { FindingMark } from '../../engine/types'
-import { useSmoothHeight } from '../../components/useSmoothHeight'
+import { ShortList } from '../../components/ShortList'
 import { useI18n } from '../../i18n'
 import { canShare, copyText, shareText } from '../../platform/share'
 import type { Advice } from './findingAdvice'
@@ -49,34 +49,6 @@ export function ExcelNote() {
   return <p className="excel-note">{t('common.excelNote')}</p>
 }
 
-/** Uzun listenin önce başını gösterir. Çok uzun listenin kalanı yalnızca kopyada bulunur. */
-const maximumShown = 1000
-
-function useShortList<Item, Element extends HTMLElement>(items: Item[], short: number) {
-  const { t } = useI18n()
-  const [open, setOpen] = useState(false)
-  const element = useSmoothHeight<Element>(open)
-  const shown = items.slice(0, open ? maximumShown : short)
-  const rest = items.length - maximumShown
-  return {
-    element,
-    open,
-    shown,
-    toggle:
-      items.length > short ? (
-        <button
-          type="button"
-          className="text-button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? t('findings.showLess') : t('findings.showAllRows', { count: items.length })}
-        </button>
-      ) : null,
-    rest: open && rest > 0 ? <p>{t('findings.restCopied', { count: rest })}</p> : null,
-  }
-}
-
 /** Satır numaraları. */
 export function RowList({
   title,
@@ -87,25 +59,19 @@ export function RowList({
   items: string[]
   short: number
 }) {
-  const { element, shown, toggle, rest, open } = useShortList<string, HTMLParagraphElement>(
-    items,
-    short,
-  )
+  const { t } = useI18n()
   return (
-    <div className="row-list">
+    <div>
       <h3>{title}</h3>
-      <p
-        ref={element}
+      <ShortList
         className="row-numbers"
-        tabIndex={open ? 0 : undefined}
-        role={open ? 'group' : undefined}
-        aria-label={open ? title : undefined}
+        count={items.length}
+        short={short}
+        label={title}
+        rest={(count) => t('common.restCopied', { count })}
       >
-        {shown.join(', ')}
-        {shown.length < items.length ? '…' : null}
-      </p>
-      {rest}
-      {toggle}
+        {(limit) => items.slice(0, limit).join(', ') + (limit < items.length ? '…' : '')}
+      </ShortList>
     </div>
   )
 }
@@ -121,33 +87,39 @@ export function EvidenceTable({
   rows: ReactNode[][]
   short?: number
 }) {
-  const { element, shown, toggle, rest } = useShortList<ReactNode[], HTMLDivElement>(rows, short)
+  const { t } = useI18n()
   return (
-    <div className="evidence">
-      <div className="evidence-frame" ref={element}>
-        <table className="evidence-table" aria-label={label}>
-          <thead>
-            <tr>
-              {header.map((name, index) => (
-                <th scope="col" key={index}>
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((cells, row) => (
-              <tr key={row}>
-                {cells.map((cell, index) => (
-                  <td key={index}>{cell}</td>
+    <div>
+      <ShortList
+        className="evidence-frame"
+        count={rows.length}
+        short={short}
+        label={label}
+        rest={(count) => t('common.restCopied', { count })}
+      >
+        {(limit) => (
+          <table className="evidence-table" aria-label={label}>
+            <thead>
+              <tr>
+                {header.map((name, index) => (
+                  <th scope="col" key={index}>
+                    {name}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {rest}
-      {toggle}
+            </thead>
+            <tbody>
+              {rows.slice(0, limit).map((cells, row) => (
+                <tr key={row}>
+                  {cells.map((cell, index) => (
+                    <td key={index}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </ShortList>
     </div>
   )
 }

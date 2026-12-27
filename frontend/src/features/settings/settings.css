@@ -15,12 +15,6 @@
 .settings-panel h2:focus {
   outline: none;
 }
-.settings-caption {
-  margin: 4px 0 16px;
-  color: var(--muted);
-  font-size: var(--text-body);
-  line-height: 1.45;
-}
 
 /* Görünüm */
 .appearance-options {
@@ -53,43 +47,8 @@
 a.settings-row {
   text-decoration: none;
 }
-:is(a, button).settings-row:hover {
+a.settings-row:hover {
   color: var(--green);
-}
-.licenses-dialog {
-  width: min(640px, calc(100vw - 28px - var(--safe-left) - var(--safe-right)));
-}
-.licenses-dialog summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: var(--tap);
-  padding: 13px 0;
-  font-size: var(--text-control);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.licenses-dialog summary svg {
-  flex: none;
-  color: var(--muted);
-}
-.licenses-dialog summary small {
-  color: var(--muted);
-  font-size: var(--text-small);
-  font-weight: 500;
-}
-.licenses-dialog details + details {
-  border-top: 1px solid var(--line);
-}
-.licenses-dialog pre {
-  margin: 0 0 14px;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--text-small);
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 @media (max-width: 860px) {
   .settings-page {

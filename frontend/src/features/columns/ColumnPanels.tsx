@@ -1,9 +1,7 @@
-import { useId, useState } from 'react'
 import { ArrowRight, Pencil } from 'lucide-react'
-import { useSmoothHeight } from '../../components/useSmoothHeight'
+import { ShortList } from '../../components/ShortList'
 import { ChartFrame } from '../../components/charts/ChartFrame'
 import { CopyButton } from '../../components/CopyButton'
-import { PreviewPagination } from '../../components/table/PreviewPagination'
 import type { ColumnStatistics } from '../../engine/columnStatistics'
 import type { ChartBar } from '../../engine/types'
 import { useI18n } from '../../i18n'
@@ -12,20 +10,13 @@ import { copyText } from '../../platform/share'
 /** Bir kimliğin hücresinde yazılan en çok satır numarası. Hepsi kopyalanan listededir. */
 const shownRows = 6
 const shortList = 5
-const firstSize = 10
 
 /** Birden çok kez geçen kimlikler ve dosyadaki satırları. Önce beşi görünür, kalanı istenince açılır. */
 export function RepeatedIds({ stats }: { stats: Extract<ColumnStatistics, { type: 'id' }> }) {
   const { t, formatNumber } = useI18n()
-  const listId = useId()
-  const [open, setOpen] = useState(false)
-  const [page, setPage] = useState(0)
-  const [size, setSize] = useState(firstSize)
-  const table = useSmoothHeight<HTMLDivElement>(open)
   const { repeated } = stats
   if (!repeated.length)
     return <ChartFrame title={t('columns.repeatedIds')} summary={t('columns.allUnique')} />
-  const start = open ? page * size : 0
   const header = [t('columns.id'), t('columns.times'), t('columns.rows')]
   const list = () =>
     [
@@ -41,29 +32,26 @@ export function RepeatedIds({ stats }: { stats: Extract<ColumnStatistics, { type
       action={<CopyButton label={t('common.copyList')} onCopy={() => copyText(list())} />}
       note={t('common.excelNote')}
     >
-      <div
-        ref={table}
-        id={listId}
+      <ShortList
         className="repeated-ids"
-        key={page + '-' + size}
-        tabIndex={0}
-        role="region"
-        aria-label={t('columns.repeatedIds')}
+        count={repeated.length}
+        short={shortList}
+        label={t('columns.repeatedIds')}
+        rest={(count) => t('common.restCopied', { count })}
       >
-        <table>
-          <thead>
-            <tr>
-              {header.map((name) => (
-                <th scope="col" key={name}>
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {repeated
-              .slice(start, start + (open ? size : shortList))
-              .map(({ label, count, rows }) => (
+        {(limit) => (
+          <table>
+            <thead>
+              <tr>
+                {header.map((name) => (
+                  <th scope="col" key={name}>
+                    {name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {repeated.slice(0, limit).map(({ label, count, rows }) => (
                 <tr key={label}>
                   <th scope="row" translate="no">
                     {label}
@@ -77,37 +65,10 @@ export function RepeatedIds({ stats }: { stats: Extract<ColumnStatistics, { type
                   </td>
                 </tr>
               ))}
-          </tbody>
-        </table>
-      </div>
-      {open && repeated.length > firstSize ? (
-        <PreviewPagination
-          total={repeated.length}
-          page={page}
-          size={size}
-          onPage={setPage}
-          onSize={(next) => {
-            setPage(0)
-            setSize(next)
-          }}
-        />
-      ) : null}
-      {repeated.length > shortList ? (
-        <button
-          type="button"
-          className="text-button"
-          aria-expanded={open}
-          aria-controls={listId}
-          onClick={() => {
-            setPage(0)
-            setOpen(!open)
-          }}
-        >
-          {open
-            ? t('charts.showLess')
-            : t('columns.showRestIds', { count: repeated.length - shortList })}
-        </button>
-      ) : null}
+            </tbody>
+          </table>
+        )}
+      </ShortList>
     </ChartFrame>
   )
 }

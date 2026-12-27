@@ -49,12 +49,6 @@ export function findingProgress(
   }
 }
 
-/** Kullanıcının henüz karar vermediği bulguların sayısı. */
-export function openFindings(report: FindingsReport, marks: Record<string, FindingMark> = {}) {
-  const { total, handled } = findingProgress(listFindings(report), marks)
-  return total - handled
-}
-
 /** Bir kontrolün ekrandaki kartları. */
 export function cardsOf(report: FindingsReport, check: Check): Finding[] {
   return check === 'repeat' ? report.repeat.slice(0, 1) : report[check]

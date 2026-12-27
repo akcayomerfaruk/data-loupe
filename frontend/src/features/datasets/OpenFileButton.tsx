@@ -1,7 +1,17 @@
 import { useRef, type ReactNode } from 'react'
 import { useI18n } from '../../i18n'
 
-/** CSV seçtiren düğme. */
+// Telefonlar uzantıyı değil türü tanır.
+const accepted = [
+  '.csv',
+  '.xlsx',
+  '.xlsm',
+  'text/csv',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel.sheet.macroEnabled.12',
+].join()
+
+/** CSV veya Excel dosyası seçtiren düğme. */
 export function OpenFileButton({
   className,
   children,
@@ -18,8 +28,8 @@ export function OpenFileButton({
       <input
         ref={input}
         type="file"
-        name="csv"
-        accept=".csv,text/csv"
+        name="file"
+        accept={accepted}
         aria-label={t('upload.input')}
         hidden
         onChange={(event) => {

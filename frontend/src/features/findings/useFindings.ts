@@ -9,9 +9,6 @@ export function rememberFindings(dataset: Dataset, report: FindingsReport) {
   cache.set(dataset, report)
 }
 
-/** Bulgular daha önce hesaplandıysa verir, hesabı başlatmaz. */
-export const knownFindings = (dataset: Dataset) => cache.get(dataset)
-
 export interface Findings {
   /** Hesap sürerken ve yapılamadığında yoktur. */
   report?: FindingsReport

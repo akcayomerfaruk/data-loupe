@@ -9,7 +9,7 @@ import { useShell } from './shellContext'
 
 /** Üst çubuktaki açık dosya. Dokununca öbür dosyalar ve ayarlar açılır. */
 export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boolean }) {
-  const { t } = useI18n()
+  const { t, formatNumber } = useI18n()
   const { workspaces, activeId } = useWorkspaces()
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
@@ -42,10 +42,22 @@ export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boole
           const rect = trigger.current.getBoundingClientRect()
           const { style } = event.currentTarget
           style.top = `${rect.bottom + 6}px`
+          // Kısa pencerede yalnızca dosya listesi kayar, alttaki düğmeler görünür kalır.
+          style.maxHeight = `calc(100dvh - ${rect.bottom + 14}px)`
           style.right = `${Math.max(8, document.documentElement.clientWidth - rect.right)}px`
+        }}
+        onToggle={(event) => {
+          if (event.newState === 'open')
+            event.currentTarget
+              .querySelector('[aria-current="true"]')
+              ?.scrollIntoView({ block: 'nearest' })
         }}
       >
         <nav aria-label={t('app.files')}>
+          <p className="list-heading" aria-hidden="true">
+            {t('app.files')}
+            <span className="count-badge">{formatNumber(workspaces.length)}</span>
+          </p>
           <ul>
             {workspaces.map((workspace) => (
               <li key={workspace.id}>
@@ -61,28 +73,26 @@ export function FileMenu({ name, onDatasets }: { name: string; onDatasets: boole
               </li>
             ))}
           </ul>
+          {/* Dosyalar sayfasında ikisi de zaten ekrandadır. */}
           {onDatasets ? null : (
-            <button
-              type="button"
-              className="list-row"
-              onClick={() => {
-                close()
-                setAdding(true)
-              }}
-            >
-              <Plus size={18} aria-hidden="true" />
-              <span>{t('upload.add')}</span>
-            </button>
+            <div className="file-menu-actions">
+              <button
+                type="button"
+                className="list-row"
+                onClick={() => {
+                  close()
+                  setAdding(true)
+                }}
+              >
+                <Plus size={18} aria-hidden="true" />
+                <span>{t('upload.add')}</span>
+              </button>
+              <Link className="list-row" to={paths.datasets} onClick={close}>
+                <Settings2 size={18} aria-hidden="true" />
+                <span>{t('datasets.title')}</span>
+              </Link>
+            </div>
           )}
-          <Link
-            className="list-row"
-            to={paths.datasets}
-            aria-current={onDatasets ? 'page' : undefined}
-            onClick={close}
-          >
-            <Settings2 size={18} aria-hidden="true" />
-            <span>{t('datasets.title')}</span>
-          </Link>
         </nav>
       </div>
       {adding ? <AddFileDialog onFiles={importFiles} onDismiss={() => setAdding(false)} /> : null}

@@ -249,6 +249,48 @@
   font-size: 0.9375rem;
   line-height: 1.6;
 }
+/* Excel sayfaları. Satırlar, Dosyalar listesindeki gibi üstüne gelince belli olur. */
+.sheet-hint {
+  margin: 18px 0 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.import-card .sheet-list {
+  max-height: 22rem;
+  margin: 0 -10px;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.sheet-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--text);
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+.sheet-list button:hover {
+  background: var(--hover);
+}
+.sheet-list button:focus-visible {
+  outline-offset: -3px;
+}
+.sheet-list svg {
+  flex: none;
+  color: var(--green);
+}
+.sheet-list span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 /* Dosyadaki hatalı satır */
 .failed-row {
   margin-top: 14px;

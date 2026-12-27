@@ -14,14 +14,17 @@ export function useSmoothHeight<Element extends HTMLElement>(state: boolean | st
       before.state !== state &&
       before.height !== height &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
+    ) {
+      // Kendi içinde kayan listede `clip`, kaydırma çubuğunun yerini siler ve içerik oynar.
+      const overflow = getComputedStyle(node).overflowY === 'visible' ? 'clip' : 'hidden'
       node.animate(
         [
-          { height: `${before.height}px`, overflow: 'clip' },
-          { height: `${height}px`, overflow: 'clip' },
+          { height: `${before.height}px`, overflow },
+          { height: `${height}px`, overflow },
         ],
         { duration: height > before.height ? 200 : 150, easing: 'cubic-bezier(.22,.8,.26,1)' },
       )
+    }
     last.current = { state, height }
   })
   return element
