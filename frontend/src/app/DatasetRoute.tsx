@@ -430,6 +430,10 @@ function DatasetScreens({ workspace, source }: { workspace: Workspace; source: D
                   findings={findings}
                   notes={workspace.notes}
                   marks={marks}
+                  settings={workspace.report}
+                  onSettings={(report) => {
+                    void updateWorkspace(workspace, source, { type: 'set-report', report })
+                  }}
                   heading={
                     <>
                       <Link

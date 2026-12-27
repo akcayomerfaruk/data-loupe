@@ -393,3 +393,72 @@ a:is(.primary-button, .secondary-button, .text-button) {
     flex: 0 1 max(15rem, calc(var(--fit) + 8rem));
   }
 }
+
+/* Uygulamadaki bütün işaret kutuları. */
+input[type='checkbox'] {
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--check-line);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+}
+input[type='checkbox']:hover:not(:disabled) {
+  border-color: var(--action);
+}
+input[type='checkbox']:is(:checked, :indeterminate) {
+  border-color: var(--action);
+  background: var(--action);
+}
+input[type='checkbox']::before {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border: solid var(--on-action);
+  border-width: 0 2px 2px 0;
+  border-radius: 1px;
+  opacity: 0;
+  transform: translateY(-1px) rotate(45deg) scale(0.4);
+}
+input[type='checkbox']:checked::before {
+  opacity: 1;
+  transform: translateY(-1px) rotate(45deg);
+}
+/* Yarım seçimde tik yerine çizgi görünür. */
+input[type='checkbox']:indeterminate::before {
+  width: 9px;
+  height: 0;
+  border-width: 0 0 2px;
+  opacity: 1;
+  transform: none;
+}
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  input[type='checkbox'] {
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
+  input[type='checkbox']::before {
+    transition:
+      opacity 120ms,
+      transform 160ms var(--ease-out);
+  }
+}
+/* Yüksek karşıtlıkta zemin renkleri silinir, tarayıcının kendi kutusu görünür. */
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    appearance: auto;
+  }
+  input[type='checkbox']::before {
+    content: none;
+  }
+}

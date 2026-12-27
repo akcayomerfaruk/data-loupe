@@ -2,7 +2,15 @@ import { jsPDF } from 'jspdf'
 import type { I18n } from '../../i18n'
 import boldFont from './fonts/manrope-bold.ttf?url'
 import regularFont from './fonts/manrope-regular.ttf?url'
-import { isNumbered, labelStep, peakIndex, type ReportChart } from './reportCharts'
+import {
+  isBarChart,
+  isNumbered,
+  labelStep,
+  peakIndex,
+  type BarChart,
+  type FigureChart,
+} from './reportCharts'
+import { drawFigure, figureTextSize, type FigureColor } from './drawFigure'
 import { splitFindings, type ReportContent, type ReportFinding } from './reportContent'
 
 // Kâğıt her temada beyazdır. Renkler tokens.css dosyasındaki `.paper` ile aynıdır.
@@ -20,6 +28,24 @@ const colors = {
   rest: '#b8c3be',
   surface: '#f5f7f3',
   attention: '#c77b2b',
+}
+// Grafiklerin tokens.css içindeki adlarla kullandığı renkler.
+const figureColors: Record<FigureColor, string> = {
+  ink: colors.ink,
+  muted: colors.muted,
+  line: colors.line,
+  'line-active': '#8fa39a',
+  'green-light': colors.accentLight,
+  'chart-fill': colors.fill,
+  outlier: colors.attention,
+  'category-1': '#1f7a55',
+  'category-2': '#3f7fc4',
+  'category-3': '#bd8018',
+  'category-4': '#8a63c7',
+  'category-5': '#cf5a3c',
+  'category-6': '#00959e',
+  'category-7': '#9a7d14',
+  'category-rest': colors.rest,
 }
 // A4, nokta (1/72 inç) ile.
 const page = { width: 595.28, height: 841.89, side: 48, top: 48, bottom: 56 }
@@ -339,7 +365,11 @@ export async function createReportPdf(
     content.charts.map((chart) => [
       ...inCard(chart.title, styles.item),
       ...(chart.caption ? inCard(chart.caption, styles.body) : []),
-      chart.type === 'rows' ? rowChart(chart) : barChart(chart),
+      !isBarChart(chart)
+        ? figure(chart)
+        : chart.type === 'rows'
+          ? rowChart(chart)
+          : barChart(chart),
     ]),
   )
   section(
@@ -447,7 +477,7 @@ export async function createReportPdf(
     ]
   }
 
-  function barChart(chart: ReportChart): Row {
+  function barChart(chart: BarChart): Row {
     const { bars, edges, adjacent } = chart
     const plot = 96
     const top = 22
@@ -491,7 +521,76 @@ export async function createReportPdf(
     }
   }
 
-  function rowChart(chart: ReportChart): Row {
+  /** Önizlemedeki şekillerin aynısı. */
+  function figure(chart: FigureChart): Row {
+    const { size } = styles.small
+    const { shapes, height } = drawFigure(chart, {
+      width: width - 2 * inset,
+      size,
+      measure: (value, style) =>
+        pen.measure(value, {
+          ...(style === 'small' ? styles.small : styles.peak),
+          size: size * figureTextSize[style],
+        }),
+    })
+    const top = 10
+    return {
+      height: top + height,
+      draw: (start) => {
+        const left = page.side + inset
+        const down = start + top
+        const path = (points: [number, number][], mode: 'F' | 'S') => {
+          const steps = points.slice(1).map(([x, y], i) => [x - points[i][0], y - points[i][1]])
+          doc.lines(steps, left + points[0][0], down + points[0][1], [1, 1], mode, mode === 'F')
+        }
+        for (const shape of shapes) {
+          const color = figureColors[shape.color]
+          switch (shape.type) {
+            case 'rect':
+              doc
+                .setFillColor(color)
+                .roundedRect(
+                  left + shape.x,
+                  down + shape.y,
+                  shape.width,
+                  shape.height,
+                  Math.min(shape.radius, shape.width / 2),
+                  Math.min(shape.radius, shape.width / 2),
+                  'F',
+                )
+              break
+            case 'circle':
+              doc.setFillColor(color).circle(left + shape.x, down + shape.y, shape.radius, 'F')
+              break
+            case 'area':
+              doc.setFillColor(color)
+              path(shape.points, 'F')
+              break
+            case 'line':
+              doc.setDrawColor(color).setLineWidth(shape.width)
+              doc.setLineDashPattern(shape.dashed ? [size * 0.3, size * 0.3] : [], 0)
+              path(shape.points, 'S')
+              doc.setLineDashPattern([], 0)
+              break
+            case 'text':
+              pen.write(
+                clean(shape.value),
+                left + shape.x,
+                down + shape.y,
+                {
+                  size: size * figureTextSize[shape.style],
+                  weight: shape.style === 'small' ? 'normal' : 'bold',
+                  color,
+                },
+                shape.align,
+              )
+          }
+        }
+      },
+    }
+  }
+
+  function rowChart(chart: BarChart): Row {
     const { bars } = chart
     const step = 20
     const span = width - 2 * inset

@@ -65,29 +65,6 @@
 .visible-column-list label:hover {
   background: var(--green-light);
 }
-.visible-column-list input {
-  appearance: none;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line-strong);
-  width: 17px;
-  height: 17px;
-  flex: none;
-  border-radius: 5px;
-  background: var(--panel);
-}
-.visible-column-list input:checked {
-  background: var(--action);
-  border-color: var(--action);
-}
-.visible-column-list input:checked::before {
-  content: '';
-  width: 5px;
-  height: 9px;
-  border: solid var(--on-action);
-  border-width: 0 2px 2px 0;
-  transform: translateY(-1px) rotate(45deg);
-}
 .visible-column-list span {
   flex: 1;
   overflow-wrap: anywhere;

@@ -3,7 +3,17 @@ import { parseCsv } from '../../engine/csv'
 import { demo } from '../../engine/demo'
 import { inspectAll } from '../../engine/findings'
 import { createI18n } from '../../i18n'
-import { isNumbered, labelStep, peakIndex, reportCharts } from './reportCharts'
+import { drawFigure } from './drawFigure'
+import {
+  addedCharts,
+  chartKey,
+  columnCharts,
+  isBarChart,
+  isNumbered,
+  labelStep,
+  peakIndex,
+  reportCharts,
+} from './reportCharts'
 import { reportFileName, reportFindings } from './reportContent'
 
 const tr = createI18n('tr')
@@ -101,6 +111,85 @@ describe('rapordaki grafikler', () => {
     expect(labelStep(months)).toBe(1)
     const bars = Array.from({ length: 24 }, () => ({ label: 'Haz 25', count: 1, written: '1' }))
     expect(labelStep({ ...months, bars })).toBe(4)
+  })
+})
+
+describe('eklenebilen grafikler', () => {
+  const index = (name: string) => demo.columns.findIndex((column) => column.name === name)
+  const chartsOf = (name: string) => columnCharts(tr, demo, index(name))
+  const names = (name: string) => chartsOf(name).map((chart) => chart.name)
+
+  it('her sütun türünün Sütunlar ekranındaki bütün grafikleri vardır', () => {
+    expect(names('Birim Fiyat')).toEqual([
+      'Dağılım',
+      'Kutu grafiği',
+      'Kümülatif dağılım',
+      'Gruplara göre kutular',
+    ])
+    expect(names('Şehir')).toEqual(['Kategori oranları', 'Halka grafik', '%100 yığılmış çubuk'])
+    expect(names('Sipariş Tarihi')).toEqual(['Aylık kayıtlar', 'Haftanın günleri', 'Zaman içinde'])
+    expect(names('Müşteri Yorumu')).toEqual(['Karakter sayısı', 'Kelime sayısı'])
+    expect(names('Sipariş No')).toEqual(['Kimlik özeti', 'Tekrarlanan kimlikler'])
+    expect(names('Kupon Kodu')).toEqual([])
+  })
+
+  it('dilimler ve yığın bütün dolu kayıtları kapsar', () => {
+    for (const chart of chartsOf('Şehir'))
+      if (chart.type === 'ring' || chart.type === 'stacked')
+        expect(chart.parts.reduce((sum, { count }) => sum + count, 0)).toBe(1500)
+  })
+
+  it('kendiliğinden gelen grafik, eklenen aynı grafikle aynı anahtarı taşır', () => {
+    const keys = new Set(chartsOf('Birim Fiyat').map(({ key }) => key))
+    expect(keys).toContain(reportCharts(tr, demo)[2].key)
+  })
+
+  it('seçilen gruba göre çizer, türe uymayanı ve olmayan sütunu atlar', () => {
+    const column = index('Birim Fiyat')
+    const reference = { column, id: 'groups', group: index('Şehir') }
+    const charts = addedCharts(tr, demo, [
+      reference,
+      { column, id: 'donut' },
+      { column: 99, id: 'box' },
+    ])
+    expect(charts.map(({ key }) => key)).toEqual([chartKey(reference)])
+    expect(charts[0].title).toBe('Birim Fiyat: Şehir gruplarına göre kutular')
+    expect(charts[0].caption).toContain('grup burada yok')
+  })
+
+  it('hiçbir çizim dar veya geniş kâğıdın dışına taşmaz', () => {
+    const size = 10
+    const widthOf = (text: string, style: string) =>
+      text.length * size * (style === 'figure' ? 1.2 : 0.6)
+    const charts = demo.columns.flatMap((_, column) => columnCharts(tr, demo, column))
+    const figures = charts.filter((chart) => !isBarChart(chart))
+    expect(new Set(figures.map(({ type }) => type)).size).toBe(6)
+    for (const chart of figures)
+      for (const width of [260, 480, 800]) {
+        if (isBarChart(chart)) continue
+        const { shapes, height } = drawFigure(chart, { width, size, measure: widthOf })
+        for (const shape of shapes) {
+          const xs =
+            shape.type === 'text'
+              ? [0, widthOf(shape.value, shape.style)].map(
+                  (x) =>
+                    shape.x +
+                    x -
+                    { left: 0, center: 0.5, right: 1 }[shape.align] *
+                      widthOf(shape.value, shape.style),
+                )
+              : shape.type === 'rect'
+                ? [shape.x, shape.x + shape.width]
+                : shape.type === 'circle'
+                  ? [shape.x - shape.radius, shape.x + shape.radius]
+                  : shape.points.map(([x]) => x)
+          const where = `${chart.title} ${width} ${shape.type}`
+          expect(xs.every(Number.isFinite), where).toBe(true)
+          expect(Math.min(...xs), where).toBeGreaterThanOrEqual(-size / 2)
+          expect(Math.max(...xs), where).toBeLessThanOrEqual(width + size / 2)
+          if (shape.type === 'text') expect(shape.y, where).toBeLessThanOrEqual(height)
+        }
+      }
   })
 })
 

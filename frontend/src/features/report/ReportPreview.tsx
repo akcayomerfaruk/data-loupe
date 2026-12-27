@@ -1,6 +1,7 @@
 import { Logo } from '../../components/Logo'
 import { useI18n } from '../../i18n'
-import { isNumbered, labelStep, peakIndex, type ReportChart } from './reportCharts'
+import { isBarChart, isNumbered, labelStep, peakIndex, type BarChart } from './reportCharts'
+import { ReportFigure } from './ReportFigure'
 import { isEmpty, splitFindings, type ReportContent, type ReportFinding } from './reportContent'
 
 /** Raporun ekrandaki hâli. PDF aynı içerikten `reportPdf.ts` ile çizilir. */
@@ -57,7 +58,13 @@ export function ReportPreview({ content }: { content: ReportContent }) {
             <div className="report-item" key={chart.key}>
               <h5>{chart.title}</h5>
               {chart.caption ? <p>{chart.caption}</p> : null}
-              {chart.type === 'rows' ? <RowChart chart={chart} /> : <BarsChart chart={chart} />}
+              {!isBarChart(chart) ? (
+                <ReportFigure chart={chart} />
+              ) : chart.type === 'rows' ? (
+                <RowChart chart={chart} />
+              ) : (
+                <BarsChart chart={chart} />
+              )}
             </div>
           ))}
         </section>
@@ -94,7 +101,7 @@ function FindingItems({ items, first }: { items: ReportFinding[]; first: number 
   ))
 }
 
-function BarsChart({ chart }: { chart: ReportChart }) {
+function BarsChart({ chart }: { chart: BarChart }) {
   const { t } = useI18n()
   const { title, bars, edges, adjacent } = chart
   const peak = peakIndex(chart)
@@ -122,7 +129,7 @@ function BarsChart({ chart }: { chart: ReportChart }) {
   )
 }
 
-function RowChart({ chart }: { chart: ReportChart }) {
+function RowChart({ chart }: { chart: BarChart }) {
   const { bars } = chart
   const peak = bars[peakIndex(chart)].count
   return (

@@ -4,6 +4,26 @@
   top: var(--browser-top);
   padding: 22px var(--card-inset) 18px;
 }
+/* Kart, sayfa en üstteyken de ekrana sığar ve kâğıttan ayrı kayar. */
+@media (min-width: 861px) and (min-height: 481px) {
+  .report-choices {
+    max-height: calc(100dvh - var(--browser-top) - 86px - var(--quick-note));
+    overflow: auto;
+  }
+  /* Kart zaten kaydığı için içindeki liste ayrıca kaymaz. */
+  .report-choices .short-list[data-expandable='true'] {
+    max-height: none;
+    margin-right: 0;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+}
+@media (min-width: 861px) and (min-height: 481px) and (hover: hover) and (pointer: fine) {
+  .report-choices {
+    padding-right: calc(var(--card-inset) - 10px);
+    scrollbar-gutter: stable;
+  }
+}
 .report-choices > p {
   margin: 4px 0 12px;
   color: var(--muted);
@@ -22,14 +42,6 @@
 }
 .report-summary {
   font-size: var(--text-control);
-}
-.report-choices input {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--chart-fill);
-  cursor: pointer;
 }
 .report-option span {
   flex: 1;
@@ -63,7 +75,7 @@
   place-items: center;
   width: var(--tap);
   height: var(--tap);
-  margin: 0 -1px 0 -13px;
+  margin: 0 -2px 0 -14px;
   cursor: pointer;
 }
 .report-group details {
@@ -80,6 +92,60 @@
 .report-group strong {
   flex: 1;
   min-width: 0;
+}
+/* Listeyi uzatan düğme, alttaki bölümün çizgisine yapışmaz. */
+.report-group .show-all {
+  margin-bottom: 12px;
+}
+/* Bölümün içindeki sütun satırı, kendi grafiklerinden biraz solda durur. */
+.report-column + .report-column {
+  border-top: 1px solid var(--line);
+}
+.report-column summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding-right: 1px;
+  font-size: var(--text-body);
+}
+.report-column strong {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.report-column summary span {
+  min-width: 1.5rem;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--green-light);
+  color: var(--green);
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.report-column summary svg {
+  flex: none;
+  color: var(--muted);
+}
+.report-column > div {
+  padding-bottom: 6px;
+}
+.report-column .report-option {
+  padding-left: 4px;
+}
+/* Grup sütunu, ait olduğu grafiğin adıyla hizalıdır. */
+.report-chart-group {
+  margin: 0 0 8px 36px;
+}
+.report-figure {
+  margin-top: 14px;
+  font-size: 0.75rem;
+}
+.report-figure svg {
+  display: block;
+  overflow: visible;
 }
 .report-problem {
   display: flex;

@@ -1,8 +1,15 @@
-import type { ColumnKind, DatasetNote, FindingMark, Workspace } from '../engine/types'
+import type {
+  ColumnKind,
+  DatasetNote,
+  FindingMark,
+  ReportSettings,
+  Workspace,
+} from '../engine/types'
 
 export type WorkspaceEdit =
   | { type: 'set-kind'; index: number; kind: ColumnKind | 'auto' }
   | { type: 'mark-finding'; key: string; mark: FindingMark | null }
+  | { type: 'set-report'; report: ReportSettings }
   | { type: 'save-note'; note: DatasetNote; original?: DatasetNote }
   | { type: 'delete-note'; original: DatasetNote }
 
@@ -42,6 +49,8 @@ export function applyWorkspaceEdit(
       else delete marks[edit.key]
       return { ...workspace, marks }
     }
+    case 'set-report':
+      return { ...workspace, report: edit.report }
     case 'save-note': {
       const { note } = edit
       const exists = workspace.notes.some(({ id }) => id === note.id)

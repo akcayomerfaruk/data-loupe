@@ -13,6 +13,8 @@
   --line: light-dark(#dfe4de, #314038);
   --line-strong: light-dark(#c3d0c5, #45574d);
   --line-active: light-dark(#82a68d, #6f9a81);
+  /* Boş işaret kutusu zeminden 3:1 ayrılır. */
+  --check-line: light-dark(#7f8f85, #7d8f84);
 
   /* Vurgu ve düğmeler */
   --green: light-dark(#22634c, #9bd6b6);
@@ -110,6 +112,13 @@
   --green: #22634c;
   --chart-fill: #368f68;
   --chart-mark: #204c38;
+  --category-1: #1f7a55;
+  --category-2: #3f7fc4;
+  --category-3: #bd8018;
+  --category-4: #8a63c7;
+  --category-5: #cf5a3c;
+  --category-6: #00959e;
+  --category-7: #9a7d14;
   --category-rest: #b8c3be;
   --green-light: #e4efe7;
   --cover-muted: #cfe3d7;

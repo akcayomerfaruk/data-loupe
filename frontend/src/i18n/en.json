@@ -1042,7 +1042,18 @@
     },
     "urgent": "Look at these first",
     "otherFindings": "Other findings",
-    "selectAll": "{name}: all"
+    "selectAll": "{name}: all",
+    "chartTitle": "{name}: {chart}",
+    "groupedBoxes": "Boxes by group",
+    "groupedBy": "{name}: boxes by {group}",
+    "moreGroups": {
+      "one": "{count} group with a lower median is not shown.",
+      "other": "{count} groups with lower medians are not shown."
+    },
+    "moreIds": {
+      "one": "There is {count} more ID.",
+      "other": "There are {count} more IDs."
+    }
   },
   "sampleNotes": {
     "overview": {

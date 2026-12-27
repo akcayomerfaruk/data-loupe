@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AlertCircle, ChevronDown, Download, LoaderCircle, LockKeyhole, Share } from 'lucide-react'
 import type { FindingsReport } from '../../engine/findings'
-import type { Dataset, FindingMark } from '../../engine/types'
+import type { Dataset, FindingMark, ReportChartReference, ReportSettings } from '../../engine/types'
 import { useI18n, type Message, type MessageKey } from '../../i18n'
 import { canShareFile, saveFile, shareFile } from '../../platform/share'
-import { reportCharts } from './reportCharts'
+import { ColumnChartChoices } from './ColumnChartChoices'
+import { addedCharts, chartKey, reportCharts, type ReportChart } from './reportCharts'
 import {
   isEmpty,
   reportFileName,
@@ -17,6 +18,7 @@ import { ReportPreview } from './ReportPreview'
 import './report.css'
 
 const pdfType = 'application/pdf'
+const chartPrefix = 'chart:'
 const loadPdf = () => import('./reportPdf')
 
 interface Choice {
@@ -33,6 +35,8 @@ export function DatasetReport({
   onRetry,
   marks,
   notes,
+  settings,
+  onSettings,
   heading,
   onNotify,
 }: {
@@ -43,15 +47,21 @@ export function DatasetReport({
   onRetry: () => void
   marks: Record<string, FindingMark>
   notes: Omit<ReportNote, 'selected'>[]
+  /** Grafik seçimleri bu dosya için hatırlanır. */
+  settings?: ReportSettings
+  onSettings: (settings: ReportSettings) => void
   heading: ReactNode
   onNotify: (message: Message) => void
 }) {
   const i18n = useI18n()
-  const { t, formatTimestamp } = i18n
+  const { t, formatNumber, formatTimestamp } = i18n
   const [today] = useState(() => Date.now())
   const [shareable] = useState(() => canShareFile(pdfType))
   // Yalnızca kullanıcının değiştirdikleri tutulur, sonradan gelen bulgular kendi seçimiyle gelir.
-  const [changed, setChanged] = useState<Record<string, boolean>>({})
+  const [changed, setChanged] = useState<Record<string, boolean>>(settings?.choices ?? {})
+  const [added, setAdded] = useState<ReportChartReference[]>(settings?.added ?? [])
+  /** Bölüm kapatılınca açılışta geri gelecek seçimler. */
+  const [paused, setPaused] = useState<ReportSettings | null>(null)
   const [working, setWorking] = useState(false)
   const [status, setStatus] = useState<MessageKey | null>(null)
 
@@ -63,7 +73,16 @@ export function DatasetReport({
   }, [])
 
   const metrics = useMemo(() => reportMetrics(i18n, dataset), [i18n, dataset])
-  const charts = useMemo(() => reportCharts(i18n, dataset), [i18n, dataset])
+  const automatic = useMemo(() => reportCharts(i18n, dataset), [i18n, dataset])
+  const extra = useMemo(() => {
+    // Sütun türü değişince eklenen grafik kendiliğinden de gelebilir, iki kez yazılmaz.
+    const keys = new Set(automatic.map(({ key }) => key))
+    return addedCharts(i18n, dataset, added).filter(({ key }) => !keys.has(key))
+  }, [i18n, dataset, added, automatic])
+  // Kâğıttaki sıra, soldaki sütunların sırasıdır.
+  const charts = [...automatic, ...extra].sort(
+    (a: ReportChart, b: ReportChart) => a.reference.column - b.reference.column,
+  )
   const checks = useMemo(
     () => (findings ? reportFindings(i18n, dataset, findings, marks) : []),
     [i18n, dataset, findings, marks],
@@ -87,6 +106,43 @@ export function DatasetReport({
   function select(choices: Choice[], selected: boolean) {
     setChanged({ ...changed, ...Object.fromEntries(choices.map(({ key }) => [key, selected])) })
     setStatus(null)
+  }
+
+  /** Bulgu ve not seçimleri hatırlanmaz, onlar her açılışta güncel duruma göre gelir. */
+  function changeCharts({ added, choices }: ReportSettings) {
+    const others = Object.entries(changed).filter(([key]) => !key.startsWith(chartPrefix))
+    setAdded(added)
+    setChanged({ ...Object.fromEntries(others), ...choices })
+    setStatus(null)
+    onSettings({ added, choices })
+  }
+
+  const chartSettings = (): ReportSettings => ({
+    added,
+    choices: Object.fromEntries(
+      Object.entries(changed).filter(([key]) => key.startsWith(chartPrefix)),
+    ),
+  })
+
+  function toggleChart(reference: ReportChartReference, selected: boolean) {
+    const key = chartKey(reference)
+    const { choices } = chartSettings()
+    delete choices[key]
+    // Sütunun gruplu grafiği tektir, yeni grup eskisinin yerini alır.
+    const others = added.filter(
+      ({ column, id }) => column !== reference.column || id !== reference.id,
+    )
+    if (automatic.some((chart) => chart.key === key))
+      changeCharts({ added: others, choices: { ...choices, [key]: selected } })
+    else changeCharts({ added: selected ? [...others, reference] : others, choices })
+  }
+
+  function toggleCharts() {
+    if (content.charts.length) {
+      setPaused(chartSettings())
+      const choices = Object.fromEntries(automatic.map(({ key }) => [key, false]))
+      changeCharts({ added: [], choices })
+    } else changeCharts(paused ?? { added: [], choices: {} })
   }
 
   async function finish(action: 'save' | 'share') {
@@ -183,7 +239,20 @@ export function DatasetReport({
               t(waiting ? 'findings.loading' : 'report.noFindings'),
             )
           )}
-          {group(t('report.charts'), charts, t('report.noCharts'))}
+          <Section
+            title={t('report.charts')}
+            empty={dataset.columns.some(({ present }) => present) ? null : t('report.noCharts')}
+            count={formatNumber(content.charts.length)}
+            checked={content.charts.length > 0}
+            disabled={!content.charts.length && !automatic.length && !paused?.added.length}
+            onToggle={toggleCharts}
+          >
+            <ColumnChartChoices
+              dataset={dataset}
+              selected={content.charts}
+              onToggle={toggleChart}
+            />
+          </Section>
           {group(t('report.notes'), noteItems, t('report.noNotes'))}
           <p className="report-privacy">
             <LockKeyhole size={18} aria-hidden="true" />
@@ -201,7 +270,7 @@ export function DatasetReport({
   )
 }
 
-/** Bölümün anahtarı hepsini birden seçer, içindekiler istenince açılır. */
+/** Bütün seçenekleri baştan belli olan bölüm. */
 function ChoiceGroup({
   title,
   items,
@@ -214,15 +283,60 @@ function ChoiceGroup({
   empty: string
   onSelect: (items: Choice[], selected: boolean) => void
 }) {
-  const { t, formatNumber } = useI18n()
-  const all = useRef<HTMLInputElement>(null)
+  const { formatNumber } = useI18n()
   const chosen = items.filter(({ selected }) => selected).length
-  const partial = chosen > 0 && chosen < items.length
+  return (
+    <Section
+      title={title}
+      empty={items.length ? null : empty}
+      count={`${formatNumber(chosen)}/${formatNumber(items.length)}`}
+      checked={chosen === items.length}
+      partial={chosen > 0 && chosen < items.length}
+      onToggle={() => onSelect(items, chosen < items.length)}
+    >
+      {items.map((item) => (
+        <label className="report-option" key={item.key}>
+          <input
+            type="checkbox"
+            checked={item.selected}
+            onChange={() => onSelect([item], !item.selected)}
+          />
+          <span>{item.title}</span>
+          {item.mark ? <small>{item.mark}</small> : null}
+        </label>
+      ))}
+    </Section>
+  )
+}
+
+/** Bölümün anahtarı hepsini birden seçer, içindekiler istenince açılır. */
+function Section({
+  title,
+  empty,
+  count,
+  checked,
+  partial = false,
+  disabled,
+  onToggle,
+  children,
+}: {
+  title: string
+  /** Seçilecek bir şey yoksa yazılan açıklama. */
+  empty: string | null
+  count: string
+  checked: boolean
+  partial?: boolean
+  disabled?: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  const { t } = useI18n()
+  const all = useRef<HTMLInputElement>(null)
   useEffect(() => {
     // Yarım seçim HTML ile verilemez.
     if (all.current) all.current.indeterminate = partial
   }, [partial])
-  if (!items.length)
+  if (empty)
     return (
       <div className="report-group report-group-title">
         <strong>{title}</strong>
@@ -237,27 +351,18 @@ function ChoiceGroup({
           ref={all}
           type="checkbox"
           aria-label={t('report.selectAll', { name: title })}
-          checked={chosen === items.length}
-          onChange={() => onSelect(items, chosen < items.length)}
+          checked={checked}
+          disabled={disabled}
+          onChange={onToggle}
         />
       </label>
       <details>
         <summary className="report-group-title">
           <strong>{title}</strong>
-          <span>{`${formatNumber(chosen)}/${formatNumber(items.length)}`}</span>
+          <span>{count}</span>
           <ChevronDown size={18} aria-hidden="true" />
         </summary>
-        {items.map((item) => (
-          <label className="report-option" key={item.key}>
-            <input
-              type="checkbox"
-              checked={item.selected}
-              onChange={() => onSelect([item], !item.selected)}
-            />
-            <span>{item.title}</span>
-            {item.mark ? <small>{item.mark}</small> : null}
-          </label>
-        ))}
+        {children}
       </details>
     </fieldset>
   )

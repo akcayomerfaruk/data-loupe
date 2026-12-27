@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import type { Dataset, DatasetNote, FindingMark } from '../engine/types'
+import type { Dataset, DatasetNote, FindingMark, ReportSettings } from '../engine/types'
 import type { Findings } from '../features/findings/useFindings'
 import { describeNotes } from '../features/notes/describeNotes'
 import { DatasetReport } from '../features/report/DatasetReport'
@@ -11,6 +11,8 @@ export function ReportPage({
   findings: { report, failed, retry },
   notes,
   marks,
+  settings,
+  onSettings,
   heading,
   onNotify,
 }: {
@@ -18,6 +20,8 @@ export function ReportPage({
   findings: Findings
   notes: DatasetNote[]
   marks: Record<string, FindingMark>
+  settings?: ReportSettings
+  onSettings: (settings: ReportSettings) => void
   /** Sayfanın başlığı. Düğmeler onun yanında durur. */
   heading: ReactNode
   onNotify: (message: Message) => void
@@ -41,6 +45,8 @@ export function ReportPage({
       findingsFailed={failed}
       onRetry={retry}
       marks={marks}
+      settings={settings}
+      onSettings={onSettings}
       notes={items}
       heading={heading}
     />

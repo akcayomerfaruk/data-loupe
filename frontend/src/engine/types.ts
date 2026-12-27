@@ -70,6 +70,20 @@ export interface DatasetNote {
 /** Kullanıcının bir bulgu için verdiği karar: incelendi veya sorun değil. */
 export type FindingMark = 'reviewed' | 'fine'
 
+/** Rapora eklenen grafik: sütunun yeri, grafiğin kimliği ve gruplu kutularda grup sütunu. */
+export interface ReportChartReference {
+  column: number
+  id: string
+  group?: number
+}
+
+/** Raporun hatırlanan grafik seçimleri. */
+export interface ReportSettings {
+  added: ReportChartReference[]
+  /** Kullanıcının değiştirdiği kutular, grafiğin anahtarına göre. */
+  choices: Record<string, boolean>
+}
+
 export interface Workspace {
   id: string
   name: string
@@ -82,4 +96,6 @@ export interface Workspace {
   notes: DatasetNote[]
   /** Bulgu anahtarına göre kararlar. Eski kayıtlarda yoktur. */
   marks?: Record<string, FindingMark>
+  /** Eski kayıtlarda yoktur. */
+  report?: ReportSettings
 }

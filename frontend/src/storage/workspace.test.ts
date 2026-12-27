@@ -68,3 +68,27 @@ describe('kontrole bağlı not', () => {
     })
   })
 })
+
+describe('rapor seçimleri', () => {
+  const report = {
+    added: [{ column: 2, id: 'groups', group: 4 }],
+    choices: { 'chart:1:months': false },
+  }
+
+  it('kaydedilir ve geri okunur', () => {
+    const changed = applyWorkspaceEdit(workspace, { type: 'set-report', report })
+    expect(parseWorkspace(changed)?.report).toEqual(report)
+  })
+
+  it('eski kayıtta yoktur, bozuk parçalar atılır', () => {
+    expect(parseWorkspace(workspace)?.report).toBeUndefined()
+    const broken = {
+      added: [{ column: -1, id: 'box' }, { column: 1 }, null, { column: 1, id: 'box', group: 'x' }],
+      choices: { a: true, b: 'evet' },
+    }
+    expect(parseWorkspace({ ...workspace, report: broken })?.report).toEqual({
+      added: [{ column: 1, id: 'box' }],
+      choices: { a: true },
+    })
+  })
+})

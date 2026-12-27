@@ -1,5 +1,12 @@
 import { checks } from '../engine/checks'
-import type { ColumnKind, Dataset, DatasetNote, FindingMark, Workspace } from '../engine/types'
+import type {
+  ColumnKind,
+  Dataset,
+  DatasetNote,
+  FindingMark,
+  ReportSettings,
+  Workspace,
+} from '../engine/types'
 
 const validKinds = new Set<ColumnKind>(['number', 'category', 'date', 'id', 'text', 'empty'])
 
@@ -65,6 +72,31 @@ export function parseWorkspace(raw: unknown): Workspace | undefined {
       if (mark === 'reviewed' || mark === 'fine') marks[key] = mark
   }
 
+  const isColumn = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isInteger(value) && value >= 0
+  let report: ReportSettings | undefined
+  if (isRecord(raw.report)) {
+    const { added, choices } = raw.report
+    report = {
+      added: (Array.isArray(added) ? added : []).flatMap((item: unknown) =>
+        isRecord(item) && isColumn(item.column) && typeof item.id === 'string'
+          ? [
+              {
+                column: item.column,
+                id: item.id,
+                ...(isColumn(item.group) && { group: item.group }),
+              },
+            ]
+          : [],
+      ),
+      choices: Object.fromEntries(
+        Object.entries(isRecord(choices) ? choices : {}).filter(
+          (entry): entry is [string, boolean] => typeof entry[1] === 'boolean',
+        ),
+      ),
+    }
+  }
+
   const notes: DatasetNote[] = []
   if (Array.isArray(raw.notes)) {
     raw.notes.forEach((item, index) => {
@@ -121,6 +153,7 @@ export function parseWorkspace(raw: unknown): Workspace | undefined {
     overrides,
     notes,
     marks,
+    report,
   }
 }
 

@@ -850,7 +850,12 @@
     },
     "urgent": "Önce bakılmalı",
     "otherFindings": "Diğer bulgular",
-    "selectAll": "{name}: hepsi"
+    "selectAll": "{name}: hepsi",
+    "chartTitle": "{name}: {chart}",
+    "groupedBoxes": "Gruplara göre kutular",
+    "groupedBy": "{name}: {group} gruplarına göre kutular",
+    "moreGroups": "Medyanı daha düşük {count} grup burada yok.",
+    "moreIds": "{count} kimlik daha var."
   },
   "sampleNotes": {
     "overview": {
