@@ -423,6 +423,12 @@ test('geniş ekranda içerik genişler, "Not al" tek satır kalır', async ({ pa
     .getByRole('figure', { name: 'Kümülatif dağılım', exact: true })
     .boundingBox())!
   expect(Math.abs(chart.x + chart.width - wide.x - wide.width)).toBeLessThan(2)
+
+  // Okunan not da kartın sonuna kadar uzanır, yarıda alta geçmez.
+  await page.goto('/datasets/demo/notes')
+  const body = (await page.locator('.note-body').boundingBox())!
+  const line = (await page.locator('.note-reader .note-actions').boundingBox())!
+  expect(Math.abs(body.width - line.width)).toBeLessThan(2)
 })
 
 test('raporda alınan not rapora eklenir', async ({ page }) => {

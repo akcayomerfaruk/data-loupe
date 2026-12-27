@@ -224,12 +224,23 @@ test('PDF önizlemedeki metni Türkçe karakterleriyle taşır, seçilmeyeni iç
   await page.goto('/datasets/demo/report')
   await openGroups(page)
   await option(page, 'Aykırı değer adayları').uncheck()
-  const { name, pages } = await savePdf(page)
-  // Üst menünün altına iner, menüyü örtmez.
-  const notice = page.locator('.toast')
-  await expect(notice).toContainText('Rapor indirildi')
-  const menu = (await page.getByRole('navigation').boundingBox())!
-  expect((await notice.boundingBox())!.y).toBeGreaterThanOrEqual(menu.y + menu.height - 16)
+  // Bildirim kısa sürede kapanır, bu yüzden PDF okunurken aynı anda bakılır.
+  const [{ name, pages }] = await Promise.all([
+    savePdf(page),
+    (async () => {
+      await expect(page.locator('.toast')).toContainText('Rapor indirildi', { timeout: 20_000 })
+      // Üst menünün altına iner, menüyü örtmez.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const edge = (selector: string) =>
+              document.querySelector(selector)?.getBoundingClientRect()
+            return (edge('.toast')?.top ?? 0) - (edge('.navigation')?.bottom ?? Infinity)
+          }),
+        )
+        .toBeGreaterThanOrEqual(-16)
+    })(),
+  ])
   expect(name).toBe('e_ticaret_2025_rapor.pdf')
   const text = pages.join(' ')
   const lines = await paper(page).locator('h3, h4, h5, p, dt, dd').allTextContents()
