@@ -393,8 +393,10 @@ test('uzun seçim listesi sayfayı kaydırmadan kendi içinde kayar', async ({ p
   await page.mouse.wheel(0, 400)
   await expect.poll(() => card.evaluate((node) => node.scrollTop)).toBeGreaterThan(200)
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
-  // Kartın içinde ikinci bir kayan liste yoktur.
-  expect(
-    await card.locator('.short-list').evaluate((node) => node.scrollHeight - node.clientHeight),
-  ).toBeLessThanOrEqual(1)
+  // Kartın içinde ikinci bir kayan liste yoktur. Liste açılırken kısa süre kırpılır, bitmesi beklenir.
+  await expect
+    .poll(() =>
+      card.locator('.short-list').evaluate((node) => node.scrollHeight - node.clientHeight),
+    )
+    .toBeLessThanOrEqual(1)
 })
