@@ -1,7 +1,7 @@
 // 1, 5 ve 15 MB'lik dosyaların açılma süresini ve bellek kullanımını Chromium'da ölçer.
 // Önce `npm run build`, sonra `npm run measure`. İsteğe bağlı: `npm run measure -- 4`
 // arayüzün işlemcisini 4 kat yavaşlatır. Hesaplar worker'da yapıldığı için onlar yavaşlamaz,
-// bu yüzden sonuç gerçek bir telefonun yerine geçmez (docs/test.md).
+// bu yüzden sonuç gerçek bir telefonun yerine geçmez (docs/testing.md).
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'

@@ -58,11 +58,9 @@ The browser tests need `npx playwright install chromium` once.
 
 ## Documentation
 
-The project guides are in Turkish.
-
-- [Architecture](docs/mimari.md): folders, layer rules, routes, storage
-- [Testing](docs/test.md): test types, accessibility checks, speed and memory measurements
-- [Deployment](docs/yayin.md): Netlify settings, security rules, release steps
+- [Architecture](docs/architecture.md): folders, layer rules, routes, storage
+- [Testing](docs/testing.md): test types, accessibility checks, speed and memory measurements
+- [Deployment](docs/deployment.md): Netlify settings, security rules, release steps
 
 ## Analysis methods
 
