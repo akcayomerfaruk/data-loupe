@@ -8,9 +8,10 @@ const option = (page: Page, name: string) => page.getByRole('checkbox', { name }
 const headings = (page: Page) => paper(page).locator('h4')
 /** Bölümlerin içindeki seçenekler kapalı gelir. */
 async function openGroups(page: Page) {
-  await expect(page.locator('.report-group summary').first()).toBeVisible()
+  await expect(page.locator('.report-group > details > summary').first()).toBeVisible()
   await expect(paper(page).getByRole('heading', { name: 'Önce bakılmalı' })).toBeVisible()
-  for (const summary of await page.locator('.report-group summary').all()) await summary.click()
+  for (const summary of await page.locator('.report-group > details > summary').all())
+    await summary.click()
 }
 
 /** PDF'in her sayfasındaki metin, sayfa sayfa. */
@@ -70,6 +71,7 @@ test('seçim önizlemeyi anında değiştirir, boş rapor kaydedilmez', async ({
   await expect(headings(page)).toHaveText(titles)
   await expect(paper(page).getByRole('img')).toHaveCount(2)
   await openGroups(page)
+  await openColumn(page, 'Sipariş Tarihi')
   await option(page, 'Haftanın günleri').check()
   await expect(paper(page).getByRole('img')).toHaveCount(3)
   await option(page, 'Eksik değerler').uncheck()
@@ -108,6 +110,112 @@ test('“Sorun değil” denen bulgu seçili gelmez, istenirse eklenir', async (
   await expect(paper(page)).not.toContainText('Aynı içerikli sütunlar')
   await option(page, 'Aynı içerikli sütunlar').check()
   await expect(paper(page)).toContainText('Şehir ve Fatura Şehri 1.500 satırın hepsinde aynı.')
+})
+
+/** Örnek verinin kaydındaki değiştirilmiş grafik kutuları. */
+const savedChoices = (page: Page) =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('veri-atlasi', 1)
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const saved = await new Promise<{ report?: { choices: Record<string, boolean> } }[]>(
+      (resolve, reject) => {
+        const request = db.transaction('workspaces').objectStore('workspaces').getAll()
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      },
+    )
+    db.close()
+    return saved.flatMap(({ report }) => Object.values(report?.choices ?? {}))
+  })
+
+/** Grafikler bölümünde sütunun satırı ve içindeki grafikler. */
+const columnRow = (page: Page, column: string) =>
+  page.locator('.report-column').filter({ has: page.getByText(column, { exact: true }) })
+const chart = (page: Page, column: string, name: string) =>
+  columnRow(page, column).getByRole('checkbox', { name })
+async function openColumn(page: Page, column: string) {
+  await columnRow(page, column).locator('summary').click()
+  await expect(columnRow(page, column).getByRole('checkbox').first()).toBeVisible()
+}
+
+test('istenen sütunun istenen grafiği eklenir, hatırlanır, PDF’e girer ve çıkarılır', async ({
+  page,
+}) => {
+  await page.goto('/datasets/demo/report')
+  await openGroups(page)
+  await page.locator('.report-choices').getByRole('button', { name: 'Tümünü göster' }).click()
+  const chosen: [string, string[]][] = [
+    ['Şehir', ['Halka grafik']],
+    ['Birim Fiyat', ['Kutu grafiği', 'Gruplara göre kutular']],
+    ['Sipariş No', ['Tekrarlanan kimlikler']],
+  ]
+  for (const [column, names] of chosen) {
+    await openColumn(page, column)
+    for (const name of names) await chart(page, column, name).check()
+  }
+  await expect(columnRow(page, 'Birim Fiyat').locator('summary')).toContainText('3')
+  await openColumn(page, 'Sipariş Tarihi')
+  await chart(page, 'Sipariş Tarihi', 'Aylık kayıtlar').uncheck()
+  // Kâğıttaki sıra, soldaki sütunların sırasıdır.
+  const titles = [
+    'Sipariş No: Tekrarlanan kimlikler',
+    'Şehir: Halka grafik',
+    'Birim Fiyat: Kutu grafiği',
+    'Birim Fiyat: Ürün Kategorisi gruplarına göre kutular',
+  ]
+  const figures = paper(page).locator('.report-item:has(.report-figure) h5')
+  await expect(figures).toHaveText(titles)
+
+  // Kayıt bitmeden yenilenirse son seçim kaybolur, bu yüzden yazılması beklenir.
+  await expect.poll(() => savedChoices(page)).toEqual([false])
+  await page.reload()
+  await openGroups(page)
+  await expect(figures).toHaveText(titles)
+  // Seçimi olan sütun, liste kısayken de görünür.
+  await openColumn(page, 'Birim Fiyat')
+  await expect(chart(page, 'Birim Fiyat', 'Kutu grafiği')).toBeChecked()
+  await openColumn(page, 'Şehir')
+
+  const text = (await savePdf(page)).pages.join(' ')
+  for (const title of titles) expect(text).toContain(title)
+  const labels = await paper(page).locator('.report-figure text').allTextContents()
+  expect(labels.length).toBeGreaterThan(60)
+  for (const label of labels) expect(text).toContain(label)
+  expect(text).not.toContain('Aylık kayıtlar')
+
+  await chart(page, 'Şehir', 'Halka grafik').uncheck()
+  await expect(figures).toHaveText(titles.filter((title) => !title.startsWith('Şehir')))
+})
+
+test('gruplu kutuların grup sütunu değiştirilebilir', async ({ page }) => {
+  await page.goto('/datasets/demo/report')
+  await openGroups(page)
+  await openColumn(page, 'Birim Fiyat')
+  const row = columnRow(page, 'Birim Fiyat')
+  await expect(row.getByRole('button', { name: /^Grup sütunu:/ })).toHaveCount(0)
+  await chart(page, 'Birim Fiyat', 'Gruplara göre kutular').check()
+  await row.getByRole('button', { name: /^Grup sütunu:/ }).click()
+  await page.getByRole('option', { name: 'Şehir', exact: true }).click()
+  await expect(paper(page).locator('.report-item:has(.report-figure) h5')).toHaveText([
+    'Birim Fiyat: Şehir gruplarına göre kutular',
+  ])
+  await expect(chart(page, 'Birim Fiyat', 'Gruplara göre kutular')).toBeChecked()
+})
+
+test('Grafikler bölümü kapatılıp açılınca seçimler geri gelir', async ({ page }) => {
+  await page.goto('/datasets/demo/report')
+  await openGroups(page)
+  await openColumn(page, 'Birim Fiyat')
+  await chart(page, 'Birim Fiyat', 'Kutu grafiği').check()
+  await expect(paper(page).getByRole('img')).toHaveCount(3)
+  await option(page, 'Grafikler: hepsi').uncheck()
+  await expect(paper(page).getByRole('img')).toHaveCount(0)
+  await option(page, 'Grafikler: hepsi').check()
+  await expect(paper(page).getByRole('img')).toHaveCount(3)
+  await expect(chart(page, 'Birim Fiyat', 'Kutu grafiği')).toBeChecked()
 })
 
 test('PDF önizlemedeki metni Türkçe karakterleriyle taşır, seçilmeyeni içermez', async ({
@@ -245,7 +353,7 @@ test('bulgusu, grafiği ve notu olmayan dosyada rapor yine açılır', async ({ 
   await page.goto('/')
   await upload(page, 'tek.csv', 'ad\nx')
   await page.getByRole('link', { name: 'Rapor oluştur' }).click()
-  await expect(page.locator('.report-group').nth(1)).toContainText('Çizilecek grafik yok')
+  await expect(page.locator('.report-group').nth(1)).toContainText('ad')
   await expect(page.locator('.report-group').nth(2)).toContainText('Not yok')
   await expect(paper(page)).toContainText('tek.csv')
 })
@@ -262,4 +370,31 @@ test('telefonda bölümler açılıp kapanır, düğmeler en üsttedir ve menü 
   const choices = (await page.locator('.report-choices').boundingBox())!
   expect(save.y + save.height).toBeLessThanOrEqual(choices.y)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('uzun seçim listesi sayfayı kaydırmadan kendi içinde kayar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 690 })
+  await page.goto('/datasets/demo/report')
+  const card = page.locator('.report-choices')
+  const width = () => card.locator('.report-summary').evaluate((node) => node.clientWidth)
+  const before = await width()
+  await openGroups(page)
+  await card.getByRole('button', { name: 'Tümünü göster' }).click()
+  // Çubuğun yeri baştan ayrılır, liste uzayınca satırlar kaymaz.
+  expect(await width()).toBe(before)
+  // Playwright basacağı yere kendisi de kaydırır, ölçüm en üstten başlar.
+  await card.evaluate((node) => {
+    node.scrollTop = 0
+    window.scrollTo(0, 0)
+  })
+  const box = (await card.boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(690)
+  await card.hover()
+  await page.mouse.wheel(0, 400)
+  await expect.poll(() => card.evaluate((node) => node.scrollTop)).toBeGreaterThan(200)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  // Kartın içinde ikinci bir kayan liste yoktur.
+  expect(
+    await card.locator('.short-list').evaluate((node) => node.scrollHeight - node.clientHeight),
+  ).toBeLessThanOrEqual(1)
 })

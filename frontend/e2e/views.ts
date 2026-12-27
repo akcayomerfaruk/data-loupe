@@ -109,7 +109,22 @@ export const views: Record<string, (page: Page) => Promise<void>> = {
   Rapor: async (page) => {
     await page.goto('/datasets/demo/report')
     await expect(page.locator('.report-paper h5').first()).toBeVisible()
-    for (const group of await page.locator('.report-group summary').all()) await group.click()
+    for (const group of await page.locator('.report-group > details > summary').all())
+      await group.click()
+  },
+  'Rapora eklenen grafikler': async (page) => {
+    await page.goto('/datasets/demo/report')
+    await page.locator('.report-group > details > summary', { hasText: 'Grafikler' }).click()
+    await page.locator('.report-choices').getByRole('button', { name: 'Tümünü göster' }).click()
+    for (const column of ['Birim Fiyat', 'Şehir', 'Sipariş No']) {
+      const row = page
+        .locator('.report-column')
+        .filter({ has: page.getByText(column, { exact: true }) })
+      await row.locator('summary').click()
+      await expect(row.getByRole('checkbox').first()).toBeVisible()
+      for (const box of await row.getByRole('checkbox').all()) await box.check()
+    }
+    await expect(page.locator('.report-figure svg')).toHaveCount(7)
   },
   Açılış: async (page) => {
     await page.goto('/welcome')
