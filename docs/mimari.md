@@ -54,30 +54,30 @@ Hesap kuralları değişirse `engine/profile.ts` içindeki `currentProfileVersio
 
 ## Adresler
 
-| Adres | Ekran |
-| --- | --- |
-| `/` | Son veri setine, hiç açılmamışsa `/welcome` adresine yönlendirir |
-| `/welcome` | Açılış, yükleme ve dosya hatası |
-| `/datasets` | Dosyalar ve ayarlar |
-| `/datasets/:datasetId/overview` | Genel bakış |
-| `/datasets/:datasetId/columns/:columnNumber` | Sütun ayrıntısı, numara 1'den başlar |
-| `/datasets/:datasetId/findings/:check` | `inconsistent`, `missing`, `repeat`, `constant`, `outlier`, `equal` |
-| `/datasets/:datasetId/notes`, `/notes/:noteId` | Not listesi ve okunan not |
+| Adres                                                   | Ekran                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `/`                                                     | Son veri setine, hiç açılmamışsa `/welcome` adresine yönlendirir         |
+| `/welcome`                                              | Açılış, yükleme ve dosya hatası                                          |
+| `/datasets`                                             | Dosyalar ve ayarlar                                                      |
+| `/datasets/:datasetId/overview`                         | Genel bakış                                                              |
+| `/datasets/:datasetId/columns/:columnNumber`            | Sütun ayrıntısı, numara 1'den başlar                                     |
+| `/datasets/:datasetId/findings/:check`                  | `inconsistent`, `missing`, `repeat`, `constant`, `outlier`, `equal`      |
+| `/datasets/:datasetId/notes`, `/notes/:noteId`          | Not listesi ve okunan not                                                |
 | `/datasets/:datasetId/notes/new`, `/notes/:noteId/edit` | Not penceresi. Açıldığı ekranın önünde durur, kapanınca o ekrana dönülür |
-| `/datasets/:datasetId/report` | Rapor |
-| `/privacy` | Gizlilik politikası |
-| `/licenses.txt` | Açık kaynak lisansları, düz yazı dosyası |
+| `/datasets/:datasetId/report`                           | Rapor                                                                    |
+| `/privacy`                                              | Gizlilik politikası                                                      |
+| `/licenses.txt`                                         | Açık kaynak lisansları, düz yazı dosyası                                 |
 
 `datasetId`, dosya kimliğinin ilk 12 karakteridir. **Dosya adı, sütun adı, hücre değeri ve not metni adrese veya sayfa başlığına yazılmaz**, çünkü ikisi de tarayıcı geçmişinde kalır.
 
 ## Cihazda saklananlar
 
-| Yer | İçerik |
-| --- | --- |
-| IndexedDB `veri-atlasi` / `datasets` | Dosyanın satırları ve sütun özetleri |
-| IndexedDB `veri-atlasi` / `workspaces` | Notlar, elle seçilen türler, bulgu işaretleri |
-| `localStorage` | `veri-atlasi.active.v1`, `.language.v1`, `.theme.v1` |
-| `sessionStorage` | `veri-atlasi.scroll.v1` (kaydırma konumları) |
+| Yer                                    | İçerik                                               |
+| -------------------------------------- | ---------------------------------------------------- |
+| IndexedDB `veri-atlasi` / `datasets`   | Dosyanın satırları ve sütun özetleri                 |
+| IndexedDB `veri-atlasi` / `workspaces` | Notlar, elle seçilen türler, bulgu işaretleri        |
+| `localStorage`                         | `veri-atlasi.active.v1`, `.language.v1`, `.theme.v1` |
+| `sessionStorage`                       | `veri-atlasi.scroll.v1` (kaydırma konumları)         |
 
 Veritabanının adı veya sürümü değişirse eski kayıtlar görünmez. Yeni bir kayıt eklenirse gizlilik politikası da güncellenir (`privacy.storage`), `e2e/security.spec.ts` bunu denetler.
 
@@ -90,6 +90,8 @@ Benzer yerler aynı yapıdadır, yeni ekran da bunlara uyar:
 - Altı bulgu kontrolü aynı yapıdadır: üstte bulgu seçicisi, altında tek kart. Tek bulguda seçici çıkmaz.
 - Dosya her yerde aynı pencereden eklenir (`AddFileDialog`).
 - Rapor önizlemesi (`ReportPreview`) ile PDF (`reportPdf.ts`) aynı görünür, biri değişince öbürü de değiştirilir.
+- Rapora eklenen grafikleri `drawFigure.ts` şekillere çevirir, önizleme ve PDF aynı şekilleri çizer. Çubuklu grafikler ikisinde ayrı çizilir.
+- Raporun grafik seçimleri dosyanın kaydında, `report` alanında durur. Eski kayıtlarda bu alan yoktur.
 - Grafikler: başlık, tek satır özet, grafik, not. Araç sağ üsttedir (`components/charts/ChartFrame.tsx`).
 - Bulgu kartları: ad ve durum, etkisi, kanıt, öneri, düğmeler (`features/findings/FindingCard.tsx`).
 - Sütunun bütün grafikleri doğrudan görünür, kapalı bölüme konmaz.

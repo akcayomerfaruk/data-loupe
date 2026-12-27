@@ -24,7 +24,7 @@ Denemek için dosya gerekmez: 1.500 satır ve 19 sütunluk kurgusal bir sipariş
 - **Sütunlar:** Türü kendiliğinden bulunur (sayısal, kategorik, tarih, kimlik, metin, boş), elle değiştirilebilir. Histogram (logaritmik, doğrusal, kırpılmış), değer sıklığı, kümülatif dağılım, kutu grafiği ve gruplara göre karşılaştırma.
 - **Veri bulguları:** Altı kontrol: tutarsız değerler, eksik değerler, tekrarlanan satırlar, boş ve sabit sütunlar, aykırı değer adayları, aynı içerikli sütunlar. İlgili satırlar listelenir ve kopyalanır, bulgu "İncelendi" veya "Sorun değil" diye işaretlenir.
 - **Notlar:** Veri setinin geneline, bir sütuna veya bir kontrole bağlanır.
-- **Rapor:** Özet, bulgular, grafikler ve notlardan seçilenler PDF olarak kaydedilir veya paylaşılır.
+- **Rapor:** Özet, bulgular, grafikler ve notlardan seçilenler PDF olarak kaydedilir veya paylaşılır. İstenen sütunun istenen grafiği rapora eklenebilir.
 - Türkçe ve İngilizce, açık ve koyu tema, telefon ve masaüstü düzeni.
 
 Uygulama veriyi gösterir ve açıklar, değiştirmez.
