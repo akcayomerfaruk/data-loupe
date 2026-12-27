@@ -10,6 +10,7 @@ import {
   noteReader,
   section,
   upload,
+  openCheck,
 } from './support'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
@@ -68,7 +69,7 @@ test('back and forward walk through screens, columns and checks', async ({ page 
   await section(page, 'Sütunlar').click()
   await expect(page).toHaveURL('/datasets/demo/columns/3')
   await section(page, 'Bulgular').click()
-  await button(page, 'Tekrarlanan satırlar').click()
+  await openCheck(page, 'Tekrarlanan satırlar')
   await expect(page).toHaveURL('/datasets/demo/findings/repeat')
 
   await page.goBack()
@@ -90,7 +91,7 @@ test('a check without findings opens from its address and back returns to it', a
   const missing = page.url().replace('overview', 'findings/missing')
   await page.goto(missing)
   await expect(button(page, 'Eksik değerler')).toHaveAttribute('aria-pressed', 'true')
-  await button(page, 'Aynı içerikli sütunlar').click()
+  await openCheck(page, 'Aynı içerikli sütunlar')
   await page.goBack()
   await expect(button(page, 'Eksik değerler')).toHaveAttribute('aria-pressed', 'true')
   await expect(page).toHaveURL(missing)

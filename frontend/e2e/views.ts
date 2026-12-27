@@ -7,6 +7,7 @@ import {
   noteForm,
   openMoreFigures,
   upload,
+  workbook,
 } from './support'
 
 const longTexts =
@@ -130,6 +131,16 @@ export const views: Record<string, (page: Page) => Promise<void>> = {
     await chooseFile(page, 'satislar.csv', 'a,b\n1,"2\n3,4')
     await expect(page.locator('.failed-line')).toBeVisible()
   },
+  'Excel sayfası seçimi': async (page) => {
+    await page.goto('/welcome')
+    const rows = [['a'], [1]]
+    await chooseFile(
+      page,
+      'aylar.xlsx',
+      workbook({ Ocak: rows, ['Uzun sayfa adı '.repeat(6)]: rows }),
+    )
+    await expect(page.locator('.sheet-list')).toBeVisible()
+  },
   'Dosyalar ve silme sorusu': async (page) => {
     await page.goto('/datasets')
     const name = 'uzun_dosya_adi_'.repeat(6) + '.csv'
@@ -140,14 +151,8 @@ export const views: Record<string, (page: Page) => Promise<void>> = {
   },
   'Dosya ekleme penceresi': async (page) => {
     await page.goto('/datasets')
-    await button(page, 'CSV dosyası ekle').click()
+    await button(page, 'Dosya ekle').click()
     await expect(page.locator('.drop-zone')).toBeVisible()
-  },
-  Lisanslar: async (page) => {
-    await page.goto('/datasets')
-    await button(page, 'Açık kaynak lisansları').click()
-    await page.locator('summary').first().click()
-    await expect(page.locator('.licenses-dialog pre').first()).toBeVisible()
   },
   'Filtre ve takvim': async (page) => {
     await page.goto('/datasets/demo/overview')

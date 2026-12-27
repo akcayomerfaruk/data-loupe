@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { strToU8, zipSync } from 'fflate'
 
 const sampleCsv = 'grup,tutar,adet\nA,12,2\nB,25,3\nA,30,4\nB,25,5'
 
@@ -14,6 +15,7 @@ export function section(page: Page, name: string) {
 export async function openDatasets(page: Page) {
   // Sayfa açılırken üst çubukta henüz dosya yoktur.
   await expect(page.locator('h1')).toBeVisible()
+  if (new URL(page.url()).pathname === '/datasets') return
   const active = page.locator('.active-file')
   const menu = await active.evaluate((element) => element.tagName === 'BUTTON')
   await active.click()
@@ -31,6 +33,12 @@ export async function expectDataset(page: Page, name: string) {
   await expect(page.locator('.active-file')).toContainText(name)
 }
 
+/** Soldaki listeden bir kontrolü açar. Yavaş cihazda önceki kart bir süre daha ekranda kalır. */
+export async function openCheck(page: Page, name: string) {
+  await button(page, name).click()
+  await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true')
+}
+
 /** Bulgu kartının üstündeki seçiciyle bir bulguyu açar. */
 export async function chooseFinding(page: Page, name: string) {
   await page.getByRole('button', { name: /^İncelenen bulgu:/ }).click()
@@ -41,13 +49,38 @@ export async function chooseFinding(page: Page, name: string) {
     .click()
 }
 
-export async function chooseFile(page: Page, name: string, content: string) {
+/** Küçük bir Excel dosyası. Anahtarlar sayfa adlarıdır. */
+export function workbook(sheets: Record<string, (string | number)[][]>) {
+  const names = Object.keys(sheets)
+  const cell = (value: string | number) =>
+    typeof value === 'number'
+      ? `<c><v>${value}</v></c>`
+      : `<c t="inlineStr"><is><t>${value}</t></is></c>`
+  const files: Record<string, string> = {
+    'xl/workbook.xml': `<workbook><sheets>${names
+      .map((name, i) => `<sheet name="${name}" sheetId="${i + 1}" r:id="s${i}"/>`)
+      .join('')}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': names
+      .map((_, i) => `<Relationship Id="s${i}" Type="x/worksheet" Target="s${i}.xml"/>`)
+      .join(''),
+  }
+  names.forEach((name, i) => {
+    const rows = sheets[name].map((row) => `<row>${row.map(cell).join('')}</row>`).join('')
+    files[`xl/s${i}.xml`] = `<worksheet><sheetData>${rows}</sheetData></worksheet>`
+  })
+  return Buffer.from(
+    zipSync(Object.fromEntries(Object.entries(files).map(([path, xml]) => [path, strToU8(xml)]))),
+  )
+}
+
+export async function chooseFile(page: Page, name: string, content: string | Buffer) {
   const input = page.locator('input[type=file]')
   // Dosyalar ekranında dosya, önde açılan pencereden seçilir.
   const add = page.locator('.dataset-add')
   await expect(input.or(add).first()).toBeAttached()
   if (!(await input.count())) await add.click()
-  await input.setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(content) })
+  const mimeType = name.endsWith('.csv') ? 'text/csv' : 'application/octet-stream'
+  await input.setInputFiles({ name, mimeType, buffer: Buffer.from(content) })
 }
 
 export async function upload(page: Page, name: string, csv = sampleCsv) {

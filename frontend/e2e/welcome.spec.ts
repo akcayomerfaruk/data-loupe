@@ -1,15 +1,17 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import {
   button,
   chooseFile,
   createNote,
-  deletionQuestion,
   datasetRow,
-  openDatasets,
+  deletionQuestion,
   expectDataset,
   holdAnalysis,
+  openDatasets,
   section,
   upload,
+  workbook,
 } from './support'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
@@ -159,8 +161,8 @@ test('dosya sürüklenip bırakılır, yanlış dosya nedeniyle birlikte geri ç
   await expect(page.locator('.welcome-drop')).toContainText('Dosyayı bırak')
   await drag(page, 'drop', ['a.csv', 'b.csv'])
   await expect(page.getByRole('alert')).toContainText('Birden çok dosya seçildi.')
-  await drag(page, 'drop', ['tablo.xlsx'])
-  await expect(page.getByRole('alert')).toContainText('Bu bir CSV dosyası değil.')
+  await drag(page, 'drop', ['tablo.pdf'])
+  await expect(page.getByRole('alert')).toContainText('Bu dosya türü açılamıyor.')
   await drag(page, 'drop', ['a.csv'])
   await expectDataset(page, 'a.csv')
 
@@ -174,21 +176,21 @@ test('dosya, başlığın yanından açılan pencereye bırakılır veya oradan 
   page,
 }) => {
   await page.goto('/datasets')
-  await button(page, 'CSV dosyası ekle').click()
-  const dialog = page.getByRole('dialog', { name: 'CSV dosyası ekle' })
+  await button(page, 'Dosya ekle').click()
+  const dialog = page.getByRole('dialog', { name: 'Dosya ekle' })
   const zone = dialog.locator('.drop-zone')
   await expect(zone).toHaveAttribute('data-dragging', 'false')
   await drag(page, 'dragover', ['a.csv'])
   await expect(zone).toHaveAttribute('data-dragging', 'true')
   // Yanlış dosyada pencere kapanmaz, nedeni içinde yazar.
-  await drag(page, 'drop', ['tablo.xlsx'])
-  await expect(dialog.getByRole('alert')).toContainText('Bu bir CSV dosyası değil.')
+  await drag(page, 'drop', ['tablo.pdf'])
+  await expect(dialog.getByRole('alert')).toContainText('Bu dosya türü açılamıyor.')
   await expect(page).toHaveURL('/datasets')
   await drag(page, 'drop', ['a.csv'])
   await expectDataset(page, 'a.csv')
   // Dosya menüsü de aynı pencereyi açar.
   await page.locator('.active-file').click()
-  await button(page, 'CSV dosyası ekle').click()
+  await button(page, 'Dosya ekle').click()
   await expect(dialog).toBeVisible()
   await chooseFile(page, 'menu.csv', 'a,b\n1,2')
   await expectDataset(page, 'menu.csv')
@@ -197,7 +199,7 @@ test('dosya, başlığın yanından açılan pencereye bırakılır veya oradan 
   await openDatasets(page)
   await expect(page.locator('.dataset-row')).toHaveCount(3)
   const edges = await page
-    .locator('.dataset-go, .dataset-open-badge')
+    .locator('.dataset-state')
     .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().right)))
   expect(new Set(edges).size).toBe(1)
 })
@@ -235,9 +237,9 @@ test('veri setleri sayfası açık dosyayı gösterir, satır dosyayı açar', a
   await expect(heading(page, 'Dosyalar ve ayarlar')).toBeFocused()
   await expect(page.locator('.active-file')).toHaveAttribute('data-current', 'true')
   await expect(page.locator('.dataset-row a')).toHaveText([
-    'b.csv 2 satır · 2 sütunAçık',
-    'a.csv 4 satır · 3 sütunAç',
-    'e_ticaret_2025.csv 1.500 satır · 19 sütun · Örnek veriAç',
+    'a.csv 4 satır · 3 sütun',
+    'b.csv 2 satır · 2 sütun',
+    'e_ticaret_2025.csv 1.500 satır · 19 sütun · Örnek veri · 4 not',
   ])
   // Örnek veri silinemez.
   await expect(page.locator('.dataset-row button')).toHaveCount(2)
@@ -252,7 +254,7 @@ test('veri setleri sayfası açık dosyayı gösterir, satır dosyayı açar', a
   await page.goBack()
   await expectDataset(page, 'b.csv')
   await openDatasets(page)
-  await expect(datasetRow(page, 'b.csv', '2 satır · 2 sütun Açık')).toBeVisible()
+  await expect(datasetRow(page, 'b.csv', '2 satır · 2 sütun')).toBeVisible()
 })
 
 test('silinemeyen dosya listede kalır ve soru nedenini söyler', async ({ page }) => {
@@ -375,4 +377,133 @@ test('silme sorusu birlikte silinecek notları sayar', async ({ page }) => {
   await expect(question).toHaveText(
     /Bu dosyaya bağlı 2 not ve sütun seçimlerin de silinir\. Bu işlem geri alınamaz\./,
   )
+})
+
+test('dosya menüsünde çok dosya varken yalnızca liste kayar', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 420 })
+  await page.goto('/')
+  for (let index = 1; index <= 6; index++)
+    await upload(page, `dosya${index}.csv`, `a,b\n${index},2`)
+  await page.goto('/')
+  await page.locator('.active-file').click()
+  const menu = page.locator('.file-menu')
+  await expect(menu.locator('.count-badge')).toHaveText('7')
+  // Açık dosya ve alttaki iki düğme kaydırmadan görünür.
+  await expect(menu.locator('[aria-current=true]')).toBeInViewport({ ratio: 1 })
+  await expect(button(page, 'Dosya ekle')).toBeInViewport({ ratio: 1 })
+  await expect(menu.getByRole('link', { name: 'Dosyalar ve ayarlar' })).toBeInViewport({ ratio: 1 })
+  // Üzerine gelinen düğmenin zemini üstteki çizgiye değmez.
+  const gap = await menu.locator('.file-menu-actions').evaluate((element) => {
+    const line = element.getBoundingClientRect().top + 1
+    return element.firstElementChild!.getBoundingClientRect().top - line
+  })
+  expect(gap).toBeGreaterThanOrEqual(4)
+  const list = await menu.locator('ul').evaluate((element) => ({
+    list: element.scrollHeight > element.clientHeight,
+    menu: element.closest('.file-menu')!.scrollHeight > element.closest('.file-menu')!.clientHeight,
+  }))
+  expect(list).toEqual({ list: true, menu: false })
+})
+
+test('açık kaynak lisansları düz dosyada, yeni sekmede açılır', async ({ page, context }) => {
+  await page.goto('/datasets')
+  const opened = context.waitForEvent('page')
+  await page.getByRole('link', { name: /^Açık kaynak lisansları/ }).click()
+  const licenses = await opened
+  await expect(licenses).toHaveURL('/licenses.txt')
+  const text = await licenses.locator('body').innerText()
+  // Doğrudan kullanılan paketler ve onların getirdikleri.
+  const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8')) as {
+    dependencies: Record<string, string>
+  }
+  for (const name of [
+    ...Object.keys(dependencies),
+    'scheduler',
+    'react-router',
+    'fast-png',
+    'pako',
+  ])
+    expect(text).toContain(`\n${name}\n`)
+  // Adlardaki özel karakterler bozulmasın.
+  expect(await licenses.evaluate(() => document.characterSet)).toBe('UTF-8')
+  await expect(page).toHaveURL('/datasets')
+})
+
+test('dosya listesi not sayısını ve açık dosyayı gösterir', async ({ page }) => {
+  await page.goto('/')
+  await upload(page, 'notlu.csv')
+  await createNote(page, 'Kaynak', 'Muhasebeden geldi.')
+  await openDatasets(page)
+  await expect(page.locator('.dataset-heading .count-badge')).toHaveText('2')
+  // Bu sayfaya götüren düğme burada gereksizdir, menüde yalnızca dosyalar kalır.
+  await page.locator('.active-file').click()
+  await expect(page.locator('.file-menu').getByRole('link')).toHaveText([
+    'e_ticaret_2025.csv',
+    'notlu.csv',
+  ])
+  await expect(page.locator('.file-menu-actions')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  const row = page.locator('.dataset-row').filter({ hasText: 'notlu.csv' })
+  await expect(row.getByRole('link')).toHaveText('notlu.csv 4 satır · 3 sütun · 1 not')
+  await expect(row.getByRole('link')).toHaveAttribute('aria-current', 'true')
+  const other = page.locator('.dataset-row').filter({ hasText: 'e_ticaret_2025.csv' })
+  await expect(other.getByRole('link')).not.toHaveAttribute('aria-current')
+  const background = (element: Element) => getComputedStyle(element).backgroundColor
+  expect(await row.evaluate(background)).not.toBe(await other.evaluate(background))
+})
+
+test('Excel dosyası açılır, birden çok sayfa varsa hangisi olduğu sorulur', async ({ page }) => {
+  await page.goto('/datasets')
+  await chooseFile(
+    page,
+    'tek.xlsx',
+    workbook({
+      Sayfa1: [
+        ['ad', 'tutar'],
+        ['Ali', 12.5],
+        ['Ece', 7],
+      ],
+    }),
+  )
+  await expectDataset(page, 'tek.xlsx')
+  await expect(page.locator('.preview-frame tbody tr').first()).toContainText('12.5')
+
+  await openDatasets(page)
+  const months = workbook({ Ocak: [['gün'], [1], [2]], Boş: [], Şubat: [['gün'], [3], [4], [5]] })
+  await chooseFile(page, 'aylar.xlsx', months)
+  await expect(heading(page, 'Hangi sayfa açılsın?')).toBeVisible()
+  await expect(page.locator('.sheet-list button')).toHaveText(['Ocak', 'Şubat'])
+  // Vazgeçince dosyanın seçildiği ekrana dönülür.
+  await button(page, 'Vazgeç').click()
+  await expect(page).toHaveURL('/datasets')
+  await chooseFile(page, 'aylar.xlsx', months)
+  await button(page, 'Şubat').click()
+  await expectDataset(page, 'aylar - Şubat.xlsx')
+  // Sayfa adı kullanıcının verisidir, adrese yazılmaz.
+  expect(decodeURIComponent(page.url())).not.toContain('ubat')
+  await page.goBack()
+  await expect(page).toHaveURL('/datasets')
+  await expect(datasetRow(page, 'aylar - Şubat.xlsx', '3 satır')).toBeVisible()
+
+  await chooseFile(page, 'parolali.xlsx', 'zip değil')
+  await expect(page.getByRole('alert')).toContainText('Excel dosyası açılamadı.')
+})
+
+test('dosyalar iki listede de alfabetik sıralanır', async ({ page }) => {
+  await page.goto('/datasets')
+  for (const name of ['rapor 10.csv', 'Çalışma.csv', 'rapor 2.csv', 'zeytin.csv', 'Adana.csv'])
+    await upload(page, name, `a,b\n1,${name}`)
+  const names = [
+    'Adana.csv',
+    'Çalışma.csv',
+    'e_ticaret_2025.csv',
+    'rapor 2.csv',
+    'rapor 10.csv',
+    'zeytin.csv',
+  ]
+  await page.locator('.active-file').click()
+  await expect(page.locator('.file-menu li')).toHaveText(names)
+  await page.keyboard.press('Escape')
+  await openDatasets(page)
+  await expect(page.locator('.dataset-row a strong')).toHaveText(names)
 })

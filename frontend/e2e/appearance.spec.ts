@@ -115,11 +115,10 @@ test('menü geniş ekranda üstte, telefonda altta durur ve içeriği kapatmaz',
   await expect(menu.locator('a, button')).toHaveText([
     'Genel bakış',
     'Sütunlar',
-    'Bulgular12',
+    'Bulgular',
     'Notlar',
   ])
   expect((await menu.boundingBox())!.y).toBeLessThan(40)
-  await expect(section(page, 'Bulgular')).toHaveAccessibleDescription('12 bulguya bakılmadı')
 
   await page.setViewportSize({ width: 390, height: 844 })
   const box = (await menu.boundingBox())!

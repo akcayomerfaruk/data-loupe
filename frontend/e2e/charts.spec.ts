@@ -273,8 +273,11 @@ test('ölçek dağılımı, grup seçimi kutuları değiştirir', async ({ page 
   await expect(groups.locator('li')).toHaveCount(9)
   await choose(page, /^Grup sütunu:/, 'Şehir')
   await expect(groups.locator('li')).toHaveCount(12)
-  await button(page, 'Bütün grupları göster (18)').click()
+  await button(page, 'Tümünü göster (18)').click()
   await expect(groups.locator('li')).toHaveCount(18)
+  // Açılan liste kendi içinde kayar, ölçek altta görünür kalır.
+  await expect(groups.locator('.short-list')).toHaveCSS('max-height', '352px')
+  await expect(groups.locator('.scale-ticks')).toHaveCSS('position', 'sticky')
 })
 
 test('kategoriler kısa listeyle başlar, açılır ve aranır; halka ile şerit aynı payları yazar', async ({
@@ -293,7 +296,7 @@ test('kategoriler kısa listeyle başlar, açılır ve aranır; halka ile şerit
   await expect(categories.locator('.chart-summary')).toHaveText('19 farklı değer')
   await expect(rows).toHaveCount(8)
   await expect(rows.first()).toHaveText('İstanbul390 %26')
-  const toggle = button(page, 'Kalan 11 değeri göster')
+  const toggle = button(page, 'Tümünü göster (19)')
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await toggle.press('Enter')
   await expect(rows).toHaveCount(19)

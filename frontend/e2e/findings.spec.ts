@@ -14,7 +14,16 @@ import {
 } from '../src/engine/findings'
 import type { Dataset } from '../src/engine/types'
 import { createI18n } from '../src/i18n/i18n'
-import { button, choose, figure, noteForm, section, upload, chooseFinding } from './support'
+import {
+  button,
+  choose,
+  figure,
+  noteForm,
+  section,
+  upload,
+  chooseFinding,
+  openCheck,
+} from './support'
 
 const csv =
   'kod;sehir;bas;son;bos;es;isaret\nA;Ankara;2025-01-03;2025-01-01;;Ankara;-\nA;ANKARA;2025-01-03;2025-01-05;;ANKARA;\nA;Ankara;2025-01-03;2025-01-01;;Ankara;-'
@@ -43,7 +52,7 @@ test('findings show source rows, a conditional suggestion and a note linked to t
   await page.goto('/')
   await upload(page, 'findings.csv', csv)
   await section(page, 'Bulgular').click()
-  await button(page, 'Eksik değerler').click()
+  await openCheck(page, 'Eksik değerler')
   await expect(page.locator('.check-nav .list-row')).toHaveCount(6)
   const picker = page.getByRole('button', { name: /^İncelenen bulgu:/ })
   if (await picker.count()) await chooseFinding(page, 'isaret')
@@ -268,18 +277,18 @@ test('phone findings use the selector and stay inside the screen when lists open
   await expect(page.getByRole('heading', { name: 'Boşluklar nerede?' })).toBeVisible()
   await chooseFinding(page, 'Müşteri Yaşı')
   const age = card(page, 'Müşteri Yaşı')
-  await age.getByRole('button', { name: '52 satırın tümünü göster' }).click()
+  await age.getByRole('button', { name: 'Tümünü göster (52)' }).click()
   expect((await age.locator('.row-numbers').innerText()).split(', ')).toHaveLength(52)
   await age.getByRole('button', { name: 'Daha az göster' }).click()
   await expect(age.locator('.row-numbers')).toHaveText(/^6, 24, 82, .*…$/)
 
   await choose(page, /^İncelenen kontrol:/, 'Aykırı değer adayları 3 sütun')
-  await card(page, 'Birim Fiyat').getByRole('button', { name: '132 satırın tümünü göster' }).click()
+  await card(page, 'Birim Fiyat').getByRole('button', { name: 'Tümünü göster (132)' }).click()
   await expect(page.locator('.evidence-table tbody tr')).toHaveCount(132)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
   await choose(page, /^İncelenen kontrol:/, 'Tekrarlanan satırlar 12 grup')
   await expect(page.locator('.evidence-table tbody tr')).toHaveCount(5)
-  await button(page, '12 satırın tümünü göster').click()
+  await button(page, 'Tümünü göster (12)').click()
   await expect(page.locator('.evidence-table tbody tr')).toHaveCount(12)
   await expect(page.locator('.evidence-table tbody tr').first()).toHaveText('S-10048481.489')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
@@ -306,7 +315,7 @@ test('marks are kept after a reload, can be changed and cleared, and stay with t
 
   await age.getByRole('button', { name: 'Sorun değil', exact: true }).click()
   await expect(badge).toHaveText('Sorun değil')
-  await button(page, 'Aykırı değer adayları').click()
+  await openCheck(page, 'Aykırı değer adayları')
   const price = card(page, 'Birim Fiyat')
   await price.getByRole('button', { name: 'İncelendi', exact: true }).click()
   await expect(price.locator('.mark-badge')).toHaveText('İncelendi')
@@ -314,11 +323,10 @@ test('marks are kept after a reload, can be changed and cleared, and stay with t
   await expect(card(page, 'Toplam Tutar').locator('.mark-badge')).toHaveText('İncelenmedi')
   await page.reload()
   await expect(price.locator('.mark-badge')).toHaveText('İncelendi')
-  // İki bulguya bakıldı: ilerleme çubuğu, liste ve menü aynı sayıyı söyler.
+  // İki bulguya bakıldı: ilerleme çubuğu ve liste aynı sayıyı söyler.
   await expect(page.locator('.check-nav > p')).toHaveText('12 bulgudan 2 tanesine baktın')
   await expect(page.locator('.check-nav .list-row', { hasText: 'Aykırı' })).toContainText('1/3')
-  await expect(section(page, 'Bulgular').locator('.navigation-badge')).toHaveText('10')
-  await button(page, 'Eksik değerler').click()
+  await openCheck(page, 'Eksik değerler')
   await chooseFinding(page, 'Müşteri Yaşı')
   await expect(badge).toHaveText('Sorun değil')
   await age.getByRole('button', { name: 'Sorun değil', exact: true }).click()
@@ -359,7 +367,7 @@ test('the list is copied with its real row numbers, a refused copy says so', asy
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new DOMException('', 'NotAllowedError'))
   })
-  await button(page, 'Tekrarlanan satırlar').click()
+  await openCheck(page, 'Tekrarlanan satırlar')
   await card(page, '12 satır iki kez yazılmış')
     .getByRole('button', { name: 'Listeyi kopyala' })
     .click()
@@ -399,7 +407,7 @@ test('checks without findings, too little data and a failed calculation have the
   await expect(page.locator('.mark-badge')).toHaveCount(0)
   await upload(page, 'tek.csv', 'ad\nx')
   await section(page, 'Bulgular').click()
-  await button(page, 'Aykırı değer adayları').click()
+  await openCheck(page, 'Aykırı değer adayları')
   await expect(page.locator('.finding-empty')).toBeVisible()
 
   await page.addInitScript(() => {
@@ -572,7 +580,7 @@ test('sütun türü değiştirilmiş dosyada işaretlemek ekranı baştan çizme
   await page.goto('/datasets/demo/columns/7')
   await choose(page, /^Sütun türü:/, 'Metin')
   await section(page, 'Bulgular').click()
-  await button(page, 'Eksik değerler').click()
+  await openCheck(page, 'Eksik değerler')
   const shown = page.locator('.finding-card')
   await expect(shown).toBeVisible()
   const first = await shown.elementHandle()

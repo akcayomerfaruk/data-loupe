@@ -65,7 +65,7 @@ test('deleting a dataset survives reload and preserves the other dataset notes',
   await createNote(page, 'Silinen not', 'Silinen içerik')
   await openDatasets(page)
   await deleteDataset(page, 'silinecek.csv')
-  const remaining = datasetRow(page, 'kalacak.csv', '4 satır · 3 sütun Açık')
+  const remaining = datasetRow(page, 'kalacak.csv', '4 satır · 3 sütun · 1 not')
   await expect(remaining).toHaveAttribute('aria-current', 'true')
 
   await page.reload()
@@ -87,7 +87,7 @@ test('numeric and blank filters update rows and reset pagination', async ({ page
     'filtre.csv',
     'kod,tutar\nA,1\nB,2\nC,3\nD,4\nE,5\nF,6\nG,7\nH,\nI,1\nJ,1\nK,2',
   )
-  const preview = page.getByRole('region', { name: 'CSV veri tablosu' })
+  const preview = page.getByRole('region', { name: 'Veri tablosu' })
   const pagination = page.locator('.preview-range')
   await button(page, 'Sonraki satırlar').click()
   await expect(pagination).toContainText('11–11 / 11')

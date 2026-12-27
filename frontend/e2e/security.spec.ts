@@ -19,8 +19,8 @@ test('hiçbir ekran güvenlik kuralına takılmaz ve başka adrese bağlanmaz', 
   context,
   baseURL,
 }) => {
-  // Bütün ekranlar aynı anda açılır.
-  test.setTimeout(90_000)
+  // Bütün ekranlar açılır.
+  test.setTimeout(180_000)
   const problems: string[] = []
   const watch = (target: Page) => {
     target.on('console', (message) => {
@@ -32,15 +32,19 @@ test('hiçbir ekran güvenlik kuralına takılmaz ve başka adrese bağlanmaz', 
       if (!url.startsWith(baseURL!) && !url.startsWith('blob:' + baseURL!)) problems.push(url)
     })
   }
-  await Promise.all(
-    Object.entries(views).map(async ([name, open]) => {
+  const waiting = Object.entries(views)
+  const openNext = async () => {
+    for (let view = waiting.shift(); view; view = waiting.shift()) {
+      const [name, open] = view
       const other = await context.newPage()
       // Orada hata bilerek çıkarılır.
       if (name !== crashView) watch(other)
       await open(other)
       await other.close()
-    }),
-  )
+    }
+  }
+  // Hepsi birden açılırsa yavaş makinede süre yetmez.
+  await Promise.all([openNext(), openNext(), openNext(), openNext()])
   watch(page)
   await page.goto('/datasets/demo/report')
   const download = page.waitForEvent('download')

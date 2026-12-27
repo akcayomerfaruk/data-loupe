@@ -104,10 +104,8 @@ test('column details adapt to the example dataset without changing the overview'
   // Kategori listesi gibi kısa başlar, kalanı istenince açılır.
   const repeated = page.locator('.repeated-ids tbody tr')
   await expect(repeated).toHaveCount(5)
-  await button(page, 'Kalan 7 kimliği göster').click()
-  await expect(repeated).toHaveCount(10)
-  await button(page, 'Sonraki satırlar').click()
-  await expect(repeated).toHaveCount(2)
+  await button(page, 'Tümünü göster (12)').click()
+  await expect(repeated).toHaveCount(12)
   await button(page, 'Daha az göster').click()
   await expect(repeated).toHaveCount(5)
   await button(page, 'Sipariş Tarihi Tarih').click()
@@ -194,13 +192,11 @@ test('overview lists the most important findings and each leads to its check', a
     'Kupon Kodu Tamamen boş',
     'Müşteri Yorumu 250 kayıt eksik (%16,67), ayrıca 1 olası eksik işareti (N/A)',
   ])
-  await expect(section(page, 'Bulgular').locator('.navigation-badge')).toHaveText('12')
   await list.getByRole('link', { name: /^12 satır/ }).click()
   await expect(page).toHaveURL('/datasets/demo/findings/repeat')
 
-  // Bakılan bulgu listeden ve menüdeki sayıdan düşer.
+  // Bakılan bulgu listeden düşer.
   await button(page, 'İncelendi').click()
-  await expect(section(page, 'Bulgular').locator('.navigation-badge')).toHaveText('11')
   await section(page, 'Genel bakış').click()
   await expect(list.locator('li').first()).toContainText('Teslimat Tarihi')
   await expect(list.getByRole('link', { name: '12 bulgunun tümü' })).toBeVisible()

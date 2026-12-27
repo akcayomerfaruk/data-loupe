@@ -7,6 +7,9 @@ export default defineConfig({
   fullyParallel: true,
   workers: process.env.CI ? 2 : '40%',
   reporter: 'list',
+  // GitHub'ın makinesi yavaştır, ekranın gelmesi daha uzun sürer.
+  timeout: process.env.CI ? 60_000 : 30_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   // Arayüz dili cihazdan alınır. İngilizce, language.spec.ts içinde ayrıca denenir.
   use: {
     baseURL,

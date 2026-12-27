@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { button, upload } from './support'
 
 test('sol listelerde seçili satır, üstündeki kutularla aynı hizadadır', async ({ page }) => {
   for (const [path, box, row] of [
@@ -84,4 +85,69 @@ test('seçili satırın zemini yeni satıra kayar, bulgu kartı yumuşak değiş
     const frame = (await page.locator('.finding-cards').boundingBox())!
     expect(place - frame.x).toBeLessThan(frame.width * 0.6)
   }
+})
+
+test('uzun listeler her ekranda aynı düğmeyle açılır ve kendi içinde kayar', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    for (const [path, count] of [
+      ['findings/repeat', 12],
+      ['findings/outlier', 0],
+      ['findings/missing', 250],
+      ['columns/1', 12],
+      ['columns/3', 19],
+    ] as const) {
+      await page.goto('/datasets/demo/' + path)
+      const list = page.locator('.short-list').first()
+      const toggle = page.locator('.show-all').first()
+      await expect(toggle).toHaveText(
+        count ? `Tümünü göster (${count})` : /^Tümünü göster \(\d+\)$/,
+      )
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      const place = await toggle.evaluate((element) => {
+        const { width, top } = element.getBoundingClientRect()
+        const box = element.previousElementSibling!.getBoundingClientRect()
+        return { share: width / box.width, gap: top - box.bottom }
+      })
+      // Yalnızca yazısı kadar yer kaplar, üstündeki listeye yapışmaz.
+      expect(place.share, path).toBeLessThan(0.7)
+      expect(place.gap, path).toBeGreaterThanOrEqual(8)
+      await toggle.click()
+      await expect(toggle).toHaveText('Daha az göster')
+      const size = await list.evaluate((element) => ({
+        height: element.clientHeight,
+        content: element.scrollHeight,
+      }))
+      expect(size.height, path).toBeLessThanOrEqual(352)
+      expect(size.content, path).toBeGreaterThan(size.height)
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    }
+  }
+})
+
+test('çok sütunlu dosyada eksik değer grafikleri ve yazım grupları tamamen açılır', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const names = Array.from({ length: 12 }, (_, index) => `s${index + 1}`)
+  const rows = Array.from({ length: 30 }, (_, row) =>
+    [row, ...names.map((_, index) => (row === index ? '' : `d${(row * 7 + index) % 5}`))].join(','),
+  )
+  await upload(page, 'eksik.csv', [['no', ...names].join(','), ...rows].join('\n'))
+  await page.goto(page.url().replace('overview', 'findings/missing'))
+  for (const name of ['Sütunların doluluğu', 'Boşluklar nerede?']) {
+    const card = page.getByRole('figure', { name })
+    await expect(card.locator('li')).toHaveCount(8)
+    await card.getByRole('button', { name: 'Tümünü göster (12)' }).click()
+    await expect(card.locator('li')).toHaveCount(12)
+  }
+
+  const words = ['Ankara', 'Bursa', 'Adana', 'Konya', 'Rize', 'Sivas', 'Mersin']
+  const cells = words.flatMap((word) => [word, word, word, word.toUpperCase()])
+  await upload(page, 'yazim.csv', ['il', ...cells, ...cells].join('\n'))
+  await page.goto(page.url().replace('overview', 'findings/inconsistent'))
+  await expect(page.locator('.finding-card .value-bars')).toHaveCount(5)
+  await button(page, 'Tümünü göster (7)').click()
+  await expect(page.locator('.finding-card .value-bars')).toHaveCount(7)
 })
