@@ -1,37 +1,41 @@
 # Data Loupe
 
-**Data Loupe**, CSV ve Excel dosyalarını tarayıcının içinde inceleyen bir uygulamadır. Dosyanın neye benzediğini gösterir, sorunlu kayıtları satır numarasıyla bulur ve sonucu PDF rapora dönüştürür. Dosyalar ve notlar cihazda kalır, hiçbir sunucuya gönderilmez.
+**Data Loupe** explores CSV and Excel files right in the browser. It shows what a file looks like, points to problem records by row number and turns the result into a PDF report. Files and notes stay on the device and are never uploaded to a server.
 
-**Canlı site:** https://veri-atlasi.netlify.app
+**Live site:** https://data-loupe.netlify.app
 
-Denemek için dosya gerekmez: 1.500 satır ve 19 sütunluk kurgusal bir sipariş dosyası (`e_ticaret_2025.csv`) uygulamayla birlikte gelir.
+No file is needed to try it: the app comes with a fictional order file of 1,500 rows and 19 columns (`e_ticaret_2025.csv`, with Turkish column names).
 
-| Genel bakış | Sütunlar |
+| Overview | Columns |
 | :---: | :---: |
-| ![Genel bakış](docs/screenshots/01-genel-bakis.png) | ![Sütunlar](docs/screenshots/02-sutunlar.png) |
+| ![Overview](docs/screenshots/01-overview.png) | ![Columns](docs/screenshots/02-columns.png) |
 
-| Veri bulguları | Notlar |
+| Findings | Notes |
 | :---: | :---: |
-| ![Veri bulguları](docs/screenshots/03-veri-bulgulari.png) | ![Notlar](docs/screenshots/04-notlar.png) |
+| ![Findings](docs/screenshots/03-findings.png) | ![Notes](docs/screenshots/04-notes.png) |
 
-| Rapor |
+| Report |
 | :---: |
-| ![Rapor](docs/screenshots/05-rapor.png) |
+| ![Report](docs/screenshots/05-report.png) |
 
-## Özellikler
+## Features
 
-- **Genel bakış:** Satır, sütun, eksik hücre ve tekrarlanan satır sayıları; önerilen sütunun grafiği; önce bakılması gereken bulgular; aranabilen, filtrelenebilen ve sıralanabilen veri önizleme.
-- **Sütunlar:** Türü kendiliğinden bulunur (sayısal, kategorik, tarih, kimlik, metin, boş), elle değiştirilebilir. Histogram (logaritmik, doğrusal, kırpılmış), değer sıklığı, kümülatif dağılım, kutu grafiği ve gruplara göre karşılaştırma.
-- **Veri bulguları:** Altı kontrol: tutarsız değerler, eksik değerler, tekrarlanan satırlar, boş ve sabit sütunlar, aykırı değer adayları, aynı içerikli sütunlar. İlgili satırlar listelenir ve kopyalanır, bulgu "İncelendi" veya "Sorun değil" diye işaretlenir.
-- **Notlar:** Veri setinin geneline, bir sütuna veya bir kontrole bağlanır.
-- **Rapor:** Özet, bulgular, grafikler ve notlardan seçilenler PDF olarak kaydedilir veya paylaşılır. İstenen sütunun istenen grafiği rapora eklenebilir.
-- Türkçe ve İngilizce, açık ve koyu tema, telefon ve masaüstü düzeni.
+- **Overview:** row, column, missing cell and repeated row counts, a chart of a suggested column, the findings to look at first, and a data preview that can be searched, filtered and sorted.
+- **Columns:** the type of each column is detected (numeric, categorical, date, ID, text, empty) and can be changed by hand. Charts include histograms (logarithmic, linear, trimmed), value frequencies, cumulative distributions, box plots and comparisons by group.
+- **Findings:** six checks look for inconsistent values, missing values, repeated rows, empty and constant columns, outlier candidates and identical columns. The affected rows can be listed and copied, and each finding can be marked as reviewed or not a problem.
+- **Notes:** attached to the whole dataset, a column or a check.
+- **Report:** the summary, findings, notes and any chart of any column can be selected, then saved or shared as a PDF.
+- English and Turkish, light and dark themes, phone and desktop layouts.
 
-Uygulama veriyi gösterir ve açıklar, değiştirmez.
+The app shows and explains data. It never changes it.
 
-## Çalıştırma
+## Tech stack
 
-[Node.js 24](https://nodejs.org) veya daha yeni bir sürüm gerekir. Bütün komutlar `frontend/` klasöründe çalışır.
+React 19, TypeScript and Vite, with no backend. Files are parsed and analyzed in Web Workers and stored in IndexedDB. Vitest and Playwright cover the calculations, every screen, accessibility and the content security policy.
+
+## Getting started
+
+[Node.js 24](https://nodejs.org) or newer is required. All commands run in the `frontend/` folder.
 
 ```bash
 cd frontend
@@ -39,41 +43,43 @@ npm ci
 npm run dev
 ```
 
-Windows'ta `start-data-loupe.bat` dosyasına çift tıklamak da yeter: gerekirse paketleri kurar, uygulamayı başlatır ve tarayıcıda açar.
+On Windows, double-clicking `start-data-loupe.bat` also works: it installs the packages if needed, starts the app and opens it in the browser.
 
-| Komut | Ne yapar? |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Geliştirme sunucusu |
-| `npm run build` | Tür denetimi ve derleme (`frontend/dist/`) |
-| `npm run preview` | Derlenen sürümü yerelde açar |
-| `npm run check` | Bütün denetimler: biçim, lint, birim testleri, derleme, uçtan uca testler |
-| `npm run measure` | 1, 5 ve 15 MB dosyada süre ve bellek ölçümü (önce `npm run build`) |
-| `npm run screenshots` | Bu sayfadaki görüntüleri yeniler |
+| `npm run dev` | Starts the development server |
+| `npm run build` | Checks types and builds the app (`frontend/dist/`) |
+| `npm run preview` | Serves the built app locally |
+| `npm run check` | Runs every check: formatting, lint, unit tests, build and browser tests |
+| `npm run measure` | Measures time and memory with 1, 5 and 15 MB files (run `npm run build` first) |
+| `npm run screenshots` | Refreshes the images on this page and the link preview image |
 
-Uçtan uca testler için bir kez `npx playwright install chromium` gerekir.
+The browser tests need `npx playwright install chromium` once.
 
-## Belgeler
+## Documentation
 
-- [Mimari](docs/mimari.md): klasörler, katman kuralları, adresler, depolama
-- [Test](docs/test.md): test türleri, erişilebilirlik denetimi, hız ve bellek ölçümü
-- [Yayın](docs/yayin.md): Netlify ayarları, güvenlik kuralları, yayın adımları
+The project guides are in Turkish.
 
-## Analiz yöntemleri
+- [Architecture](docs/mimari.md): folders, layer rules, routes, storage
+- [Testing](docs/test.md): test types, accessibility checks, speed and memory measurements
+- [Deployment](docs/yayin.md): Netlify settings, security rules, release steps
 
-- **CSV okuma:** İlk satır başlıktır. Virgül, noktalı virgül ve sekme ayırıcıları ile UTF-8 ve Windows-1254 desteklenir.
-- **Excel okuma:** `.xlsx` ve `.xlsm` dosyalarının görünen sayfaları açılır, birden çok dolu sayfa varsa hangisi olduğu sorulur. İlk dolu satır başlıktır. Formüllerin kayıtlı sonucu okunur, tarihler yıl-ay-gün biçiminde yazılır, yüzdeler sayı olarak kalır (%25 → 0.25).
-- **Tür bulma:** Değerlerin en az %90'ı aynı biçimde geçerli tarihse sütun tarih sayılır. Öbür türlerde sütun adı, kod desenleri, sayı yazımı (ondalık virgül ve Türkçe binlik ayırıcı dâhil), farklı değer oranı ve metin uzunluğu kullanılır.
-- **Aykırı değer adayı:** Alt ve üst çeyrekten `1,5 × IQR` uzakta kalan değer. Hata olduğu anlamına gelmez.
-- **Eksik değer:** Boş veya yalnızca boşluk içeren hücre. `N/A`, `null`, `-` gibi işaretler ayrıca bildirilir.
-- **Tekrarlanan satır:** Bütün hücreleri birebir aynı olan satırların ilkinden sonrakiler.
+## Analysis methods
 
-## Sınırlar
+- **Reading CSV:** the first row is the header. Comma, semicolon and tab separators and UTF-8 and Windows-1254 encodings are supported.
+- **Reading Excel:** visible sheets of `.xlsx` and `.xlsm` files can be opened. If several sheets have data, the app asks which one to use. The first non-empty row is the header. Saved formula results are read, dates are written as year-month-day and percentages stay numbers (25% → 0.25).
+- **Column types:** a column is a date if at least 90% of its values are valid dates in the same format. Other types are inferred from the column name, code patterns, number formats (including decimal commas and Turkish thousands separators), the share of distinct values and text length.
+- **Outlier candidate:** a value more than `1.5 × IQR` below the lower quartile or above the upper quartile. It is not necessarily an error.
+- **Missing value:** a cell that is empty or contains only spaces. Markers such as `N/A`, `null` and `-` are reported separately.
+- **Repeated row:** every row after the first whose cells are all exactly the same.
 
-- Dosya en fazla **15 MB** olabilir. Bir kerede bir dosya açılır. Parolalı ve eski biçimli (`.xls`) Excel dosyaları açılmaz.
-- Boş satırlar atlanır. Excel dosyasında başlığın üstünde veya kayıtların arasında boş satır varsa uygulamadaki satır numaraları Excel'dekinden küçük kalır.
-- Güvenli tamsayı aralığını aşan sayılar, yuvarlanmasın diye metin olarak kalır.
-- Kayıtlar kullanılan tarayıcı profiline ve site adresine bağlıdır. Yedek yoktur: tarayıcı verileri silinirse kayıtlar geri gelmez.
+## Limitations
 
-## Açık kaynak lisansları
+- Files can be up to **15 MB** and are opened one at a time. Password-protected and old `.xls` Excel files cannot be opened.
+- Empty rows are skipped. If an Excel file has empty rows above the header or between records, row numbers in the app are lower than in Excel.
+- Numbers beyond the safe integer range stay as text so that they are not rounded.
+- Data is tied to the browser profile and the site address. There is no backup: clearing the browser data deletes it for good.
 
-Uygulamayla dağıtılan paketlerin lisans metinleri [licenses.txt](https://veri-atlasi.netlify.app/licenses.txt) dosyasındadır. Dosya her derlemede paketlerden yeniden oluşur.
+## License
+
+Released under the [MIT License](LICENSE). The licenses of the bundled packages are listed in [licenses.txt](https://data-loupe.netlify.app/licenses.txt), which is regenerated from the packages on every build.

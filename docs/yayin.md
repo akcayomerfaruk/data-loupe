@@ -18,6 +18,12 @@ Sorun çıkarsa Netlify'da **Deploys** bölümünden önceki sürüm yeniden yay
 
 Kayıtlar tarayıcıda site adresine bağlı durur. Yeni bir adrese geçilirse kullanıcılar eski veri setlerini ve notlarını göremez, yedek de yoktur. Deneme adresinde yapılan kayıtlar da canlı sitede görünmez.
 
+Adres `frontend/index.html` içindeki paylaşım kartında ve README'de tam yazılıdır. Değişirse ikisi de güncellenir.
+
+## Paylaşım kartı
+
+Bağlantı LinkedIn gibi bir yerde paylaşılınca `frontend/public/cover.png` görünür. Görsel, README görüntüleriyle birlikte `npm run screenshots` ile yenilenir. LinkedIn eski kartı bir süre saklar, [Post Inspector](https://www.linkedin.com/post-inspector/) yeniden okutur.
+
 ## Güvenlik kuralları
 
 `frontend/public/_headers` dosyası derlemeyle birlikte yayımlanır, Netlify bu başlıkları her yanıta ekler. İçerik güvenliği kuralı (CSP) yalnızca sitenin kendi dosyalarına izin verir: başka adresten betik, yazı tipi veya resim yüklenmez, başka adrese veri gönderilemez.
