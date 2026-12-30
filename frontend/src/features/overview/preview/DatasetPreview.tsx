@@ -1,5 +1,5 @@
 import { usePreviewMotion } from './usePreviewMotion'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Columns3, RotateCcw, Funnel, X } from 'lucide-react'
 import { SearchField } from '../../../components/SearchField'
 import { searchRows } from '../../../engine/search'
@@ -10,6 +10,7 @@ import { PreviewTable } from '../../../components/table/PreviewTable'
 import { useI18n } from '../../../i18n'
 import { getMatches, type Filters } from '../../../engine/filters'
 import { describeRule } from './filterText'
+import { useSearchQuery } from './useSearchQuery'
 import { FilterDialog } from './FilterDialog'
 import { ColumnVisibilityDialog } from './ColumnVisibilityDialog'
 import './preview.css'
@@ -26,8 +27,7 @@ export function DatasetPreview({ dataset }: { dataset: Dataset }) {
   const [filter, setFilter] = useState<Filters | null>(null)
   const [panel, setPanel] = useState<'columns' | 'filter' | null>(null)
   const [search, setSearch] = useState('')
-  // Büyük dosyada arama sürerken yazı yazmak takılmasın.
-  const query = useDeferredValue(search)
+  const query = useSearchQuery(dataset, search)
   const filtered = useMemo(
     () => getMatches(dataset, filter, decimalComma),
     [dataset, filter, decimalComma],

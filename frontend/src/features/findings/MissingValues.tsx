@@ -103,10 +103,11 @@ export function MissingValues({
   ...marking
 }: Marking & { dataset: Dataset; item: FindingOf<'missing'> }) {
   const i18n = useI18n()
-  const { t, formatNumber } = i18n
+  const { t } = i18n
   const title = findingTitle(i18n, dataset, item)
   const detail = findingDetail(i18n, dataset, item)
-  const numbers = (rows: number[]) => rows.map((row) => formatNumber(row + 1))
+  // Bütün sütunu okur, her çizimde yapılmaz.
+  const suggestion = useMemo(() => advice(i18n, dataset, item), [i18n, dataset, item])
   const [column] = item.columns
   const total = dataset.rows.length
   const absent = item.count || item.markerCount
@@ -123,7 +124,7 @@ export function MissingValues({
       id={findingKey(item)}
       title={title}
       detail={detail}
-      advice={advice(i18n, dataset, item)}
+      advice={suggestion}
       list={list}
       {...marking}
     >
@@ -131,11 +132,9 @@ export function MissingValues({
         <i data-tone="usual" style={{ width: `${(100 * (total - absent)) / total}%` }} />
         <i data-tone="outlier" style={{ width: `${(100 * absent) / total}%` }} />
       </div>
-      {item.count ? (
-        <RowList title={t('findings.blankRows')} items={numbers(item.rows)} short={10} />
-      ) : null}
+      {item.count ? <RowList title={t('findings.blankRows')} rows={item.rows} short={10} /> : null}
       {item.markerCount ? (
-        <RowList title={t('findings.markerRows')} items={numbers(item.markerRows)} short={10} />
+        <RowList title={t('findings.markerRows')} rows={item.markerRows} short={10} />
       ) : null}
       <ExcelNote />
     </FindingCard>

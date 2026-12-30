@@ -32,10 +32,6 @@
   --danger-hover: light-dark(#7e2a22, #923b30);
   --danger-ink: light-dark(#852b20, #f3b1a4);
   --danger-soft: light-dark(#fae9e2, #3b211c);
-  --clay: light-dark(#913e4a, #f0b3bd);
-  --clay-soft: light-dark(#f9e9ed, #3d2329);
-  --violet: light-dark(#5951b1, #c0baf5);
-  --violet-light: light-dark(#eeedf9, #2a2843);
 
   /* Grafikler */
   --chart-fill: light-dark(#368f68, #4aa67c);

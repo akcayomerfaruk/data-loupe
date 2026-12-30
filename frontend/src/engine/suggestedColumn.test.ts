@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from './csv'
-import { demo } from './demo'
+import { readDemo } from './demo'
 import { suggestedColumn } from './suggestedColumn'
+
+const demo = readDemo()
 
 const suggest = (...lines: string[]) => suggestedColumn(parseCsv(lines.join('\n'), 't', 't.csv'))
 

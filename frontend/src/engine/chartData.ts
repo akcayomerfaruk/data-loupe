@@ -9,6 +9,16 @@ export function compareFrequency(a: ChartBar, b: ChartBar) {
   return b.count - a.count || collator.compare(a.label, b.label)
 }
 
+/** Bu karakterlerin alfabedeki sırası kodlarının sırasıdır. */
+const plainLabel = /^[-. \dA-Z]*$/
+/** Eksi ve virgül birlikteyken sıra değişir, bu yüzden ayrı bakılır. */
+const plainDecimal = /^[,.\d]*$/
+
+/** Yalnızca düz etiketlerde. Yüz binlerce farklı sayı veya kimlik böyle birkaç kat hızlı dizilir. */
+function compareFrequencyFast(a: ChartBar, b: ChartBar) {
+  return b.count - a.count || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0)
+}
+
 export function valueCounts(dataset: Dataset, index: number) {
   const counts = new Map<string, number>()
   for (const row of dataset.rows) {
@@ -23,7 +33,10 @@ export function frequencies(dataset: Dataset, index: number, minimum = 1) {
   for (const [label, count] of valueCounts(dataset, index)) {
     if (count >= minimum) items.push({ label, count })
   }
-  return items.sort(compareFrequency)
+  const plain = [plainLabel, plainDecimal].some((pattern) =>
+    items.every(({ label }) => pattern.test(label)),
+  )
+  return items.sort(plain ? compareFrequencyFast : compareFrequency)
 }
 
 /** Bundan çok dilim ayrı renklerle ayırt edilemez. */
@@ -31,7 +44,7 @@ const maximumGroups = 8
 
 /** `rest` doluysa `groups` dizisinin son öğesi, adı arayüzde verilen "diğer" payıdır. */
 export function groupCategories(bars: ChartBar[]) {
-  // Frequencies are descending. Combine the smallest shares first.
+  // Çubuklar sıklığa göre gelir, birleştirme en küçük paydan başlar.
   const total = bars.reduce((sum, bar) => sum + bar.count, 0)
   let start = bars.length
   let count = 0
@@ -70,18 +83,18 @@ export function calendar(bars: ChartBar[]) {
   return { days: ordered(days), months: ordered(months), weekdays }
 }
 
-// Bound the number of intervals even when dates are years apart.
+const dayLength = 86400000
+
+/** Ayların sıra numarası. `2025-03` → 24302. */
+const monthIndex = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
+const monthLabel = (index: number) =>
+  `${String(Math.floor(index / 12)).padStart(4, '0')}-${String((index % 12) + 1).padStart(2, '0')}`
+const dayLabel = (index: number) => new Date(index * dayLength).toISOString().slice(0, 10)
+
+/** Tarihler yıllara yayılsa da en çok 32 aralık oluşur. */
 export function timelineBins(items: ChartBar[], monthly: boolean) {
-  const toIndex = (iso: string) =>
-    monthly
-      ? Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
-      : Date.parse(iso) / 86400000
-  const format = (index: number) =>
-    monthly
-      ? String(Math.floor(index / 12)).padStart(4, '0') +
-        '-' +
-        String((index % 12) + 1).padStart(2, '0')
-      : new Date(index * 86400000).toISOString().slice(0, 10)
+  const toIndex = monthly ? monthIndex : (iso: string) => Date.parse(iso) / dayLength
+  const format = monthly ? monthLabel : dayLabel
   const first = toIndex(items[0].label)
   const last = toIndex(items[items.length - 1].label)
   const length = last - first + 1
@@ -130,8 +143,6 @@ export function periodTotals(months: ChartBar[]): { unit: 'quarter' | 'year'; bi
   return { unit: 'quarter', bins }
 }
 
-const dayLength = 86400000
-
 /**
  * Zaman çizgisinin noktaları: iki aya kadar gün, üç yıla kadar hafta, sonrasında ay.
  * Haftalar ilk günden başlar. Sonda yarım kalan hafta düşüş gibi görünmesin diye çizilmez,
@@ -141,21 +152,19 @@ export function timeline(days: ChartBar[], months: ChartBar[]) {
   const first = Date.parse(days[0].label) / dayLength
   const span = Date.parse(days[days.length - 1].label) / dayLength - first + 1
   if (span > 3 * 366) {
-    const index = (label: string) => Number(label.slice(0, 4)) * 12 + Number(label.slice(5, 7)) - 1
-    const start = index(months[0].label)
-    const length = index(months[months.length - 1].label) - start + 1
+    const start = monthIndex(months[0].label)
+    const length = monthIndex(months[months.length - 1].label) - start + 1
     const bins = Array.from({ length }, (_, i) => {
-      const month = `${String(Math.floor((start + i) / 12)).padStart(4, '0')}-${String(((start + i) % 12) + 1).padStart(2, '0')}`
+      const month = monthLabel(start + i)
       return { from: month, to: month, count: 0 }
     })
-    for (const { label, count } of months) bins[index(label) - start].count += count
+    for (const { label, count } of months) bins[monthIndex(label) - start].count += count
     return { unit: 'month', bins, leftover: 0 } as const
   }
   const size = span > 62 ? 7 : 1
-  const iso = (day: number) => new Date(day * dayLength).toISOString().slice(0, 10)
   const bins = Array.from({ length: Math.floor(span / size) }, (_, i) => ({
-    from: iso(first + i * size),
-    to: iso(first + i * size + size - 1),
+    from: dayLabel(first + i * size),
+    to: dayLabel(first + i * size + size - 1),
     count: 0,
   }))
   for (const { label, count } of days) {
@@ -174,7 +183,7 @@ export function lengthBars(counts: Map<number, number>): RangeBar[] {
   return bars
 }
 
-// Aggregate the step path to screen resolution, but query the exact samples on hover.
+/** `value` ve altındaki değerlerin sayısı. */
 export function cumulativeCount(sorted: number[], value: number) {
   let low = 0,
     high = sorted.length

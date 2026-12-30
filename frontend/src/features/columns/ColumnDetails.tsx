@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { ColumnCharts } from '../../components/charts/ColumnCharts'
 import { SelectBox } from '../../components/SelectBox'
 import { columnStatistics } from '../../engine/columnStatistics'
@@ -6,7 +6,7 @@ import { availableKinds } from '../../engine/columnTypes'
 import { describeNumericDistribution } from '../../engine/exploration'
 import type { FindingsReport } from '../../engine/findings'
 import { checksByColumn } from '../../engine/priority'
-import type { ColumnKind, Dataset, FindingMark } from '../../engine/types'
+import type { ColumnKind, Dataset, FindingMark, Workspace } from '../../engine/types'
 import { useI18n } from '../../i18n'
 import { ColumnBrowser } from './ColumnBrowser'
 import { columnFields } from './columnFields'
@@ -14,16 +14,17 @@ import { ColumnFigures } from './ColumnFigures'
 import { EmptyColumn, RepeatedIds, TextExamples } from './ColumnPanels'
 import './columns.css'
 import { GroupedBoxes } from './GroupedBoxes'
+import { usePainted } from './usePainted'
 
 export function ColumnDetails({
-  dataset,
+  dataset: current,
   report,
   marks,
   selected,
   onSelect,
-  override,
+  overrides,
   onKind,
-  noteCount,
+  notes,
   onNote,
   onNotes,
 }: {
@@ -33,22 +34,25 @@ export function ColumnDetails({
   marks: Record<string, FindingMark>
   selected: number
   onSelect: (index: number) => void
-  override?: ColumnKind
-  onKind: (kind: ColumnKind | 'auto') => void
-  noteCount: number
+  overrides: Workspace['overrides']
+  onKind: (index: number, kind: ColumnKind | 'auto') => void
+  notes: Workspace['notes']
   /** Bu sütuna yeni not yazar. */
   onNote: () => void
   onNotes: () => void
 }) {
   const i18n = useI18n()
   const { t } = i18n
-  const column = dataset.columns[selected]
-  const viewKey = selected + '-' + column.kind
-  const distribution = useMemo(
-    () => describeNumericDistribution(dataset, selected),
-    [dataset, selected],
-  )
-  const stats = useMemo(() => columnStatistics(dataset, selected), [dataset, selected])
+  // Büyük dosyada hesap sürerken liste donmaz: seçilen sütun ve tür hemen değişir, ayrıntılar
+  // arkasından gelir.
+  const dataset = useDeferredValue(current)
+  const shown = useDeferredValue(selected)
+  const column = dataset.columns[shown]
+  const viewKey = shown + '-' + column.kind
+  // Gruplu kutu grafiği en uzun süren hesaptır, sütunun öbür ayrıntılarını bekletmez.
+  const painted = usePainted(viewKey)
+  const distribution = useMemo(() => describeNumericDistribution(dataset, shown), [dataset, shown])
+  const stats = useMemo(() => columnStatistics(dataset, shown), [dataset, shown])
   const flagged = useMemo(
     () => new Set(report ? checksByColumn(report, marks).keys() : []),
     [report, marks],
@@ -56,12 +60,13 @@ export function ColumnDetails({
   // Sütun değişince açık bölüm açık kalır.
   const [figuresOpen, setFiguresOpen] = useState(false)
   const kinds = availableKinds(column)
+  const override = overrides?.[shown]
   const selectedKind = override && kinds.includes(override) ? override : column.inferred
-  const next = selected + 1 < dataset.columns.length ? selected + 1 : null
+  const next = shown + 1 < dataset.columns.length ? shown + 1 : null
 
   return (
     <div className="detail-layout">
-      <ColumnBrowser dataset={dataset} flagged={flagged} selected={selected} onSelect={onSelect} />
+      <ColumnBrowser dataset={current} flagged={flagged} selected={selected} onSelect={onSelect} />
       <section className="column-inspector" aria-labelledby="column-detail-title">
         <div className="panel column-profile">
           <header className="column-profile-heading">
@@ -74,7 +79,8 @@ export function ColumnDetails({
                 searchable={false}
                 value={selectedKind}
                 onChange={(value) => {
-                  if (value !== selectedKind) onKind(value === column.inferred ? 'auto' : value)
+                  if (value !== selectedKind)
+                    onKind(shown, value === column.inferred ? 'auto' : value)
                 }}
                 options={kinds.map((value) => ({
                   value,
@@ -98,7 +104,7 @@ export function ColumnDetails({
               name={column.name}
               open={figuresOpen}
               onOpen={setFiguresOpen}
-              noteCount={noteCount}
+              noteCount={notes.filter(({ columnIndex }) => columnIndex === shown).length}
               onNote={onNote}
               onNotes={onNotes}
             />
@@ -108,16 +114,16 @@ export function ColumnDetails({
           <ColumnCharts
             key={viewKey}
             dataset={dataset}
-            index={selected}
+            index={shown}
             distribution={distribution}
             prepared={stats}
           >
             {stats.type === 'id' ? <RepeatedIds stats={stats} /> : null}
             {stats.type === 'text' ? <TextExamples examples={stats.examples} /> : null}
-            {column.numeric && column.numeric.min < column.numeric.max ? (
+            {painted && column.numeric && column.numeric.min < column.numeric.max ? (
               <GroupedBoxes
                 dataset={dataset}
-                index={selected}
+                index={shown}
                 numeric={column.numeric}
                 candidates={distribution?.boxPlot?.outlierCount ?? null}
               />

@@ -53,7 +53,7 @@ On Windows, double-clicking `start-data-loupe.bat` also works: it installs the p
 | `npm run build` | Checks types and builds the app (`frontend/dist/`) |
 | `npm run preview` | Serves the built app locally |
 | `npm run check` | Runs every check: formatting, lint, unit tests, build and browser tests |
-| `npm run measure` | Measures time and memory with 1, 5 and 15 MB files (run `npm run build` first) |
+| `npm run measure` | Measures opening time, memory and response with 1, 5 and 15 MB files (run `npm run build` first) |
 | `npm run screenshots` | Refreshes the images on this page and the link preview image |
 
 The browser tests need `npx playwright install chromium` once.

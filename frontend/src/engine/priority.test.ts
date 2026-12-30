@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from './csv'
-import { demo } from './demo'
+import { readDemo } from './demo'
 import { findingKey, inspectAll } from './findings'
 import { cardsOf, checksByColumn, findingProgress, listFindings, rankFindings } from './priority'
+
+const demo = readDemo()
 
 const parse = (...lines: string[]) => parseCsv(lines.join('\n'), 't', 't.csv')
 const report = inspectAll(demo)

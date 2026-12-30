@@ -33,7 +33,7 @@ export function rankFindings(report: FindingsReport): Finding[] {
     .map(({ finding }) => finding)
 }
 
-export interface FindingProgress {
+interface FindingProgress {
   total: number
   /** Kullanıcının karar verdikleri. */
   handled: number

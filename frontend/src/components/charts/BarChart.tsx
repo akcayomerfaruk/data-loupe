@@ -8,8 +8,8 @@ interface Props extends ChartHeading {
   bars: ChartBar[]
   /** Yüzdelerin paydası. */
   total: number
-  /** Çubukların neyi gösterdiği: tek değer, sayı aralığı veya tarih. */
-  scale: 'value' | 'range' | 'date'
+  /** Çubukların neyi gösterdiği: tek değer veya tarih. */
+  scale: 'value' | 'date'
   /** Her çubuğun altındaki kısa ad ya da yalnızca eksenin başı, ortası ve sonu. */
   ticks: { bars: string[] } | { edges: string[] }
   /** Çubuk seçilmemişken başlığın altında yazılan cümle. */

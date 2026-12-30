@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { findingKey, type FindingOf } from '../../engine/findings'
 import { ShortList } from '../../components/ShortList'
 import type { Dataset } from '../../engine/types'
@@ -57,6 +58,7 @@ export function InconsistentValues({
   const i18n = useI18n()
   const { t, formatNumber } = i18n
   const title = findingTitle(i18n, dataset, item)
+  const rows = useMemo(() => spellingRows(dataset, item), [dataset, item])
   return (
     <FindingCard
       id={findingKey(item)}
@@ -70,14 +72,15 @@ export function InconsistentValues({
         <EvidenceTable
           label={title}
           header={[t('findings.row'), t('findings.value'), t('findings.reason')]}
-          rows={item.cells.map((cell) => [
+          items={item.cells}
+          cells={(cell) => [
             formatNumber(cell.row + 1),
             <mark translate="no">{cell.value}</mark>,
             dateProblem(i18n, cell),
-          ])}
+          ]}
         />
       ) : (
-        <Spellings label={title} groups={item.groups} rows={spellingRows(dataset, item)} />
+        <Spellings label={title} groups={item.groups} rows={rows} />
       )}
       <ExcelNote />
     </FindingCard>

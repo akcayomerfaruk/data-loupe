@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '../../engine/csv'
-import { demo } from '../../engine/demo'
+import { readDemo } from '../../engine/demo'
 import { checks, inspectDataset, type Check, type FindingOf } from '../../engine/findings'
 import { createI18n } from '../../i18n'
 import { summarizeRepeats } from '../../engine/evidence'
 import { advice, repeatAdvice } from './findingAdvice'
 import { dateProblem, findingDetail, findingTitle, listText, repeatEffect } from './findingText'
+
+const demo = readDemo()
 
 const [tr, en] = [createI18n('tr'), createI18n('en')]
 const details = (check: Check) =>

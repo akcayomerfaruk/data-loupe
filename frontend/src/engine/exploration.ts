@@ -1,10 +1,11 @@
-import { outlierBounds, parseNumericValue, shownLowerFence } from './profile'
+import { columnNumbers } from './columnNumbers'
+import { outlierBounds, shownLowerFence } from './profile'
 import type { Dataset, RangeBar } from './types'
 
 const discreteLimit = 12
 const outlierSampleLimit = 8
 
-export interface BoxPlotSummary {
+interface BoxPlotSummary {
   /** Bütün değerler 0 veya üstündeyse ve sınır negatifse `null` olur. */
   lowerFence: number | null
   upperFence: number
@@ -20,13 +21,7 @@ export function describeNumericDistribution(dataset: Dataset, index: number) {
   const numeric = column.numeric
   if (!numeric) return null
 
-  const decimalComma = dataset.delimiter !== ','
-  const values: number[] = []
-  for (const cells of dataset.rows) {
-    const value = parseNumericValue(cells[index].trim(), decimalComma)
-    if (value !== null) values.push(value)
-  }
-
+  const { sorted: values } = columnNumbers(dataset, index)
   const bounds = outlierBounds(numeric, values.length)
   const canMarkOutliers = bounds !== null
   const { lowerFence, upperFence } = bounds ?? { lowerFence: -Infinity, upperFence: Infinity }
@@ -74,5 +69,5 @@ export function describeNumericDistribution(dataset: Dataset, index: number) {
       }
     : null
 
-  return { discrete, bars, boxPlot, values: values.sort((a, b) => a - b) }
+  return { discrete, bars, boxPlot, values }
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { demo } from '../engine/demo'
+import { readDemo } from '../engine/demo'
 import { columnIndexOf, datasetSlug, parseDatasetPath, paths } from './paths'
+
+const demo = readDemo()
 
 const id = 'a'.repeat(12) + 'b'.repeat(52)
 

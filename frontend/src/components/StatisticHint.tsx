@@ -3,8 +3,6 @@ import { useI18n } from '../i18n'
 import { HintButton } from './Tooltip'
 
 export type StatisticId =
-  | 'mean'
-  | 'median'
   | 'standardDeviation'
   | 'skewness'
   | 'range'
@@ -12,10 +10,6 @@ export type StatisticId =
   | 'lowerQuartile'
   | 'upperQuartile'
   | 'candidateLimits'
-  | 'extraRepeats'
-  | 'involvedRecords'
-  | 'repeatedIds'
-  | 'recordDays'
 
 /** `meaning`, ölçünün bu verideki karşılığıdır ve tanımdan önce okunur. */
 export function StatisticHint({ id, meaning }: { id: StatisticId; meaning?: string }) {

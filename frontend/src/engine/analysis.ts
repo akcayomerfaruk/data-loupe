@@ -1,14 +1,19 @@
 import { buildDataset, CsvError, parseCsv, type CsvFailure } from './csv'
 import { ExcelError, readExcel } from './excel'
 import { inspectAll, type FindingsReport } from './findings'
-import { currentProfileVersion, profileData, type ProfileProgress } from './profile'
+import {
+  currentProfileVersion,
+  profileData,
+  type ProfileProgress,
+  usesDecimalComma,
+} from './profile'
 import type { Dataset } from './types'
 
 export type { FindingsReport }
 
 /** Dosya açılırken gerçekten yapılan işler, sırasıyla. */
 export const analysisSteps = ['read', 'types', 'statistics', 'findings'] as const
-export type AnalysisStep = (typeof analysisSteps)[number]
+type AnalysisStep = (typeof analysisSteps)[number]
 
 /** Süren adım. Satır ve sütun sayıları dosya okununca belli olur. */
 export type AnalysisProgress = { step: AnalysisStep } & Partial<Omit<ProfileProgress, 'step'>>
@@ -73,7 +78,7 @@ export async function analyzeUpload(
 
 export function refreshProfile(dataset: Dataset): Dataset {
   const names = dataset.columns.map(({ name }) => name)
-  const profile = profileData(names, dataset.rows, dataset.delimiter !== ',')
+  const profile = profileData(names, dataset.rows, usesDecimalComma(dataset))
   return { ...dataset, ...profile, profileVersion: currentProfileVersion }
 }
 

@@ -4,6 +4,7 @@ import { CountBadge } from '../../components/CountBadge'
 import { SearchField } from '../../components/SearchField'
 import { SelectBox } from '../../components/SelectBox'
 import type { Check } from '../../engine/checks'
+import { easeOut, reducesMotion } from '../../components/motion'
 import { foldSearch } from '../../engine/text'
 import type { Dataset, DatasetNote } from '../../engine/types'
 import { useI18n } from '../../i18n'
@@ -81,12 +82,13 @@ function NoteRows({
     // Telefonda not okunurken liste gizlidir, konumlar o sırada ölçülemez.
     const visible = list.current!.offsetParent !== null
     // Ekran açılırken bütün sayfa birlikte gelir, satırlar ayrıca kaymaz.
-    if (opened.current && visible && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (opened.current && visible && !reducesMotion()) {
       if (entries.length < lastEntries.current.length) {
         const saved = new Set(notes.map((note) => note.id))
         const removed = lastEntries.current.find((item) => !saved.has(item.note.id))
         if (removed) setExit({ entry: removed, top: previous.current.get(removed.note.id) ?? 0 })
       }
+      const easing = easeOut()
       for (const row of rows) {
         const id = row.dataset.id!
         const before = previous.current.get(id)
@@ -99,7 +101,7 @@ function NoteRows({
             : { translate: '0 ' + delta + 'px' }
         row.animate([from, { opacity: 1, translate: '0 0' }], {
           duration: 220,
-          easing: 'cubic-bezier(.22,.8,.26,1)',
+          easing,
         })
       }
     }

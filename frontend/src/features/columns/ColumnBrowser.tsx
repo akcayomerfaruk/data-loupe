@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { SearchX } from 'lucide-react'
 import { useI18n } from '../../i18n'
 import type { Dataset } from '../../engine/types'
+import { easeOut, reducesMotion } from '../../components/motion'
 import { useColumnFilter } from '../../components/useColumnFilter'
 import { Tooltip } from '../../components/Tooltip'
 import { SearchField } from '../../components/SearchField'
@@ -51,14 +52,14 @@ export function ColumnBrowser({ dataset, flagged, selected, onSelect }: Props) {
       const top = active.offsetTop
       pill.style.top = top + 'px'
       pill.style.height = active.offsetHeight + 'px'
-      if (!animate || !visible || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      if (!animate || !visible || reducesMotion()) return
       const delta = from - top
       pill.getAnimations().forEach((animation) => animation.cancel())
       pill.animate(
         Math.abs(delta) < node.clientHeight
           ? [{ transform: 'translateY(' + delta + 'px)' }, { transform: 'translateY(0)' }]
           : [{ opacity: 0 }, { opacity: 1 }],
-        { duration: 230, easing: 'cubic-bezier(.22,.8,.26,1)' },
+        { duration: 230, easing: easeOut() },
       )
     }
     position(changed)

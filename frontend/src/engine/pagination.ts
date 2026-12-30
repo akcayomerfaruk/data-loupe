@@ -1,4 +1,4 @@
-// Page indices are zero-based, matching the preview state.
+/** Gösterilecek sayfalar. Numaralar önizlemedeki gibi sıfırdan başlar. */
 export function pageItems(current: number, count: number) {
   const pages = new Set([0, current - 1, current, current + 1, count - 1])
   const items: (number | 'gap')[] = []

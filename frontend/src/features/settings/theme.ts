@@ -1,7 +1,7 @@
 import { readTheme, rememberTheme } from '../../storage'
 
 export const themes = ['auto', 'light', 'dark'] as const
-export type Theme = (typeof themes)[number]
+type Theme = (typeof themes)[number]
 
 const isTheme = (value: unknown): value is Theme => (themes as readonly unknown[]).includes(value)
 

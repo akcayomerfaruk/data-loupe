@@ -263,12 +263,10 @@
   },
   "statistics": {
     "mean": {
-      "label": "Ortalama",
-      "hint": "Dolu değerlerin toplamının dolu kayıt sayısına bölümüdür. Çok büyük veya küçük değerlerden etkilenir."
+      "label": "Ortalama"
     },
     "median": {
-      "label": "Medyan",
-      "hint": "Sıralı verinin orta değeridir. Kayıt sayısı çiftse ortadaki iki değerin ortalaması alınır."
+      "label": "Medyan"
     },
     "standardDeviation": {
       "label": "Standart sapma",
@@ -299,20 +297,16 @@
       "hint": "Çeyrekler arası açıklığın 1,5 katı alt çeyrekten çıkarılır ve üst çeyreğe eklenir. Bu sınırların dışındaki değerler inceleme adayıdır. Her aday hatalı veri anlamına gelmez."
     },
     "extraRepeats": {
-      "label": "Fazladan tekrar",
-      "hint": "Her kimliğin ilk kaydı dışındaki tekrarlar sayılır. Üç kez görülen bir kimlik iki fazladan tekrar oluşturur."
+      "label": "Fazladan tekrar"
     },
     "involvedRecords": {
-      "label": "Tekrara dahil kayıt",
-      "hint": "Birden fazla görülen kimliklere ait tüm kayıtlar, ilk kayıt da dahil edilerek sayılır."
+      "label": "Tekrara dahil kayıt"
     },
     "repeatedIds": {
-      "label": "Tekrarlanan farklı kimlik",
-      "hint": "İki veya daha fazla kez görülen her kimlik bir kez sayılır."
+      "label": "Tekrarlanan farklı kimlik"
     },
     "recordDays": {
-      "label": "Kayıt olan gün",
-      "hint": "En az bir kaydın bulunduğu farklı takvim günlerinin sayısıdır."
+      "label": "Kayıt olan gün"
     }
   },
   "overview": {
@@ -527,7 +521,6 @@
     "label": "{name} değer dağılımı",
     "dateBar": "{label}, {records}, {percent}",
     "valueBar": "Değer {label}, {records}, {percent}",
-    "rangeBar": "Aralık {label}, {records}, {percent}",
     "threshold": "Kümülatif eşik",
     "thresholdValue": "{limit} veya altında: {records} · {percent}",
     "searchValues": "Değer ara",

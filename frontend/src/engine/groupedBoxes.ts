@@ -1,10 +1,11 @@
-import { outlierBounds, parseNumericValue, summarize } from './profile'
+import { columnNumbers } from './columnNumbers'
+import { outlierBounds, summarize } from './profile'
 import type { Dataset, NumericSummary } from './types'
 
 /** Çeyrekleri anlamlı olsun diye bir grupta bulunması gereken en az değer. */
 const minimumGroupSize = 4
 
-export interface GroupBox {
+interface GroupBox {
   label: string
   count: number
   numeric: NumericSummary
@@ -26,8 +27,8 @@ export interface GroupedBoxes {
 
 /** Sayısal sütunu, kategori sütununun her değeri için ayrı kutu grafiğine çevirir. */
 export function groupedBoxes(dataset: Dataset, numberColumn: number, groupColumn: number) {
-  const decimalComma = dataset.delimiter !== ','
-  const members = new Map<string, { row: number; value: number }[]>()
+  const { byRow } = columnNumbers(dataset, numberColumn)
+  const members = new Map<string, number[]>()
   const result: GroupedBoxes = {
     groups: [],
     outlierCount: 0,
@@ -35,30 +36,31 @@ export function groupedBoxes(dataset: Dataset, numberColumn: number, groupColumn
     ungrouped: 0,
   }
   dataset.rows.forEach((cells, row) => {
-    const value = parseNumericValue(cells[numberColumn].trim(), decimalComma)
-    if (value === null) return
+    if (Number.isNaN(byRow[row])) return
     const label = cells[groupColumn].trim()
     if (!label) {
       result.ungrouped++
       return
     }
     const group = members.get(label)
-    if (group) group.push({ row, value })
-    else members.set(label, [{ row, value }])
+    if (group) group.push(row)
+    else members.set(label, [row])
   })
-  for (const [label, items] of members) {
-    if (items.length < minimumGroupSize) {
+  for (const [label, rows] of members) {
+    if (rows.length < minimumGroupSize) {
       result.small.groups++
-      result.small.rows += items.length
+      result.small.rows += rows.length
       continue
     }
-    const sorted = items.map(({ value }) => value).sort((a, b) => a - b)
+    const sorted = Array.from(Float64Array.from(rows, (row) => byRow[row]).sort())
     const numeric = summarize(sorted)
     const { lowerFence, upperFence } = outlierBounds(numeric, sorted.length) ?? {
       lowerFence: -Infinity,
       upperFence: Infinity,
     }
-    const outliers = items.filter(({ value }) => value < lowerFence || value > upperFence)
+    const outliers = rows
+      .filter((row) => byRow[row] < lowerFence || byRow[row] > upperFence)
+      .map((row) => ({ row, value: byRow[row] }))
     const above = outliers.filter(({ value }) => value > upperFence).length
     result.outlierCount += outliers.length
     result.groups.push({
@@ -87,13 +89,12 @@ export function groupColumns(dataset: Dataset, numberColumn: number) {
     kind === 'category' && unique > 1 && unique <= maximumGroups ? [index] : [],
   )
   if (!candidates.length) return null
-  const decimalComma = dataset.delimiter !== ','
+  const { byRow } = columnNumbers(dataset, numberColumn)
   const step = Math.ceil(dataset.rows.length / sampleSize)
   const sample: { cells: string[]; value: number; rank: number }[] = []
   for (let row = 0; row < dataset.rows.length; row += step) {
-    const cells = dataset.rows[row]
-    const value = parseNumericValue(cells[numberColumn].trim(), decimalComma)
-    if (value !== null) sample.push({ cells, value, rank: 0 })
+    const value = byRow[row]
+    if (!Number.isNaN(value)) sample.push({ cells: dataset.rows[row], value, rank: 0 })
   }
   sample.sort((a, b) => a.value - b.value)
   for (let start = 0; start < sample.length;) {

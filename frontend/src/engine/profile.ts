@@ -1,7 +1,7 @@
 import { inferKind } from './columnTypes'
 import { dateKey, mainDateFormat } from './dates'
 import { isShortValue, isMissingMarker } from './text'
-import type { ColumnProfile, NumericSummary, RangeBar } from './types'
+import type { ColumnProfile, NumericSummary, RangeBar, Dataset } from './types'
 
 export const currentProfileVersion = 9
 
@@ -15,7 +15,7 @@ export function parseNumericValue(value: string, decimalComma: boolean) {
   const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i
   if (!decimal.test(normalized) || /^[+-]?0\d/.test(normalized)) return null
   const number = Number(normalized)
-  // Keep identifiers outside the safe integer range as written in the CSV.
+  // Tam tutulamayacak kadar uzun numaralar dosyada yazıldığı gibi, metin olarak kalır.
   if (!Number.isFinite(number) || (Number.isInteger(number) && !Number.isSafeInteger(number)))
     return null
   return number
@@ -27,6 +27,9 @@ function percentile(sorted: number[], fraction: number) {
   const upper = Math.ceil(index)
   return sorted[lower] * (1 - (index - lower)) + sorted[upper] * (index - lower)
 }
+
+/** Türkçe dosyada ayırıcı noktalı virgül veya sekmedir, çünkü virgül sayıların içindedir. */
+export const usesDecimalComma = ({ delimiter }: Pick<Dataset, 'delimiter'>) => delimiter !== ','
 
 export function summarize(sorted: number[]): NumericSummary {
   const min = sorted[0]
@@ -42,7 +45,7 @@ export function summarize(sorted: number[]): NumericSummary {
   })
   const count = sorted.length
   const sd = count > 1 ? Math.sqrt(Math.max(0, varianceSum / (count - 1))) : 0
-  // Adjusted Fisher–Pearson coefficient, computed in the same scaled units as the variance.
+  // Düzeltilmiş Fisher–Pearson katsayısı. Büyük sayılar taşmasın diye varyans gibi ölçeklenir.
   const skew =
     count >= 3 && sd > 0
       ? (sorted.reduce((sum, value) => sum + ((value / scale - mean) / sd) ** 3, 0) * count) /
@@ -136,7 +139,7 @@ function dateCoverage(values: Iterable<string>) {
   return { first, last, years: years.size }
 }
 
-export type ProfileStep = 'types' | 'statistics'
+type ProfileStep = 'types' | 'statistics'
 
 /** Sürmekte olan adım ve biten sütun sayısı. */
 export interface ProfileProgress {

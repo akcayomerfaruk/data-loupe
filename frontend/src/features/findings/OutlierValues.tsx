@@ -43,10 +43,8 @@ export function OutlierValues({
       <EvidenceTable
         label={heading}
         header={[t('findings.row'), t('findings.value')]}
-        rows={ranked.rows.map(({ row, value }) => [
-          formatNumber(row + 1),
-          <strong>{formatNumber(value)}</strong>,
-        ])}
+        items={ranked.rows}
+        cells={({ row, value }) => [formatNumber(row + 1), <strong>{formatNumber(value)}</strong>]}
       />
       <ExcelNote />
     </FindingCard>

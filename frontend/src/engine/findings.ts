@@ -7,7 +7,8 @@ import {
   type SpellingGroup,
   type ValueCount,
 } from './consistency'
-import { outlierBounds, parseNumericValue, shownLowerFence, summarize } from './profile'
+import { columnNumbers } from './columnNumbers'
+import { outlierBounds, shownLowerFence } from './profile'
 import { isMissingMarker } from './text'
 import type { Dataset, NumericSummary } from './types'
 
@@ -61,40 +62,23 @@ export function findingKey(finding: Finding) {
 }
 
 export function isOutlierColumn(data: Dataset, index: number): boolean {
-  const column = data.columns[index]
-  if (!column) return false
-  const view = numericView(data, index)
-  const summary = column.numeric ?? view?.summary ?? null
-  const numericCount = view?.sorted.length ?? 0
-  return Boolean(summary && outlierBounds(summary, numericCount))
+  return data.columns[index]?.outlierCount != null && numericView(data, index) !== null
 }
 
-// Sütunun dolu değerlerinin en az %90'ı sayıysa ve en az 4 sayı varsa
-// sayısal bir görünüm döndürür. Sayı olmayan değerler ayrıca listelenir.
+/**
+ * Sütunun dolu değerlerinin en az %90'ı sayıysa ve en az 4 sayı varsa sayısal bir görünüm döndürür.
+ * Türü sayı olan sütunda bu oran aranmaz.
+ */
 export function numericView(
   data: Dataset,
   index: number,
-): { sorted: number[]; summary: NumericSummary; nonNumericRows: number[] } | null {
+): { sorted: number[]; summary: NumericSummary } | null {
   const column = data.columns[index]
-  if (!column || column.kind === 'id' || column.kind === 'date' || !column.present) return null
-  const decimalComma = data.delimiter !== ','
-  const numbers: number[] = []
-  const nonNumericRows: number[] = []
-  // Hücre başına nesne üretilmez, büyük dosyada bellek dolar.
-  data.rows.forEach((row, rowIndex) => {
-    const value = row[index].trim()
-    if (!value) return
-    const parsed = parseNumericValue(value, decimalComma)
-    if (parsed === null) nonNumericRows.push(rowIndex)
-    else numbers.push(parsed)
-  })
-  if (column.numeric) {
-    return { sorted: numbers.sort((a, b) => a - b), summary: column.numeric, nonNumericRows: [] }
-  }
-  if (numbers.length < 4 || numbers.length / (numbers.length + nonNumericRows.length) < 0.9)
-    return null
-  const sorted = numbers.sort((a, b) => a - b)
-  return { sorted, summary: summarize(sorted), nonNumericRows }
+  // Özeti çıkarılmamış sütunda yeterince sayı yoktur, hücrelerine bakılmaz.
+  if (!column?.numericCandidate || column.kind === 'id' || column.kind === 'date') return null
+  const { sorted } = columnNumbers(data, index)
+  if (!column.numeric && (sorted.length < 4 || sorted.length / column.present < 0.9)) return null
+  return { sorted, summary: column.numericCandidate }
 }
 
 const inspectors: { [Type in Check]: (data: Dataset) => FindingOf<Type>[] } = {
@@ -111,17 +95,19 @@ export function inspectDataset<Type extends Check>(data: Dataset, check: Type): 
 }
 
 function findInconsistentValues(data: Dataset): FindingOf<'inconsistent'>[] {
-  return data.columns.flatMap(({ kind }, column): FindingOf<'inconsistent'>[] => {
-    if (!isConsistencyColumn(data, column)) return []
-    const evidence = { type: 'inconsistent' as const, columns: [column] }
-    if (kind === 'date') {
-      const cells = findDateIssues(data, column)
-      if (!cells.length) return []
-      return [{ ...evidence, reason: 'dates', rows: cells.map(({ row }) => row), cells }]
-    }
-    const { groups, rows } = findSpellingIssues(data, column)
-    return groups.length ? [{ ...evidence, reason: 'spelling', rows, groups }] : []
-  })
+  return data.columns.flatMap((_, column) => inconsistentIn(data, column))
+}
+
+function inconsistentIn(data: Dataset, column: number): FindingOf<'inconsistent'>[] {
+  if (!isConsistencyColumn(data, column)) return []
+  const evidence = { type: 'inconsistent' as const, columns: [column] }
+  if (data.columns[column].kind === 'date') {
+    const cells = findDateIssues(data, column)
+    if (!cells.length) return []
+    return [{ ...evidence, reason: 'dates', rows: cells.map(({ row }) => row), cells }]
+  }
+  const { groups, rows } = findSpellingIssues(data, column)
+  return groups.length ? [{ ...evidence, reason: 'spelling', rows, groups }] : []
 }
 
 function findMissing(data: Dataset): FindingOf<'missing'>[] {
@@ -192,31 +178,29 @@ function findConstantColumns(data: Dataset): FindingOf<'constant'>[] {
 }
 
 function findOutliers(data: Dataset): FindingOf<'outlier'>[] {
-  const decimalComma = data.delimiter !== ','
-  return data.columns.flatMap((column, columnIndex): FindingOf<'outlier'>[] => {
-    const view = numericView(data, columnIndex)
-    const summary = column.numeric ?? view?.summary ?? null
-    const numericCount = view?.sorted.length ?? 0
-    const bounds = summary ? outlierBounds(summary, numericCount) : null
-    if (!summary || !bounds) return []
-    const rows: number[] = []
-    data.rows.forEach((row, rowIndex) => {
-      const parsed = parseNumericValue(row[columnIndex].trim(), decimalComma)
-      if (parsed !== null && (parsed < bounds.lowerFence || parsed > bounds.upperFence))
-        rows.push(rowIndex)
-    })
-    if (!rows.length) return []
-    return [
-      {
-        type: 'outlier',
-        columns: [columnIndex],
-        rows,
-        count: rows.length,
-        lowerFence: shownLowerFence(summary, bounds.lowerFence),
-        upperFence: bounds.upperFence,
-      },
-    ]
+  return data.columns.flatMap((_, column) => outliersIn(data, column))
+}
+
+function outliersIn(data: Dataset, column: number): FindingOf<'outlier'>[] {
+  const view = numericView(data, column)
+  const bounds = view && outlierBounds(view.summary, view.sorted.length)
+  if (!bounds) return []
+  const { lowerFence, upperFence } = bounds
+  const rows: number[] = []
+  columnNumbers(data, column).byRow.forEach((value, row) => {
+    if (value < lowerFence || value > upperFence) rows.push(row)
   })
+  if (!rows.length) return []
+  return [
+    {
+      type: 'outlier',
+      columns: [column],
+      rows,
+      count: rows.length,
+      lowerFence: shownLowerFence(view.summary, lowerFence),
+      upperFence,
+    },
+  ]
 }
 
 function findEqualColumns(data: Dataset): FindingOf<'equal'>[] {
@@ -241,4 +225,37 @@ export function inspectAll(dataset: Dataset): FindingsReport {
     return [key, items]
   })
   return Object.fromEntries(results) as FindingsReport
+}
+
+/** Çok kaydı ilgilendiren önce gelir, eşitler sütunların sırasında kalır. */
+const byImpact = (a: Finding, b: Finding) =>
+  b.rows.length - a.rows.length || a.columns[0] - b.columns[0]
+
+/**
+ * Yalnızca sütunların türü değiştiyse eski bulguları günceller. Öbür dört kontrol türe bakmaz,
+ * büyük dosyada onları yeniden çalıştırmak saniyeler sürer.
+ * @param before `report` hesaplanırkenki veri seti, `after` ile aynı satırlar.
+ */
+export function updateFindings(
+  report: FindingsReport,
+  before: Dataset,
+  after: Dataset,
+): FindingsReport {
+  const changed = after.columns.flatMap(({ kind }, index) =>
+    kind === before.columns[index].kind ? [] : [index],
+  )
+  if (!changed.length) return report
+  const renew = <Item extends Finding>(
+    items: Item[],
+    inspect: (data: Dataset, column: number) => Item[],
+  ) =>
+    [
+      ...items.filter(({ columns }) => !changed.includes(columns[0])),
+      ...changed.flatMap((column) => inspect(after, column)),
+    ].sort(byImpact)
+  return {
+    ...report,
+    inconsistent: renew(report.inconsistent, inconsistentIn),
+    outlier: renew(report.outlier, outliersIn),
+  }
 }

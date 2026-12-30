@@ -2,7 +2,7 @@ import { calendar, compareFrequency, frequencies, lengthBars, valueCounts } from
 import type { ChartBar, Dataset, RangeBar } from './types'
 
 /** Uzunluk aralığı ve içindeki en sık metin. */
-export interface LengthBar extends RangeBar {
+interface LengthBar extends RangeBar {
   example: string
 }
 
@@ -47,7 +47,7 @@ function textStatistics(counts: Map<string, number>, present: number) {
     byCharacters.set(length, (byCharacters.get(length) ?? 0) + count)
     byWords.set(wordCount, (byWords.get(wordCount) ?? 0) + count)
 
-    // Keep the three most frequent examples in Turkish alphabetical tie order.
+    // En sık üç örnek yeter, bütün metinleri sıralamak uzun sürer.
     const item = { label, count }
     keepExample(characterExamples, length, item)
     keepExample(wordExamples, wordCount, item)

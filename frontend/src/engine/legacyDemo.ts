@@ -1,4 +1,5 @@
 import { parseCsv } from './csv'
+import type { Dataset } from './types'
 
 const regions = ['Marmara', 'Ege', 'İç Anadolu', 'Akdeniz', 'Karadeniz']
 const categories = ['Ev & Yaşam', 'Elektronik', 'Giyim', 'Kitap']
@@ -18,9 +19,17 @@ const rows = Array.from({ length: 119 }, (_, index) => {
   ].join(';')
 })
 
-export const legacyDemo = parseCsv(
-  ['Sipariş No;Tarih;Bölge;Kategori;Adet;Tutar;Teslimat Günü;Durum', ...rows, rows[42]].join('\n'),
-  'demo-siparisler-v1',
-  'ornek_siparisler.csv',
-  { isDemo: true },
-)
+export const legacyDemoId = 'demo-siparisler-v1'
+
+let dataset: Dataset | undefined
+
+/** İlk sürümün örnek verisi. Yalnızca eski adresinden açılınca hesaplanır. */
+export const readLegacyDemo = () =>
+  (dataset ??= parseCsv(
+    ['Sipariş No;Tarih;Bölge;Kategori;Adet;Tutar;Teslimat Günü;Durum', ...rows, rows[42]].join(
+      '\n',
+    ),
+    legacyDemoId,
+    'ornek_siparisler.csv',
+    { isDemo: true },
+  ))

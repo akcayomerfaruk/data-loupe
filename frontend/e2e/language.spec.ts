@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { demo } from '../src/engine/demo'
+import { readDemo } from '../src/engine/demo'
 import { button, chooseFile, openDatasets, expectDataset, section, upload } from './support'
+
+const demo = readDemo()
 
 const languageKey = 'veri-atlasi.language.v1'
 

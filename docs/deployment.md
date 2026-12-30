@@ -26,7 +26,7 @@ When the link is shared on sites such as LinkedIn, `frontend/public/cover.png` i
 
 ## Security rules
 
-`frontend/public/_headers` is published with the build, and Netlify adds these headers to every response. The content security policy (CSP) only allows the site's own files: scripts, fonts and images cannot be loaded from other addresses, and data cannot be sent to them.
+`frontend/public/_headers` is published with the build. Netlify adds the headers under `/*` to every response. Files in `/assets/` are also kept by the browser for one day, because their names change with their content. The content security policy (CSP) only allows the site's own files: scripts, fonts and images cannot be loaded from other addresses, and data cannot be sent to them.
 
 - The same rules apply in `npm run preview` and in the end-to-end tests, but not in `npm run dev`.
 - Before an external source is added, the privacy policy changes first, then this file.

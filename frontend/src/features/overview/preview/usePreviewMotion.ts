@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
+import { easeOut, reducesMotion } from '../../../components/motion'
 
-// Capture only the surface being changed, never the individual table cells.
+/** Yalnızca değişen yüzeyi hareket ettirir, tablonun hücreleri tek tek oynamaz. */
 export function usePreviewMotion() {
   const ref = useRef<HTMLDivElement>(null)
   const pending = useRef<{ height: number; direction?: number } | null>(null)
@@ -8,7 +9,7 @@ export function usePreviewMotion() {
 
   function capture(direction?: number) {
     const node = ref.current
-    if (!node || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!node || reducesMotion()) return
     pending.current = { height: node.offsetHeight, direction }
   }
 
@@ -19,7 +20,7 @@ export function usePreviewMotion() {
     if (!node || !before) return
     active.current.forEach((animation) => animation.cancel())
     active.current = []
-    const easing = getComputedStyle(node).getPropertyValue('--ease-out').trim()
+    const easing = easeOut()
     const height = node.offsetHeight
     if (before.height !== height) {
       active.current.push(

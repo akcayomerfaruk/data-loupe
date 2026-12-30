@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { demo } from '../engine/demo'
+import { demoInfo } from '../engine/demo'
 import { useI18n } from '../i18n'
 import { paths } from '../pages/paths'
 import { forgetActiveDataset, storage } from '../storage'
@@ -39,7 +39,7 @@ export function RootError() {
         <div className="page-message-actions">
           <a
             className="secondary-button"
-            href={records === 'unreadable' ? paths.overview(demo.id) : paths.datasets}
+            href={records === 'unreadable' ? paths.overview(demoInfo.id) : paths.datasets}
           >
             {t(records === 'unreadable' ? 'crash.sample' : 'crash.files')}
           </a>

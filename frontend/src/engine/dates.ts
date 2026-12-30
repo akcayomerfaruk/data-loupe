@@ -1,7 +1,7 @@
 import { isMissingMarker } from './text'
 
 /** Gün yazımı: 2025-01-31, 31.01.2025 veya 31/01/2025. */
-export type DateFormat = 'iso' | '.' | '/'
+type DateFormat = 'iso' | '.' | '/'
 
 interface WrittenDate {
   format: DateFormat

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { demo } from '../src/engine/demo'
+import { readDemo } from '../src/engine/demo'
 import { parseCsv } from '../src/engine/csv'
 import { dateKey } from '../src/engine/dates'
 import { describeNumericDistribution } from '../src/engine/exploration'
@@ -20,6 +20,8 @@ import {
   toast,
   upload,
 } from './support'
+
+const demo = readDemo()
 
 test('types preserve identifiers, date validity, integer bins and exact cumulative counts', () => {
   const dataset = parseCsv(

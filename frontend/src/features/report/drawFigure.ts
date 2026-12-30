@@ -13,7 +13,7 @@ export type FigureColor =
   | 'outlier'
   | 'category-rest'
   | `category-${1 | 2 | 3 | 4 | 5 | 6 | 7}`
-export type Shape =
+type Shape =
   | { type: 'rect'; x: number; y: number; width: number; height: number; radius: number }
   | { type: 'circle'; x: number; y: number; radius: number }
   | { type: 'area'; points: Point[] }

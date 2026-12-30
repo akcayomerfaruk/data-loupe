@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { demo } from './demo'
+import { readDemo } from './demo'
 import reference from './fixtures/demo-statistics.json'
 import { outlierBounds, parseNumericValue, summarize } from './profile'
+
+const demo = readDemo()
 
 describe('parseNumericValue', () => {
   it.each([

@@ -1,6 +1,6 @@
 import { dateKey } from './dates'
 import { foldSearch } from './text'
-import { parseNumberInput, parseNumericValue } from './profile'
+import { parseNumberInput, parseNumericValue, usesDecimalComma } from './profile'
 import type { ColumnKind, Dataset } from './types'
 
 export type Operator =
@@ -52,11 +52,6 @@ export function operators(kind: ColumnKind): Operator[] {
   return [...result, 'missing', 'present']
 }
 
-export function ruleValue(rule: Rule) {
-  if (rule.values.length) return rule.values.join(', ')
-  return [rule.value, rule.end].filter(Boolean).join(' – ')
-}
-
 function comparable(kind: ColumnKind, text: string, parseNumber: (text: string) => number | null) {
   return kind === 'date' ? dateKey(text) : kind === 'number' ? parseNumber(text) : text
 }
@@ -101,7 +96,7 @@ function predicate(dataset: Dataset, rule: Rule, decimalComma: boolean) {
   const { column, operator, values } = rule
   const kind = dataset.columns[column].kind
   const typed = (text: string) => parseNumberInput(text, decimalComma)
-  const stored = (text: string) => parseNumericValue(text, dataset.delimiter !== ',')
+  const stored = (text: string) => parseNumericValue(text, usesDecimalComma(dataset))
   const first = comparable(kind, rule.value.trim(), typed)
   const last = comparable(kind, rule.end.trim(), typed)
   const needle = foldSearch(rule.value.trim())

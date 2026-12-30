@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { demo } from '../engine/demo'
+import { demoInfo } from '../engine/demo'
 import { latestUpload, useWorkspaces } from '../features/datasets/workspaceContext'
 import { readActiveDataset, rememberActiveDataset } from '../storage'
 import { useI18n } from '../i18n'
@@ -21,12 +21,12 @@ export function HomePage() {
       const failure = active ? await openDataset(active) : null
       if (cancelled) return
       if (failure) {
-        rememberActiveDataset(demo.id)
+        rememberActiveDataset(demoInfo.id)
         setError({ key: 'errors.lastDatasetFailed' })
       }
       // Kayıtlar okunamadıysa, daha önce dosya açmış kullanıcı ilk kez geliyormuş gibi karşılanmaz.
       const first = !active && !(status === 'failed' && activeId)
-      const target = active && !failure ? active.id : demo.id
+      const target = active && !failure ? active.id : demoInfo.id
       void navigate(first ? paths.welcome : paths.overview(target), { replace: true })
     }
     void redirect()

@@ -293,12 +293,10 @@
   },
   "statistics": {
     "mean": {
-      "label": "Mean",
-      "hint": "The sum of the filled values divided by the number of filled records. Very large or small values affect it."
+      "label": "Mean"
     },
     "median": {
-      "label": "Median",
-      "hint": "The middle value of the sorted data. With an even number of records, it is the average of the two middle values."
+      "label": "Median"
     },
     "standardDeviation": {
       "label": "Standard deviation",
@@ -329,20 +327,16 @@
       "hint": "1.5 times the interquartile range is subtracted from the lower quartile and added to the upper quartile. Values outside these limits are candidates for review. A candidate is not necessarily an error."
     },
     "extraRepeats": {
-      "label": "Extra repeats",
-      "hint": "Counts every repeat after the first record of each identifier. An identifier seen three times adds two extra repeats."
+      "label": "Extra repeats"
     },
     "involvedRecords": {
-      "label": "Records involved",
-      "hint": "Counts all records of identifiers seen more than once, including the first record."
+      "label": "Records involved"
     },
     "repeatedIds": {
-      "label": "Distinct repeated identifiers",
-      "hint": "Each identifier seen two or more times is counted once."
+      "label": "Distinct repeated identifiers"
     },
     "recordDays": {
-      "label": "Days with records",
-      "hint": "The number of distinct calendar days with at least one record."
+      "label": "Days with records"
     }
   },
   "overview": {
@@ -581,7 +575,6 @@
     "label": "Value distribution of {name}",
     "dateBar": "{label}, {records}, {percent}",
     "valueBar": "Value {label}, {records}, {percent}",
-    "rangeBar": "Range {label}, {records}, {percent}",
     "threshold": "Cumulative threshold",
     "thresholdValue": "{limit} or below: {records} · {percent}",
     "searchValues": "Search values",

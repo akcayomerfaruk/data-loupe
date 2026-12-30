@@ -1,7 +1,8 @@
 import { parseCsv } from './csv'
-import { legacyDemo } from './legacyDemo'
+import { legacyDemoId, readLegacyDemo } from './legacyDemo'
+import type { Dataset } from './types'
 
-// Keep this seed and the column order stable for saved column notes.
+// Tohum ve sütun sırası değişmez, kayıtlı sütun notları onlara bağlıdır.
 function sampleOrders() {
   let seed = 20251231
   function random() {
@@ -12,7 +13,7 @@ function sampleOrders() {
     return items[Math.floor(random() * items.length)]
   }
 
-  // Counts include the duplicate orders. Reserve both copies before sampling.
+  // Sayılara tekrarlanan siparişler dahildir, iki kopyanın yeri baştan ayrılır.
   const cities = [
     ['İstanbul', 'Marmara', 390],
     ['Ankara', 'İç Anadolu', 320],
@@ -54,7 +55,7 @@ function sampleOrders() {
   ] as const
   const rows: string[] = []
   for (let i = 0; i < 1500 - duplicates.size; i++) {
-    // Preserve the original random sequence for non-geographic fields.
+    // Rastgele sayıların sırası korunur, yoksa öbür sütunların değerleri değişir.
     const draw = random()
     const position = draw < 0.23 ? draw / 0.23 : random()
     const [city, region] =
@@ -82,7 +83,7 @@ function sampleOrders() {
             'Ürün açıklaması yeterliydi ve paket hasarsız bir şekilde elime ulaştı.',
             'Kargo hızlıydı.',
           ])
-    // Keep the distribution fixtures intact and use a few late orders for quality examples.
+    // Tutarsız tarih örnekleri dağılımı bozmasın diye son siparişlerden seçilir.
     const orderedAt = Date.parse(date + 'T00:00:00Z')
     const delivered = new Date(orderedAt + (i === 1400 ? -1 : days) * 86400000)
       .toISOString()
@@ -126,16 +127,29 @@ function sampleOrders() {
   return rows
 }
 
-export const demo = parseCsv(
-  [
-    'Sipariş No;Sipariş Tarihi;Şehir;Bölge;Ürün Kategorisi;Ödeme Yöntemi;Müşteri Yaşı;Ürün Adedi;Birim Fiyat;İndirim Oranı (%);Toplam Tutar;Teslimat Süresi;Müşteri Yorumu;İade Durumu;Kupon Kodu;Teslimat Tarihi;Fatura Şehri;Satış Kanalı;Müşteri Kodu',
-    ...sampleOrders(),
-  ].join('\n'),
-  'demo-siparisler-v2',
-  'e_ticaret_2025.csv',
-  { isDemo: true },
-)
+/** Örnek verinin, dosyalar listesinde ve adreslerde gereken yanları. Hesap yapmadan bilinir. */
+export const demoInfo = {
+  id: 'demo-siparisler-v2',
+  name: 'e_ticaret_2025.csv',
+  rowCount: 1500,
+  columnCount: 19,
+}
+
+let dataset: Dataset | undefined
+
+/** Örnek veri. Kendi dosyasıyla gelen kullanıcı beklemesin diye ilk istendiğinde hesaplanır. */
+export const readDemo = () =>
+  (dataset ??= parseCsv(
+    [
+      'Sipariş No;Sipariş Tarihi;Şehir;Bölge;Ürün Kategorisi;Ödeme Yöntemi;Müşteri Yaşı;Ürün Adedi;Birim Fiyat;İndirim Oranı (%);Toplam Tutar;Teslimat Süresi;Müşteri Yorumu;İade Durumu;Kupon Kodu;Teslimat Tarihi;Fatura Şehri;Satış Kanalı;Müşteri Kodu',
+      ...sampleOrders(),
+    ].join('\n'),
+    demoInfo.id,
+    demoInfo.name,
+    { isDemo: true },
+  ))
 
 export function demoById(id: string) {
-  return [demo, legacyDemo].find((item) => item.id === id)
+  if (id === demoInfo.id) return readDemo()
+  return id === legacyDemoId ? readLegacyDemo() : undefined
 }

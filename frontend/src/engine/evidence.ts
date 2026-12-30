@@ -1,7 +1,8 @@
-import { numericView, type FindingOf } from './findings'
+import { columnNumbers } from './columnNumbers'
+import type { FindingOf } from './findings'
 import { groupColumns, groupedBoxes } from './groupedBoxes'
 import type { MissingMap } from './missingMap'
-import { parseNumericValue } from './profile'
+import { parseNumericValue, usesDecimalComma } from './profile'
 import type { Dataset } from './types'
 
 const shareParts = 4
@@ -42,7 +43,7 @@ export function summarizeRepeats(dataset: Dataset, items: FindingOf<'repeat'>[])
   let atEnd = extra > 0
   for (const row of copies) if (row < start) atEnd = false
 
-  const decimalComma = dataset.delimiter !== ','
+  const decimalComma = usesDecimalComma(dataset)
   let inflated: RepeatSummary['inflated'] = null
   dataset.columns.forEach(({ kind }, column) => {
     if (kind !== 'number') return
@@ -61,7 +62,7 @@ export function summarizeRepeats(dataset: Dataset, items: FindingOf<'repeat'>[])
   }
 }
 
-export interface OutlierChart {
+interface OutlierChart {
   /** `inside` sınırların içinde, `outside` dışında kalan kayıt sayısıdır. */
   bars: { from: number; to: number; inside: number; outside: number }[]
   from: number
@@ -74,7 +75,7 @@ const maximumBars = 32
 
 /** Bütün değerlerin dağılımı. Sınırın içindeki ve dışındaki kayıtlar ayrı sayılır. */
 export function outlierChart(dataset: Dataset, item: FindingOf<'outlier'>): OutlierChart {
-  const { sorted } = numericView(dataset, item.columns[0])!
+  const { sorted } = columnNumbers(dataset, item.columns[0])
   const min = sorted[0]
   const max = sorted[sorted.length - 1]
   const { lowerFence, upperFence } = item
@@ -115,7 +116,7 @@ export function outlierChart(dataset: Dataset, item: FindingOf<'outlier'>): Outl
   return { bars, from, to: max, limits }
 }
 
-export interface RankedOutliers {
+interface RankedOutliers {
   /** Sınırdan en uzak olandan başlar. */
   rows: { row: number; value: number }[]
   side: 'upper' | 'lower' | 'both'
@@ -123,9 +124,9 @@ export interface RankedOutliers {
 
 export function rankOutliers(dataset: Dataset, item: FindingOf<'outlier'>): RankedOutliers {
   const { columns, lowerFence, upperFence } = item
-  const decimalComma = dataset.delimiter !== ','
+  const { byRow } = columnNumbers(dataset, columns[0])
   const rows = item.rows.map((row) => {
-    const value = parseNumericValue(dataset.rows[row][columns[0]].trim(), decimalComma)!
+    const value = byRow[row]
     const above = value > upperFence
     return { row, value, above, distance: above ? value - upperFence : (lowerFence ?? 0) - value }
   })

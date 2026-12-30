@@ -50,6 +50,17 @@ app → pages → features → components → engine
 
 A file is identified by the SHA-256 hash of its content. For Excel files with several sheets, the sheet name is part of the hash. When the same file is opened again, its notes and choices are still there.
 
+## Staying responsive with large files
+
+- **Search** prepares all rows in short slices (`useSearchQuery`), so typing never waits. It does not use a worker: copying the rows of a 15 MB file to one blocked the page for 0.2 to 0.9 seconds, longer than the work itself.
+- **Column numbers** are read once and shared by the charts and findings (`engine/columnNumbers.ts`). Only the last three columns are kept, to limit memory.
+- **Column details** follow the selection: the list reacts first, then the details, then the grouped box plot (`useDeferredValue`, `usePainted`).
+- **Changing a column type** repeats only the two checks that depend on it (`updateFindings`).
+- **Finding cards** build only the rows they show (`EvidenceTable`).
+- **Sample data** is calculated when it is first shown.
+
+## Recalculating saved files
+
 When the calculation rules change, `currentProfileVersion` in `engine/profile.ts` is increased. Saved datasets are then recalculated when they are opened.
 
 ## Routes

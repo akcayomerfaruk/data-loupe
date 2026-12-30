@@ -1,12 +1,12 @@
-import { demo } from '../engine/demo'
-import { legacyDemo } from '../engine/legacyDemo'
+import { demoInfo } from '../engine/demo'
+import { legacyDemoId } from '../engine/legacyDemo'
 
 // Adreslerde dosya adı, sütun adı, hücre değeri veya not metni bulunmaz.
 // Bunlar tarayıcı geçmişinde kalırdı.
 
 export function datasetSlug(id: string) {
-  if (id === demo.id) return 'demo'
-  if (id === legacyDemo.id) return 'demo-v1'
+  if (id === demoInfo.id) return 'demo'
+  if (id === legacyDemoId) return 'demo-v1'
   return id.slice(0, 12)
 }
 
@@ -32,7 +32,7 @@ export const paths = {
 
 export type Section = 'overview' | 'columns' | 'findings' | 'notes'
 
-export type DatasetPath =
+type DatasetPath =
   | { section: 'index' | 'overview' | 'notes' | 'new-note' | 'report' | 'unknown' }
   | { section: 'columns'; column?: string }
   | { section: 'findings'; check?: string }

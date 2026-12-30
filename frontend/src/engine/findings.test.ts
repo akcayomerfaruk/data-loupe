@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from './csv'
-import { demo } from './demo'
+import { readDemo } from './demo'
 import { describeNumericDistribution } from './exploration'
-import { checks, inspectDataset, numericView } from './findings'
+import { applyKinds, availableKinds } from './columnTypes'
+import { checks, inspectAll, inspectDataset, numericView, updateFindings } from './findings'
+
+const demo = readDemo()
 
 const parse = (...lines: string[]) => parseCsv(lines.join('\n'), 'test', 'test.csv')
 
@@ -165,4 +168,38 @@ describe('aynı içerikli sütunlar', () => {
 it('temiz veri hiçbir kontrolde bulgu üretmez', () => {
   const data = parse('a;b', '1;x', '2;y', '3;x', '4;y')
   for (const check of checks) expect(inspectDataset(data, check), check).toEqual([])
+})
+
+describe('tür değişince güncellenen bulgular', () => {
+  const mixed = parse(
+    'sayı;gün;etiket;fiyat',
+    ...Array.from({ length: 40 }, (_, i) =>
+      [
+        i === 7 ? 'yok' : i === 9 ? 900 : i % 5,
+        i === 3 ? '31.02.2025' : `2025-01-${String((i % 28) + 1).padStart(2, '0')}`,
+        i === 5 ? 'EV' : ['ev', 'iş', ''][i % 3],
+        i === 11 ? 5000 : `${i},5`,
+      ].join(';'),
+    ),
+  )
+
+  it.each([
+    ['örnek veri', demo],
+    ['karışık veri', mixed],
+  ])('%s: bütün kontrolleri baştan çalıştırmakla aynıdır', (_, data) => {
+    const report = inspectAll(data)
+    data.columns.forEach((column, index) => {
+      for (const kind of availableKinds(column)) {
+        const changed = applyKinds(data, { [index]: kind })
+        const updated = updateFindings(report, data, changed)
+        expect(updated, `${column.name}: ${kind}`).toEqual(inspectAll(changed))
+        expect(updateFindings(updated, changed, data)).toEqual(report)
+      }
+    })
+  })
+
+  it('birden çok sütun değişince de aynıdır', () => {
+    const changed = applyKinds(mixed, { 0: 'category', 1: 'text', 3: 'text' })
+    expect(updateFindings(inspectAll(mixed), mixed, changed)).toEqual(inspectAll(changed))
+  })
 })

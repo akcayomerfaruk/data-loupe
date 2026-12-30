@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 
-export interface MarkLabel {
+interface MarkLabel {
   name: string
   value: string
   /** İşaretin yatay yeri, yüzde. */

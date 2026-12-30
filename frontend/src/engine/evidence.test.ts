@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from './csv'
-import { demo } from './demo'
+import { readDemo } from './demo'
 import {
   gapsAreSpread,
   outlierChart,
@@ -10,6 +10,8 @@ import {
 } from './evidence'
 import { inspectDataset } from './findings'
 import { missingMap } from './missingMap'
+
+const demo = readDemo()
 
 const gaps = (isMissing: (row: number) => boolean) => {
   const rows = Array.from({ length: 240 }, (_, row) => `${row};${isMissing(row) ? '' : 'x'}`)

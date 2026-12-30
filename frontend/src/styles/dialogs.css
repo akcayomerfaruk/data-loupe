@@ -55,21 +55,6 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.dialog-label {
-  display: block;
-  font-size: 0.8125rem;
-  font-weight: 680;
-  color: var(--ink);
-}
-.dialog-label span {
-  margin-left: 4px;
-  font-weight: 440;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.dialog-label + .search-field {
-  margin-top: 7px;
-}
 .dialog-actions {
   display: flex;
   gap: 7px;

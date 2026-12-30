@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, Check as CheckMark, CheckCircle2, CircleHelp } from 'lucide-react'
 import { StepSelect } from '../../components/StepSelect'
 import { isConsistencyColumn } from '../../engine/consistency'
@@ -44,9 +44,9 @@ function canRun(data: Dataset, check: Check) {
   }
 }
 
-function countLabel({ t }: I18n, dataset: Dataset, report: FindingsReport, check: Check) {
+function countLabel({ t }: I18n, report: FindingsReport, check: Check, ready: boolean) {
   const count = report[check].length
-  if (!count) return t(canRun(dataset, check) ? 'findings.none' : 'findings.insufficient')
+  if (!count) return t(ready ? 'findings.none' : 'findings.insufficient')
   if (check === 'repeat') return t('findings.groupCount', { count })
   return t(check === 'equal' ? 'findings.matchCount' : 'common.columns', { count })
 }
@@ -71,6 +71,11 @@ export function DatasetFindings({
   const { t, formatNumber } = i18n
   const suggested = report && (checks.find((key) => report[key].length) ?? 'missing')
   const current = check ?? suggested
+  // Bulgusu olan kontrol çalışmıştır. Öbürleri için bütün sütunlar okunabilir, bir kez bakılır.
+  const ready = useMemo(
+    () => new Set(checks.filter((key) => report?.[key].length || canRun(dataset, key))),
+    [dataset, report],
+  )
   const [list, indicator] = useSlidingIndicator<HTMLDivElement>(
     '[aria-pressed="true"]',
     report && current,
@@ -103,7 +108,7 @@ export function DatasetFindings({
   const entries = checks.map((key) => ({
     key,
     title: t(`checks.${key}.title`),
-    count: countLabel(i18n, dataset, report, key),
+    count: countLabel(i18n, report, key, ready.has(key)),
     ...findingProgress(cardsOf(report, key), marks),
   }))
 
@@ -144,7 +149,7 @@ export function DatasetFindings({
                   <small aria-hidden="true">
                     {total
                       ? `${handled}/${total}`
-                      : t(canRun(dataset, key) ? 'findings.noneShort' : 'findings.insufficient')}
+                      : t(ready.has(key) ? 'findings.noneShort' : 'findings.insufficient')}
                   </small>
                 </button>
                 {/* Adın parçası değil, açıklamasıdır: ekran okuyucu addan sonra söyler. */}
@@ -183,7 +188,7 @@ export function DatasetFindings({
             {...marking}
           />
         ) : (
-          <NoFindings dataset={dataset} check={current} />
+          <NoFindings dataset={dataset} check={current} ready={ready.has(current)} />
         )}
       </div>
     </div>
@@ -265,9 +270,8 @@ function FindingView({
   }
 }
 
-function NoFindings({ dataset, check }: { dataset: Dataset; check: Check }) {
+function NoFindings({ dataset, check, ready }: { dataset: Dataset; check: Check; ready: boolean }) {
   const { t } = useI18n()
-  const ready = canRun(dataset, check)
   const Icon = ready ? CheckCircle2 : CircleHelp
   return (
     <section className="panel finding-empty">

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { focusPageHeading } from './focusPageHeading'
 import { X } from 'lucide-react'
 import { useI18n } from '../i18n'
 
@@ -57,8 +58,7 @@ export function Dialog({ title, description, className = '', busy, children, onD
           parent.querySelector<HTMLElement>('button:not(:disabled)')?.focus({ preventScroll: true })
         }
         // Açan düğme artık yoksa odak kaybolmasın, sayfanın başlığına gitsin.
-        if (document.activeElement === document.body)
-          document.querySelector<HTMLElement>('.page-heading')?.focus({ preventScroll: true })
+        if (document.activeElement === document.body) focusPageHeading()
       })
     }
   }, [])

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Toast } from '../components/Toast'
-import { demo } from '../engine/demo'
+import { demoInfo } from '../engine/demo'
 import type { Workspace } from '../engine/types'
 import { latestUpload, useWorkspaces } from '../features/datasets/workspaceContext'
 import { WorkspaceProvider } from '../features/datasets/WorkspaceProvider'
@@ -63,7 +63,7 @@ function Shell() {
       return false
     }
     if (id === store.activeId) {
-      const next = latestUpload(workspaces, id)?.id ?? demo.id
+      const next = latestUpload(workspaces, id)?.id ?? demoInfo.id
       store.activate(next)
       if (!store.isUnsaved(next)) rememberActiveDataset(next)
     }

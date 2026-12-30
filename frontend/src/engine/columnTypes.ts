@@ -5,7 +5,7 @@ function hasIdentityName(name: string) {
   const token = /^(id|no|numara(sı)?|kod(u)?|code|identifier)$/i
   if (normalized.split(/[\s_-]+/).some((part) => token.test(part))) return true
 
-  // Only match a final compound token so Paid, NumberOfItems and OrderIdCount stay measurements.
+  // Yalnızca son parçaya bakılır, Paid, NumberOfItems ve OrderIdCount ölçü olarak kalır.
   const parts = normalized.split(/[\s_-]+|(?<=[\p{Ll}\d])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/u)
   const last = parts[parts.length - 1]
   return parts.length > 1 && (token.test(last) || /^number$/i.test(last))

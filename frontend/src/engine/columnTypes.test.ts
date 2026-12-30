@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { applyKinds, availableKinds } from './columnTypes'
 import { parseCsv } from './csv'
 import { dateKey, dateTimeKey, mainDateFormat } from './dates'
-import { demo } from './demo'
+import { readDemo } from './demo'
 import { columnStatistics } from './columnStatistics'
 import { getMatches, newRule } from './filters'
 import { sortPreview } from './sorting'
+
+const demo = readDemo()
 
 const column = (name: string, values: string[]) =>
   parseCsv([`${name};x`, ...values.map((value) => `${value};1`)].join('\n'), 'test', 'test.csv')

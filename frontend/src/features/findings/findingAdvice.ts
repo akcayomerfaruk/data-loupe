@@ -1,7 +1,7 @@
+import { valueCounts } from '../../engine/chartData'
 import { numericView, type Finding, type FindingOf, type ValueCount } from '../../engine/findings'
-import { outlierBounds } from '../../engine/profile'
 import { outliersWithinGroups, rankOutliers, type RepeatSummary } from '../../engine/evidence'
-import type { ColumnProfile, Dataset, NumericSummary } from '../../engine/types'
+import type { Dataset } from '../../engine/types'
 import type { I18n } from '../../i18n'
 import { differenceList } from './findingText'
 
@@ -12,29 +12,9 @@ export interface Advice {
   more?: string
 }
 
-function hasOutliers(
-  column: ColumnProfile,
-  numeric: NumericSummary,
-  view: ReturnType<typeof numericView>,
-): boolean {
-  if (column.outlierCount) return true
-  if (!view) return false
-  const bounds = outlierBounds(numeric, view.sorted.length)
-  if (!bounds) return false
-  return (
-    view.sorted[0] < bounds.lowerFence || view.sorted[view.sorted.length - 1] > bounds.upperFence
-  )
-}
-
 function modeValue(dataset: Dataset, columnIndex: number): ValueCount | null {
-  const counts = new Map<string, number>()
-  for (const row of dataset.rows) {
-    const value = row[columnIndex].trim()
-    if (!value) continue
-    counts.set(value, (counts.get(value) ?? 0) + 1)
-  }
   let best: ValueCount | null = null
-  for (const [value, count] of counts) {
+  for (const [value, count] of valueCounts(dataset, columnIndex)) {
     if (!best || count > best.count) best = { value, count }
   }
   return best
@@ -86,14 +66,13 @@ function missingAdvice(i18n: I18n, dataset: Dataset, item: FindingOf<'missing'>)
   const more: string[] = []
   if (column.missing) more.push(t('advice.missingBasis', { count: column.present }))
   const highMissing = missingRatio >= 0.5
-  const view = column.numeric ? null : numericView(dataset, columnIndex)
-  const numeric = column.numeric ?? view?.summary ?? null
+  const numeric = column.numeric ?? numericView(dataset, columnIndex)?.summary ?? null
 
   if (highMissing) {
     parts.push(t('advice.highMissing', { percent }))
   } else if (numeric) {
     const { median, mean } = numeric
-    const skewed = Math.abs(numeric.skewness ?? 0) >= 1 || hasOutliers(column, numeric, view)
+    const skewed = Math.abs(numeric.skewness ?? 0) >= 1 || Boolean(column.outlierCount)
     parts.push(t('advice.median', { median }))
     more.push(t(skewed ? 'advice.meanSkewed' : 'advice.meanClose', { mean }))
   } else if (column.kind === 'category') {
@@ -157,11 +136,8 @@ function constantAdvice({ t }: I18n, dataset: Dataset, item: FindingOf<'constant
 function outlierAdvice(i18n: I18n, dataset: Dataset, item: FindingOf<'outlier'>) {
   const { t, formatNumber } = i18n
   const columnIndex = item.columns[0]
-  const view = numericView(dataset, columnIndex)
-  const summary = dataset.columns[columnIndex].numeric ?? view?.summary ?? null
-  const numericCount = view?.sorted.length ?? 0
-  const ratio = numericCount ? item.rows.length / numericCount : 0
-  const skewed = ratio > 0.05 && (summary?.skewness ?? 0) >= 1
+  const { sorted, summary } = numericView(dataset, columnIndex)!
+  const skewed = item.rows.length / sorted.length > 0.05 && (summary.skewness ?? 0) >= 1
 
   const parts: string[] = []
   if (skewed) {

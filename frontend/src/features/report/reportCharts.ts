@@ -19,7 +19,7 @@ interface ChartBase {
   selected: boolean
   reference: ReportChartReference
 }
-export interface ReportBar {
+interface ReportBar {
   label: string
   count: number
   /** Sayının dile göre yazılmış hâli. */
@@ -45,7 +45,7 @@ export interface FigurePart {
   color: FigureColor
 }
 /** Eksendeki yerler 0 ile 1 arasındadır. */
-export interface FigureBox {
+interface FigureBox {
   label?: string
   box: { lower: number; q1: number; median: number; q3: number; upper: number }
   outliers: number[]

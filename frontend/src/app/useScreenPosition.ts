@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react'
+import { focusPageHeading } from '../components/focusPageHeading'
 import { NavigationType, useLocation, useNavigationType } from 'react-router-dom'
 import { readScrollPositions, rememberScrollPositions } from '../storage'
 
@@ -59,7 +60,6 @@ export function useScreenPosition(entry: string, screen: string) {
     visit.entry = place
     visit.screen = screen
     visit.positions[place] = window.scrollY
-    if (changed && !first)
-      document.querySelector<HTMLElement>('.page-heading')?.focus({ preventScroll: true })
+    if (changed && !first) focusPageHeading()
   }, [place, screen, navigation])
 }

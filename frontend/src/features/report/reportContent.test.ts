@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '../../engine/csv'
-import { demo } from '../../engine/demo'
+import { readDemo } from '../../engine/demo'
 import { inspectAll } from '../../engine/findings'
 import { createI18n } from '../../i18n'
 import { drawFigure } from './drawFigure'
@@ -15,6 +15,8 @@ import {
   reportCharts,
 } from './reportCharts'
 import { reportFileName, reportFindings } from './reportContent'
+
+const demo = readDemo()
 
 const tr = createI18n('tr')
 const en = createI18n('en')

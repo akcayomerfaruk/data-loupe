@@ -16,7 +16,7 @@ export type ImportState =
   /** Birden çok dosya seçildiyse `name` yoktur. */
   | { status: 'failed'; name?: string; failure: ImportFailure }
 
-export interface ImportedDataset {
+interface ImportedDataset {
   dataset: Dataset
   report: FindingsReport
 }

@@ -122,7 +122,7 @@ export function SelectBox<Value extends PickerValue>({
           !parentDialog &&
           viewBottom() - button.getBoundingClientRect().bottom < minimumRoom + gap + margin
         ) {
-          // The last row can be too close to the end of the document to scroll any further.
+          // Sayfanın sonuna yakın düğme daha fazla kaydırılamayabilir.
           menu.dataset.scrollRoom = ''
           button.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
         }

@@ -215,7 +215,7 @@ function readRelations(source: string, folder: string) {
   })
 }
 
-export type Workbook = { rows: string[][] } | { sheets: string[] }
+type Workbook = { rows: string[][] } | { sheets: string[] }
 
 /**
  * Excel dosyasını okur. Dolu ve görünen birden çok sayfa varsa önce adlarını döndürür,

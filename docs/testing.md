@@ -32,15 +32,27 @@ Commands run in the `frontend/` folder. `npm run check` runs everything.
 
 Run `npm run build`, then `npm run measure`. The script generates the same 1, 5 and 15 MB files on every run, opens each one three times and reports the median. Time is measured from choosing the file until the preview table appears.
 
-December 26, 2026, desktop computer (Windows 11), Chromium, 390 px wide:
+December 30, 2026, desktop computer (Windows 11), Chromium, 390 px wide:
 
 | File | Rows | Opening time | Peak memory |
 | --- | --- | --- | --- |
-| 1 MB | 18,130 | 0.2 s | 173 MB |
-| 5 MB | 90,703 | 1.4 s | 385 MB |
-| 15 MB | 272,157 | 4.0 s | 749 MB |
+| 1 MB | 17,419 | 0.4 s | 173 MB |
+| 5 MB | 87,184 | 0.7 s | 405 MB |
+| 15 MB | 261,632 | 2.2 s | 732 MB |
 
-Time grows with file size. The load on the computer affects the result: on December 23 the same 15 MB file took 8.0 seconds.
+Time grows with file size. The load on the computer affects the result: on December 23 a 15 MB file took 8.0 seconds. Close other heavy programs before measuring.
+
+The script then does common tasks in the 15 MB file (1280 px wide). **Response** is the time from the click to the next paint. **Freeze** is the longest time the page could not react, usually while the details are calculated after the first response.
+
+| Task | Response | Freeze |
+| --- | --- | --- |
+| First search | 24 ms | none |
+| Sorting by date | 88 ms | 71 ms |
+| Selecting a whole number column | 24 ms | 200 ms |
+| Selecting a decimal column | 16 ms | 274 ms |
+| Changing a column type | 32 ms | 287 ms |
+| Opening the outlier card | 16 ms | 311 ms |
+| Marking a finding | 16 ms | none |
 
 **Not yet measured on a real phone.** These numbers do not apply to phones and do not show whether the 15 MB limit suits them. To measure:
 

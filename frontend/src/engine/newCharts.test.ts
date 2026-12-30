@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from './csv'
-import { demo } from './demo'
+import { readDemo } from './demo'
 import { describeNumericDistribution } from './exploration'
 import reference from './fixtures/demo-charts.json'
 import { calendar, frequencies, periodTotals, timeline, yearBins } from './chartData'
@@ -9,6 +9,8 @@ import { groupColumns, groupedBoxes } from './groupedBoxes'
 import { missingMap } from './missingMap'
 import { summarize } from './profile'
 import { axisTicks, logarithmicBars, prefersLogarithm, scalePosition, trimmedBars } from './scales'
+
+const demo = readDemo()
 
 // Örnek verinin beklenen değerleri pandas ile üretildi: scripts/reference-charts.py
 const parse = (...lines: string[]) => parseCsv(lines.join('\n'), 't', 't.csv')

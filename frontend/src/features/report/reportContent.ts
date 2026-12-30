@@ -23,7 +23,7 @@ export interface ReportNote extends ReportItem {
   text: string
 }
 
-export interface ReportMetric {
+interface ReportMetric {
   label: string
   value: string
   caption: string

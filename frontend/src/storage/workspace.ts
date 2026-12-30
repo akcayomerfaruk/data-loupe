@@ -22,7 +22,7 @@ export function applyWorkspaceEdit(
   workspace: Workspace,
   edit: WorkspaceEdit,
 ): Workspace | NoteConflict | undefined {
-  // Compare inside the same IndexedDB transaction as the write, including undated legacy notes.
+  // Karşılaştırma ve yazma aynı IndexedDB işlemindedir. Tarihi olmayan eski notlar da karşılaştırılır.
   if ((edit.type === 'save-note' || edit.type === 'delete-note') && edit.original) {
     const original = edit.original
     const current = workspace.notes.find((note) => note.id === original.id)

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { demo } from '../engine/demo'
+import { readDemo } from '../engine/demo'
 import { useWorkspaces } from '../features/datasets/workspaceContext'
 import { useI18n } from '../i18n'
 import { DatasetsPage } from '../pages/DatasetsPage'
@@ -57,7 +57,7 @@ export function WelcomeScreen() {
     <ScreenFrame menu={false}>
       <WelcomePage
         importing={importing}
-        sample={shownDataset(demo, undefined, i18n)}
+        readSample={() => shownDataset(readDemo(), undefined, i18n)}
         onFiles={importFiles}
         onCancel={cancel}
       />

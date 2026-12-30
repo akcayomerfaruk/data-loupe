@@ -34,7 +34,7 @@ const dateStyles = {
   weekday: { weekday: 'short' },
   weekdayName: { weekday: 'long' },
 } satisfies Record<string, Intl.DateTimeFormatOptions>
-export type DateStyle = keyof typeof dateStyles
+type DateStyle = keyof typeof dateStyles
 
 export interface I18n {
   language: Language

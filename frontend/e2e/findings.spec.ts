@@ -1,4 +1,4 @@
-import { demo } from '../src/engine/demo'
+import { readDemo } from '../src/engine/demo'
 import { expect, test, type Page } from '@playwright/test'
 import { parseCsv } from '../src/engine/csv'
 import { advice, repeatAdvice } from '../src/features/findings/findingAdvice'
@@ -24,6 +24,8 @@ import {
   chooseFinding,
   openCheck,
 } from './support'
+
+const demo = readDemo()
 
 const csv =
   'kod;sehir;bas;son;bos;es;isaret\nA;Ankara;2025-01-03;2025-01-01;;Ankara;-\nA;ANKARA;2025-01-03;2025-01-05;;ANKARA;\nA;Ankara;2025-01-03;2025-01-01;;Ankara;-'
@@ -157,7 +159,8 @@ test('mostly-numeric columns support outlier and missing checks without mutating
   const dataset = parseCsv(evidenceCsv, 'evidence', 'evidence.csv')
 
   const yasView = numericView(dataset, 1)
-  expect(yasView?.nonNumericRows).toEqual([3])
+  // On dolu değerden biri sayı değildir.
+  expect(yasView?.sorted).toHaveLength(9)
 
   const outliers = inspectDataset(dataset, 'outlier')
   const yasOutlier = outliers.find((item) => title(dataset, item) === 'yas')

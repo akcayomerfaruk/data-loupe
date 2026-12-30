@@ -49,42 +49,42 @@ export function ExcelNote() {
   return <p className="excel-note">{t('common.excelNote')}</p>
 }
 
-/** Satır numaraları. */
-export function RowList({
-  title,
-  items,
-  short,
-}: {
-  title: string
-  items: string[]
-  short: number
-}) {
-  const { t } = useI18n()
+/** Satır numaraları. `rows`, satırların dizideki yerleridir. */
+export function RowList({ title, rows, short }: { title: string; rows: number[]; short: number }) {
+  const { t, formatNumber } = useI18n()
   return (
     <div>
       <h3>{title}</h3>
       <ShortList
         className="row-numbers"
-        count={items.length}
+        count={rows.length}
         short={short}
         label={title}
         rest={(count) => t('common.restCopied', { count })}
       >
-        {(limit) => items.slice(0, limit).join(', ') + (limit < items.length ? '…' : '')}
+        {(limit) =>
+          rows
+            .slice(0, limit)
+            .map((row) => formatNumber(row + 1))
+            .join(', ') + (limit < rows.length ? '…' : '')
+        }
       </ShortList>
     </div>
   )
 }
 
-export function EvidenceTable({
+export function EvidenceTable<Item>({
   label,
   header,
-  rows,
+  items,
+  cells,
   short = 5,
 }: {
   label: string
   header: string[]
-  rows: ReactNode[][]
+  items: Item[]
+  /** Satırın hücreleri. On binlerce kanıt olabilir, yalnızca görünen satırlar için çağrılır. */
+  cells: (item: Item) => ReactNode[]
   short?: number
 }) {
   const { t } = useI18n()
@@ -92,7 +92,7 @@ export function EvidenceTable({
     <div>
       <ShortList
         className="evidence-frame"
-        count={rows.length}
+        count={items.length}
         short={short}
         label={label}
         rest={(count) => t('common.restCopied', { count })}
@@ -109,9 +109,9 @@ export function EvidenceTable({
               </tr>
             </thead>
             <tbody>
-              {rows.slice(0, limit).map((cells, row) => (
+              {items.slice(0, limit).map((item, row) => (
                 <tr key={row}>
-                  {cells.map((cell, index) => (
+                  {cells(item).map((cell, index) => (
                     <td key={index}>{cell}</td>
                   ))}
                 </tr>

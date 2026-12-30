@@ -51,14 +51,15 @@ export function RepeatedRows({
       <EvidenceTable
         label={title}
         header={header}
-        rows={groups.map(({ first, copies }) => [
+        items={groups}
+        cells={({ first, copies }) => [
           ...id(first),
           formatNumber(first + 1),
           copies
             .slice(0, shownCopies)
             .map((row) => formatNumber(row + 1))
             .join(', ') + (copies.length > shownCopies ? '…' : ''),
-        ])}
+        ]}
       />
       <ExcelNote />
     </FindingCard>

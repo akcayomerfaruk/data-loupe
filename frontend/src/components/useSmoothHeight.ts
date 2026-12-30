@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { easeOut, reducesMotion } from './motion'
 
 /** `state` değişince yüksekliği yumuşak değiştirir, altındaki içerik zıplamaz. */
 export function useSmoothHeight<Element extends HTMLElement>(state: boolean | string) {
@@ -10,11 +11,7 @@ export function useSmoothHeight<Element extends HTMLElement>(state: boolean | st
     if (!node) return
     const before = last.current
     const height = node.offsetHeight
-    if (
-      before.state !== state &&
-      before.height !== height &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (before.state !== state && before.height !== height && !reducesMotion()) {
       // Kendi içinde kayan listede `clip`, kaydırma çubuğunun yerini siler ve içerik oynar.
       const overflow = getComputedStyle(node).overflowY === 'visible' ? 'clip' : 'hidden'
       node.animate(
@@ -22,7 +19,7 @@ export function useSmoothHeight<Element extends HTMLElement>(state: boolean | st
           { height: `${before.height}px`, overflow },
           { height: `${height}px`, overflow },
         ],
-        { duration: height > before.height ? 200 : 150, easing: 'cubic-bezier(.22,.8,.26,1)' },
+        { duration: height > before.height ? 200 : 150, easing: easeOut() },
       )
     }
     last.current = { state, height }

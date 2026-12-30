@@ -65,7 +65,7 @@ export async function loadAnalyzedDataset(id: string) {
   if (!('dataset' in result)) return undefined
   const refreshed = result.dataset
   await storage.saveDatasetProfile(refreshed).catch(() => {
-    // Keep the corrected in-memory profile available if the browser cannot cache it yet.
+    // Tarayıcıya yazılamasa da yenilenen hesap bu oturumda kullanılır.
   })
   return refreshed
 }

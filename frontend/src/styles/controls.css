@@ -142,12 +142,6 @@ a:is(.primary-button, .secondary-button, .text-button) {
 .icon-button:hover:not(:disabled) {
   background: var(--green-light);
 }
-.icon-button.delete-icon {
-  color: var(--danger-ink);
-}
-.icon-button.delete-icon:hover:not(:disabled) {
-  background: var(--danger-soft);
-}
 .danger-button {
   background: var(--danger);
   color: var(--on-action);

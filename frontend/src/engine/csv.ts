@@ -1,5 +1,10 @@
 import Papa from 'papaparse'
-import { currentProfileVersion, profileData, type ProfileProgress } from './profile'
+import {
+  currentProfileVersion,
+  profileData,
+  type ProfileProgress,
+  usesDecimalComma,
+} from './profile'
 import type { Dataset } from './types'
 
 /** Hatalı satırın yeri. Boş satırlar okunurken atlandığı için iki numara ayrıdır. */
@@ -148,6 +153,6 @@ export function buildDataset(
     isDemo,
     delimiter,
     rows,
-    ...profileData(names, rows, delimiter !== ',', onProgress),
+    ...profileData(names, rows, usesDecimalComma({ delimiter }), onProgress),
   }
 }

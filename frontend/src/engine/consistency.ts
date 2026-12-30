@@ -1,5 +1,6 @@
+import { valueCounts } from './chartData'
 import { mainDateFormat, readDate, writeDate } from './dates'
-import { parseNumericValue } from './profile'
+import { parseNumericValue, usesDecimalComma } from './profile'
 import { foldSearch, isMissingMarker } from './text'
 import type { Dataset } from './types'
 
@@ -18,7 +19,7 @@ export type DateCell = { row: number; value: string } & (
 )
 
 /** Harf büyüklüğü, içteki boşluk, baştaki veya sondaki boşluk, Türkçe karakter. */
-export const spellingDifferences = ['case', 'space', 'edges', 'letters'] as const
+const spellingDifferences = ['case', 'space', 'edges', 'letters'] as const
 export type SpellingDifference = (typeof spellingDifferences)[number]
 
 export interface SpellingGroup {
@@ -36,11 +37,7 @@ export function isConsistencyColumn(data: Dataset, index: number) {
 }
 
 export function findDateIssues(data: Dataset, column: number): DateCell[] {
-  const counts = new Map<string, number>()
-  for (const row of data.rows) {
-    const value = row[column].trim()
-    if (value) counts.set(value, (counts.get(value) ?? 0) + 1)
-  }
+  const counts = valueCounts(data, column)
   const main = mainDateFormat(counts)
   if (!main) return []
   const cells: DateCell[] = []
@@ -108,7 +105,7 @@ export function findSpellingIssues(
 ): { groups: SpellingGroup[]; rows: number[] } {
   const counts = new Map<string, number>()
   for (const row of data.rows) counts.set(row[column], (counts.get(row[column]) ?? 0) + 1)
-  const decimalComma = data.delimiter !== ','
+  const decimalComma = usesDecimalComma(data)
   const byKey = new Map<string, string[]>()
   for (const raw of counts.keys()) {
     const value = raw.trim()

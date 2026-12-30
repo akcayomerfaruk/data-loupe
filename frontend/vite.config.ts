@@ -4,13 +4,12 @@ import react from '@vitejs/plugin-react'
 import { licensesFile } from './licensesFile.ts'
 import packageJson from './package.json' with { type: 'json' }
 
-/** Netlify'ın güvenlik başlıkları. Önizlemede de geçerlidir ki testler onlarla çalışsın. */
+/** `_headers` içinde bütün adreslere verilen kurallar. Önizlemede de geçerlidir ki testler onlarla çalışsın. */
+const [, everywhere] = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8').split(
+  /^\/.*\n/m,
+)
 const headers = Object.fromEntries(
-  [
-    ...readFileSync(new URL('./public/_headers', import.meta.url), 'utf8').matchAll(
-      /^ +([\w-]+): (.+)$/gm,
-    ),
-  ].map(([, name, value]) => [name, value.trim()]),
+  [...everywhere.matchAll(/^ +([\w-]+): (.+)$/gm)].map(([, name, value]) => [name, value.trim()]),
 )
 
 export default defineConfig({
